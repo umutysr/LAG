@@ -1,9 +1,8 @@
 # Sonraki çalıştırılabilir görev
 
-1. Dungeon generator'ı run seed'e bağla; trap rune'ları telegraph/active/recovery damage state ve güvenli A* rota ile gerçek gameplay'e dönüştür.
-2. Room graph'e secret/treasure/event/rest/merchant/exit odaları ve kat geçişini 30-floor progression'a ekle.
-3. Hero locomotion'u 12 anlamlı frame ve 8 yöne tamamla; idle/run/start/stop/turn/hit/death animasyonlarını bağla.
-4. Dungeon'a fog-of-war/LoS/minimap ekle; çevresel hareketi biyom profillerine ve surface/object SFX katmanlarına ayır.
-5. Inventory compare/sort/sell/favorite/instance akışını tamamla; hero preview'de ekipman katmanlarını göster.
-6. 40/80/200 tanımlarını çalışan özgün içerikle doldur; 6 biyom, 6 boss, tam progression ve ending üret.
-7. Her aşamada Android build + gerçek emülatör kaydı; ardından fiziksel cihaz FPS/memory/audio/lifecycle kontrolü.
+1. Pasif olay modelini uygula: gerçek hasar/kaçınma/isabet/öldürme/ganimet/mana/element olaylarına profile tetik etiketleri bağla; yalnız gerçekleşen koşulda doğru seviye motifini ve WAV'ı oynat. 80 yeteneğin 400 aşamasını runtime'a bağlayıp test et.
+2. Aktiflerde ortak alan hasarını kaldır; her kimliğin rehberdeki ayrı hedef/alan/atış ve hareket koşulunu gerçek çarpışma/animasyon olayına bağla. Kilitli ekipmanla maliyet/cooldown uygulanmadığını test et.
+3. A01–M10 başına gerçek runtime klip, olay ve ses testi çalıştır; beş aşamayı yan yana kaydet, görüntüleri normal hız/yavaşlatılmış incele ve sorunları düzelt.
+4. Android emülatörde koşu içinden beceri kullanımını ve ses çıkışını doğrula; SwiftShader ilk açılış ve frame-time sorununu profille.
+5. GitHub REVIEW güncellemesi için `origin` remote ve `gh` aracı kurulu/kimliği doğrulanmış olmalı; mevcut checkout'ta bunlar yok, yerel `REVIEW/` hazır.
+6. Önceki büyük kapsam işleri: real trap damage/state, 30 floor transition, 6 biome/boss, gameplay-complete inventory, 80 passive mechanics, final full game.

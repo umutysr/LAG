@@ -4,7 +4,7 @@
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 01",
+      "tr": "Keskin Göz",
       "en": "Okçu Passive 01"
     },
     "description": {
@@ -21,14 +21,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP01"
   },
   {
     "id": "AP02",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 02",
+      "tr": "Rüzgârın Hızı",
       "en": "Okçu Passive 02"
     },
     "description": {
@@ -45,14 +46,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP02"
   },
   {
     "id": "AP03",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 03",
+      "tr": "Uzak Mesafe",
       "en": "Okçu Passive 03"
     },
     "description": {
@@ -67,14 +69,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP03"
   },
   {
     "id": "AP04",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 04",
+      "tr": "Delici Güç",
       "en": "Okçu Passive 04"
     },
     "description": {
@@ -89,14 +92,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP04"
   },
   {
     "id": "AP05",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 05",
+      "tr": "Avcı Sezgisi",
       "en": "Okçu Passive 05"
     },
     "description": {
@@ -113,14 +117,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP05"
   },
   {
     "id": "AP06",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 06",
+      "tr": "Seri Atış",
       "en": "Okçu Passive 06"
     },
     "description": {
@@ -135,14 +140,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP06"
   },
   {
     "id": "AP07",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 07",
+      "tr": "Kusursuz Odak",
       "en": "Okçu Passive 07"
     },
     "description": {
@@ -157,14 +163,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP07"
   },
   {
     "id": "AP08",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 08",
+      "tr": "Şahin Bakışı",
       "en": "Okçu Passive 08"
     },
     "description": {
@@ -181,14 +188,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP08"
   },
   {
     "id": "AP09",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 09",
+      "tr": "Rüzgâr Adımları",
       "en": "Okçu Passive 09"
     },
     "description": {
@@ -203,14 +211,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP09"
   },
   {
     "id": "AP10",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 10",
+      "tr": "Hızlı Hazırlık",
       "en": "Okçu Passive 10"
     },
     "description": {
@@ -225,14 +234,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP10"
   },
   {
     "id": "AP11",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 11",
+      "tr": "Çift Vuruş",
       "en": "Okçu Passive 11"
     },
     "description": {
@@ -247,14 +257,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP11"
   },
   {
     "id": "AP12",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 12",
+      "tr": "Avcı Azmi",
       "en": "Okçu Passive 12"
     },
     "description": {
@@ -271,14 +282,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP12"
   },
   {
     "id": "AP13",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 13",
+      "tr": "Doğa Koruması",
       "en": "Okçu Passive 13"
     },
     "description": {
@@ -293,14 +305,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP13"
   },
   {
     "id": "AP14",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 14",
+      "tr": "İz Sürücü",
       "en": "Okçu Passive 14"
     },
     "description": {
@@ -315,14 +328,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP14"
   },
   {
     "id": "AP15",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 15",
+      "tr": "Kritik Odak",
       "en": "Okçu Passive 15"
     },
     "description": {
@@ -337,14 +351,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP15"
   },
   {
     "id": "AP16",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 16",
+      "tr": "Avcı Ritmi",
       "en": "Okçu Passive 16"
     },
     "description": {
@@ -361,14 +376,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP16"
   },
   {
     "id": "AP17",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 17",
+      "tr": "Keskin Refleks",
       "en": "Okçu Passive 17"
     },
     "description": {
@@ -383,14 +399,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP17"
   },
   {
     "id": "AP18",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 18",
+      "tr": "Rüzgâr Ruhu",
       "en": "Okçu Passive 18"
     },
     "description": {
@@ -405,14 +422,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP18"
   },
   {
     "id": "AP19",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 19",
+      "tr": "Şanslı Avcı",
       "en": "Okçu Passive 19"
     },
     "description": {
@@ -427,14 +445,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP19"
   },
   {
     "id": "AP20",
     "type": "passive",
     "archetype": "Okçu",
     "name": {
-      "tr": "Okçu Yeteneği 20",
+      "tr": "Kusursuz Av",
       "en": "Okçu Passive 20"
     },
     "description": {
@@ -449,14 +468,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "ap"
-    ]
+    ],
+    "animation_profile_id": "AP20"
   },
   {
     "id": "WP01",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 01",
+      "tr": "Demir Deri",
       "en": "Savaşçı Passive 01"
     },
     "description": {
@@ -471,14 +491,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP01"
   },
   {
     "id": "WP02",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 02",
+      "tr": "Titan Gücü",
       "en": "Savaşçı Passive 02"
     },
     "description": {
@@ -495,14 +516,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP02"
   },
   {
     "id": "WP03",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 03",
+      "tr": "Savaş Tutkusu",
       "en": "Savaşçı Passive 03"
     },
     "description": {
@@ -517,14 +539,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP03"
   },
   {
     "id": "WP04",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 04",
+      "tr": "Öfke Birikimi",
       "en": "Savaşçı Passive 04"
     },
     "description": {
@@ -539,14 +562,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP04"
   },
   {
     "id": "WP05",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 05",
+      "tr": "Güçlü Kalp",
       "en": "Savaşçı Passive 05"
     },
     "description": {
@@ -561,14 +585,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP05"
   },
   {
     "id": "WP06",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 06",
+      "tr": "Sarsılmaz",
       "en": "Savaşçı Passive 06"
     },
     "description": {
@@ -585,14 +610,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP06"
   },
   {
     "id": "WP07",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 07",
+      "tr": "Son Direniş",
       "en": "Savaşçı Passive 07"
     },
     "description": {
@@ -607,14 +633,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP07"
   },
   {
     "id": "WP08",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 08",
+      "tr": "Çelik İrade",
       "en": "Savaşçı Passive 08"
     },
     "description": {
@@ -629,14 +656,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP08"
   },
   {
     "id": "WP09",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 09",
+      "tr": "Dayanıklılık",
       "en": "Savaşçı Passive 09"
     },
     "description": {
@@ -653,14 +681,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP09"
   },
   {
     "id": "WP10",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 10",
+      "tr": "Ezici Güç",
       "en": "Savaşçı Passive 10"
     },
     "description": {
@@ -675,14 +704,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP10"
   },
   {
     "id": "WP11",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 11",
+      "tr": "Savaş Ustası",
       "en": "Savaşçı Passive 11"
     },
     "description": {
@@ -697,14 +727,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP11"
   },
   {
     "id": "WP12",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 12",
+      "tr": "Karşılık",
       "en": "Savaşçı Passive 12"
     },
     "description": {
@@ -719,14 +750,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP12"
   },
   {
     "id": "WP13",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 13",
+      "tr": "Kan Hırsı",
       "en": "Savaşçı Passive 13"
     },
     "description": {
@@ -741,14 +773,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP13"
   },
   {
     "id": "WP14",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 14",
+      "tr": "Koruyucu Ruh",
       "en": "Savaşçı Passive 14"
     },
     "description": {
@@ -765,14 +798,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP14"
   },
   {
     "id": "WP15",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 15",
+      "tr": "Hasar Emilimi",
       "en": "Savaşçı Passive 15"
     },
     "description": {
@@ -787,14 +821,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP15"
   },
   {
     "id": "WP16",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 16",
+      "tr": "Kırılmaz Zırh",
       "en": "Savaşçı Passive 16"
     },
     "description": {
@@ -809,14 +844,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP16"
   },
   {
     "id": "WP17",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 17",
+      "tr": "Ölümsüz İrade",
       "en": "Savaşçı Passive 17"
     },
     "description": {
@@ -831,14 +867,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP17"
   },
   {
     "id": "WP18",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 18",
+      "tr": "Dev İradesi",
       "en": "Savaşçı Passive 18"
     },
     "description": {
@@ -853,14 +890,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP18"
   },
   {
     "id": "WP19",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 19",
+      "tr": "Savaş Ritmi",
       "en": "Savaşçı Passive 19"
     },
     "description": {
@@ -875,14 +913,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP19"
   },
   {
     "id": "WP20",
     "type": "passive",
     "archetype": "Savaşçı",
     "name": {
-      "tr": "Savaşçı Yeteneği 20",
+      "tr": "Yenilmezlik",
       "en": "Savaşçı Passive 20"
     },
     "description": {
@@ -897,14 +936,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "wp"
-    ]
+    ],
+    "animation_profile_id": "WP20"
   },
   {
     "id": "SP01",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 01",
+      "tr": "Gölge Bedeni",
       "en": "Suikastçı Passive 01"
     },
     "description": {
@@ -919,14 +959,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP01"
   },
   {
     "id": "SP02",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 02",
+      "tr": "Sessiz Adımlar",
       "en": "Suikastçı Passive 02"
     },
     "description": {
@@ -941,14 +982,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP02"
   },
   {
     "id": "SP03",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 03",
+      "tr": "Kritik Ustalığı",
       "en": "Suikastçı Passive 03"
     },
     "description": {
@@ -965,14 +1007,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP03"
   },
   {
     "id": "SP04",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 04",
+      "tr": "Karanlık İçgüdü",
       "en": "Suikastçı Passive 04"
     },
     "description": {
@@ -987,14 +1030,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP04"
   },
   {
     "id": "SP05",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 05",
+      "tr": "Vampir Dokunuşu",
       "en": "Suikastçı Passive 05"
     },
     "description": {
@@ -1009,14 +1053,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP05"
   },
   {
     "id": "SP06",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 06",
+      "tr": "Ölüm Dansı",
       "en": "Suikastçı Passive 06"
     },
     "description": {
@@ -1031,14 +1076,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP06"
   },
   {
     "id": "SP07",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 07",
+      "tr": "Gölge Kopyası",
       "en": "Suikastçı Passive 07"
     },
     "description": {
@@ -1055,14 +1101,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP07"
   },
   {
     "id": "SP08",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 08",
+      "tr": "Gece Avcısı",
       "en": "Suikastçı Passive 08"
     },
     "description": {
@@ -1077,14 +1124,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP08"
   },
   {
     "id": "SP09",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 09",
+      "tr": "Hayalet Refleksi",
       "en": "Suikastçı Passive 09"
     },
     "description": {
@@ -1099,14 +1147,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP09"
   },
   {
     "id": "SP10",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 10",
+      "tr": "Kaçınma Ustası",
       "en": "Suikastçı Passive 10"
     },
     "description": {
@@ -1121,14 +1170,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP10"
   },
   {
     "id": "SP11",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 11",
+      "tr": "Zehir Uzmanı",
       "en": "Suikastçı Passive 11"
     },
     "description": {
@@ -1145,14 +1195,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP11"
   },
   {
     "id": "SP12",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 12",
+      "tr": "Karanlık Enerji",
       "en": "Suikastçı Passive 12"
     },
     "description": {
@@ -1167,14 +1218,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP12"
   },
   {
     "id": "SP13",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 13",
+      "tr": "Ani Saldırı",
       "en": "Suikastçı Passive 13"
     },
     "description": {
@@ -1189,14 +1241,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP13"
   },
   {
     "id": "SP14",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 14",
+      "tr": "Ölümcül Ritim",
       "en": "Suikastçı Passive 14"
     },
     "description": {
@@ -1211,14 +1264,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP14"
   },
   {
     "id": "SP15",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 15",
+      "tr": "Karanlık Şans",
       "en": "Suikastçı Passive 15"
     },
     "description": {
@@ -1235,14 +1289,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP15"
   },
   {
     "id": "SP16",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 16",
+      "tr": "Seri Kombinasyon",
       "en": "Suikastçı Passive 16"
     },
     "description": {
@@ -1257,14 +1312,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP16"
   },
   {
     "id": "SP17",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 17",
+      "tr": "Son Nefes",
       "en": "Suikastçı Passive 17"
     },
     "description": {
@@ -1279,14 +1335,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP17"
   },
   {
     "id": "SP18",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 18",
+      "tr": "Gizli Güç",
       "en": "Suikastçı Passive 18"
     },
     "description": {
@@ -1301,14 +1358,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP18"
   },
   {
     "id": "SP19",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 19",
+      "tr": "Gölge İzi",
       "en": "Suikastçı Passive 19"
     },
     "description": {
@@ -1323,14 +1381,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP19"
   },
   {
     "id": "SP20",
     "type": "passive",
     "archetype": "Suikastçı",
     "name": {
-      "tr": "Suikastçı Yeteneği 20",
+      "tr": "Gölge Efendisi",
       "en": "Suikastçı Passive 20"
     },
     "description": {
@@ -1345,14 +1404,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "sp"
-    ]
+    ],
+    "animation_profile_id": "SP20"
   },
   {
     "id": "MP01",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 01",
+      "tr": "Mana Yenilenmesi",
       "en": "Büyücü Passive 01"
     },
     "description": {
@@ -1369,14 +1429,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP01"
   },
   {
     "id": "MP02",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 02",
+      "tr": "Ateş Ustalığı",
       "en": "Büyücü Passive 02"
     },
     "description": {
@@ -1391,14 +1452,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP02"
   },
   {
     "id": "MP03",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 03",
+      "tr": "Buz Ustalığı",
       "en": "Büyücü Passive 03"
     },
     "description": {
@@ -1413,14 +1475,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP03"
   },
   {
     "id": "MP04",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 04",
+      "tr": "Fırtına Kalbi",
       "en": "Büyücü Passive 04"
     },
     "description": {
@@ -1437,14 +1500,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP04"
   },
   {
     "id": "MP05",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 05",
+      "tr": "Zehir Ustalığı",
       "en": "Büyücü Passive 05"
     },
     "description": {
@@ -1459,14 +1523,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP05"
   },
   {
     "id": "MP06",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 06",
+      "tr": "Ruh Hasadı",
       "en": "Büyücü Passive 06"
     },
     "description": {
@@ -1481,14 +1546,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP06"
   },
   {
     "id": "MP07",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 07",
+      "tr": "Zaman Ustası",
       "en": "Büyücü Passive 07"
     },
     "description": {
@@ -1503,14 +1569,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP07"
   },
   {
     "id": "MP08",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 08",
+      "tr": "Element Ustası",
       "en": "Büyücü Passive 08"
     },
     "description": {
@@ -1527,14 +1594,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP08"
   },
   {
     "id": "MP09",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 09",
+      "tr": "Büyü Yankısı",
       "en": "Büyücü Passive 09"
     },
     "description": {
@@ -1549,14 +1617,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP09"
   },
   {
     "id": "MP10",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 10",
+      "tr": "Sonsuz Enerji",
       "en": "Büyücü Passive 10"
     },
     "description": {
@@ -1571,14 +1640,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP10"
   },
   {
     "id": "MP11",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 11",
+      "tr": "Büyü Yoğunluğu",
       "en": "Büyücü Passive 11"
     },
     "description": {
@@ -1593,14 +1663,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP11"
   },
   {
     "id": "MP12",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 12",
+      "tr": "Mana Kalkanı",
       "en": "Büyücü Passive 12"
     },
     "description": {
@@ -1615,14 +1686,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP12"
   },
   {
     "id": "MP13",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 13",
+      "tr": "Gizemli Güç",
       "en": "Büyücü Passive 13"
     },
     "description": {
@@ -1639,14 +1711,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP13"
   },
   {
     "id": "MP14",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 14",
+      "tr": "Ruh Bağlantısı",
       "en": "Büyücü Passive 14"
     },
     "description": {
@@ -1661,14 +1734,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP14"
   },
   {
     "id": "MP15",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 15",
+      "tr": "Büyü Tasarrufu",
       "en": "Büyücü Passive 15"
     },
     "description": {
@@ -1683,14 +1757,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP15"
   },
   {
     "id": "MP16",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 16",
+      "tr": "Aşırı Yükleme",
       "en": "Büyücü Passive 16"
     },
     "description": {
@@ -1705,14 +1780,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP16"
   },
   {
     "id": "MP17",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 17",
+      "tr": "Element Zinciri",
       "en": "Büyücü Passive 17"
     },
     "description": {
@@ -1727,14 +1803,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP17"
   },
   {
     "id": "MP18",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 18",
+      "tr": "İkinci Şans",
       "en": "Büyücü Passive 18"
     },
     "description": {
@@ -1749,14 +1826,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP18"
   },
   {
     "id": "MP19",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 19",
+      "tr": "Kadim Bilgelik",
       "en": "Büyücü Passive 19"
     },
     "description": {
@@ -1771,14 +1849,15 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP19"
   },
   {
     "id": "MP20",
     "type": "passive",
     "archetype": "Büyücü",
     "name": {
-      "tr": "Büyücü Yeteneği 20",
+      "tr": "Büyü Hakimiyeti",
       "en": "Büyücü Passive 20"
     },
     "description": {
@@ -1793,6 +1872,7 @@
     "condition_tags": [],
     "synergy_tags": [
       "mp"
-    ]
+    ],
+    "animation_profile_id": "MP20"
   }
 ]

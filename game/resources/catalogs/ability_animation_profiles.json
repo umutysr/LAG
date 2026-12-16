@@ -1,0 +1,7209 @@
+{
+  "schema_version": 1,
+  "source": "ANIMATION_BIBLE.md",
+  "active_count": 40,
+  "passive_count": 80,
+  "visual_level_count": 600,
+  "profiles": {
+    "W01": {
+      "bible_code": "W01",
+      "id": "W01",
+      "name_tr": "Deprem Darbesi",
+      "type": "active",
+      "timing": {
+        "total_ms": 720,
+        "event_ms": 340,
+        "recovery_ms": 380
+      },
+      "motion_description_tr": "Ağırlığını geriye verip öne çöker. Temasta zeminin iki dudağı sırayla yükselir, taşlar arkadan öne düşer. Ses olarak taş kırılması kullan.",
+      "audio_cue_tr": "taş kırılması",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "kehribar yarık",
+          "cumulative_motifs_tr": [
+            "kehribar yarık"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kenarda çakıl",
+          "cumulative_motifs_tr": [
+            "kehribar yarık",
+            "kenarda çakıl"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dallı çatlak",
+          "cumulative_motifs_tr": [
+            "kehribar yarık",
+            "kenarda çakıl",
+            "dallı çatlak"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "yükselen levhalar",
+          "cumulative_motifs_tr": [
+            "kehribar yarık",
+            "kenarda çakıl",
+            "dallı çatlak",
+            "yükselen levhalar"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "sonda çöken taş kemer",
+          "cumulative_motifs_tr": [
+            "kehribar yarık",
+            "kenarda çakıl",
+            "dallı çatlak",
+            "yükselen levhalar",
+            "sonda çöken taş kemer"
+          ]
+        }
+      ]
+    },
+    "W02": {
+      "bible_code": "W02",
+      "id": "W02",
+      "name_tr": "Çelik Kasırga",
+      "type": "active",
+      "timing": {
+        "total_ms": 840,
+        "event_ms": 210,
+        "recovery_ms": 630
+      },
+      "motion_description_tr": "Ön ayağını sabitleyip omzuyla dönüşü başlatır. Pelerin geriden yetişir, ayaklar frenlerken iz spiral halinde söner. Ses olarak metal uğultusu kullan.",
+      "audio_cue_tr": "metal uğultusu",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gümüş yay",
+          "cumulative_motifs_tr": [
+            "gümüş yay"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kesik uçlar",
+          "cumulative_motifs_tr": [
+            "gümüş yay",
+            "kesik uçlar"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ikinci sarmal",
+          "cumulative_motifs_tr": [
+            "gümüş yay",
+            "kesik uçlar",
+            "ikinci sarmal"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "merkezde toz gözü",
+          "cumulative_motifs_tr": [
+            "gümüş yay",
+            "kesik uçlar",
+            "ikinci sarmal",
+            "merkezde toz gözü"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "dilimlere ayrılan çelik çember",
+          "cumulative_motifs_tr": [
+            "gümüş yay",
+            "kesik uçlar",
+            "ikinci sarmal",
+            "merkezde toz gözü",
+            "dilimlere ayrılan çelik çember"
+          ]
+        }
+      ]
+    },
+    "W03": {
+      "bible_code": "W03",
+      "id": "W03",
+      "name_tr": "Öfke Patlaması",
+      "type": "active",
+      "timing": {
+        "total_ms": 480,
+        "event_ms": 240,
+        "recovery_ms": 240
+      },
+      "motion_description_tr": "Omuzları kapanır, göğüs açılınca kırmızı basınç dalgası pelerini kaldırır. Süre sonunda omuzlar gevşer. Ses olarak çift kalp vuruşu kullan.",
+      "audio_cue_tr": "çift kalp vuruşu",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "kızıl nabız",
+          "cumulative_motifs_tr": [
+            "kızıl nabız"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ısı çizgisi",
+          "cumulative_motifs_tr": [
+            "kızıl nabız",
+            "ısı çizgisi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "omuzda kor",
+          "cumulative_motifs_tr": [
+            "kızıl nabız",
+            "ısı çizgisi",
+            "omuzda kor"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift ritim",
+          "cumulative_motifs_tr": [
+            "kızıl nabız",
+            "ısı çizgisi",
+            "omuzda kor",
+            "çift ritim"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "arkada kükreyen kor maskesi",
+          "cumulative_motifs_tr": [
+            "kızıl nabız",
+            "ısı çizgisi",
+            "omuzda kor",
+            "çift ritim",
+            "arkada kükreyen kor maskesi"
+          ]
+        }
+      ]
+    },
+    "W04": {
+      "bible_code": "W04",
+      "id": "W04",
+      "name_tr": "Titan Sıçrayışı",
+      "type": "active",
+      "timing": {
+        "total_ms": 1050,
+        "event_ms": 680,
+        "recovery_ms": 370
+      },
+      "motion_description_tr": "Çömelip yükselir, gölge zeminde küçülür. İnişte dizler bükülür ve taş katmanları dışa kalkar. Havada duvar geçişi üretme. Ses olarak derin gümbürtü kullan.",
+      "audio_cue_tr": "derin gümbürtü",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "toprak halkası",
+          "cumulative_motifs_tr": [
+            "toprak halkası"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "havada toz",
+          "cumulative_motifs_tr": [
+            "toprak halkası",
+            "havada toz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "altın topuk izi",
+          "cumulative_motifs_tr": [
+            "toprak halkası",
+            "havada toz",
+            "altın topuk izi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift basınç dalgası",
+          "cumulative_motifs_tr": [
+            "toprak halkası",
+            "havada toz",
+            "altın topuk izi",
+            "çift basınç dalgası"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kısa süreli dev ayak mührü",
+          "cumulative_motifs_tr": [
+            "toprak halkası",
+            "havada toz",
+            "altın topuk izi",
+            "çift basınç dalgası",
+            "kısa süreli dev ayak mührü"
+          ]
+        }
+      ]
+    },
+    "W05": {
+      "bible_code": "W05",
+      "id": "W05",
+      "name_tr": "Sarsılmaz Duruş",
+      "type": "active",
+      "timing": {
+        "total_ms": 420,
+        "event_ms": 180,
+        "recovery_ms": 240
+      },
+      "motion_description_tr": "Ayaklar açılır, kollar gövdeyi kapatır. Korunan her darbede yere doğru kısa bir dalga iner. Ses olarak tok taş sesi kullan.",
+      "audio_cue_tr": "tok taş sesi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gri taban",
+          "cumulative_motifs_tr": [
+            "gri taban"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çatallı kök",
+          "cumulative_motifs_tr": [
+            "gri taban",
+            "çatallı kök"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dizlerde levha",
+          "cumulative_motifs_tr": [
+            "gri taban",
+            "çatallı kök",
+            "dizlerde levha"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "omuzdan yere hat",
+          "cumulative_motifs_tr": [
+            "gri taban",
+            "çatallı kök",
+            "dizlerde levha",
+            "omuzdan yere hat"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "arkada granit sütunlar",
+          "cumulative_motifs_tr": [
+            "gri taban",
+            "çatallı kök",
+            "dizlerde levha",
+            "omuzdan yere hat",
+            "arkada granit sütunlar"
+          ]
+        }
+      ]
+    },
+    "W06": {
+      "bible_code": "W06",
+      "id": "W06",
+      "name_tr": "Hilal Darbesi",
+      "type": "active",
+      "timing": {
+        "total_ms": 590,
+        "event_ms": 260,
+        "recovery_ms": 330
+      },
+      "motion_description_tr": "Gövde yana döner, açılırken ince hilal elden ayrılır. Yay ucundan çözülüp zemine ışık bırakır. Ses olarak ince ıslık kullan.",
+      "audio_cue_tr": "ince ıslık",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "fildişi hilal",
+          "cumulative_motifs_tr": [
+            "fildişi hilal"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "altın kenar",
+          "cumulative_motifs_tr": [
+            "fildişi hilal",
+            "altın kenar"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "arkadan kırık iz",
+          "cumulative_motifs_tr": [
+            "fildişi hilal",
+            "altın kenar",
+            "arkadan kırık iz"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "uçlarda yıldız",
+          "cumulative_motifs_tr": [
+            "fildişi hilal",
+            "altın kenar",
+            "arkadan kırık iz",
+            "uçlarda yıldız"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "iki ucun ay diski çizmesi",
+          "cumulative_motifs_tr": [
+            "fildişi hilal",
+            "altın kenar",
+            "arkadan kırık iz",
+            "uçlarda yıldız",
+            "iki ucun ay diski çizmesi"
+          ]
+        }
+      ]
+    },
+    "W07": {
+      "bible_code": "W07",
+      "id": "W07",
+      "name_tr": "Savaş Çığlığı",
+      "type": "active",
+      "timing": {
+        "total_ms": 660,
+        "event_ms": 300,
+        "recovery_ms": 360
+      },
+      "motion_description_tr": "Baş önce eğilir, nefes alırken göğüs genişler. Çığlıkta halka duvarlara değdiği yerde kırılır. Ses olarak yankılı haykırış kullan.",
+      "audio_cue_tr": "yankılı haykırış",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "bakır halka",
+          "cumulative_motifs_tr": [
+            "bakır halka"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "toz çizgisi",
+          "cumulative_motifs_tr": [
+            "bakır halka",
+            "toz çizgisi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "titreşen rünler",
+          "cumulative_motifs_tr": [
+            "bakır halka",
+            "toz çizgisi",
+            "titreşen rünler"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kesik yankılar",
+          "cumulative_motifs_tr": [
+            "bakır halka",
+            "toz çizgisi",
+            "titreşen rünler",
+            "kesik yankılar"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "halka içinde aslan silüeti",
+          "cumulative_motifs_tr": [
+            "bakır halka",
+            "toz çizgisi",
+            "titreşen rünler",
+            "kesik yankılar",
+            "halka içinde aslan silüeti"
+          ]
+        }
+      ]
+    },
+    "W08": {
+      "bible_code": "W08",
+      "id": "W08",
+      "name_tr": "Kızıl Fırtına",
+      "type": "active",
+      "timing": {
+        "total_ms": 920,
+        "event_ms": 190,
+        "recovery_ms": 730
+      },
+      "motion_description_tr": "Kısa adımlarla sağ ve sol omuz sırayla öne gelir. Gerçek temaslarda çapraz izler birikir, bitişte gövde durulur. Ses olarak hızlanan davul kullan.",
+      "audio_cue_tr": "hızlanan davul",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "kızıl çizik",
+          "cumulative_motifs_tr": [
+            "kızıl çizik"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "turuncu uç",
+          "cumulative_motifs_tr": [
+            "kızıl çizik",
+            "turuncu uç"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çapraz örgü",
+          "cumulative_motifs_tr": [
+            "kızıl çizik",
+            "turuncu uç",
+            "çapraz örgü"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kor girdabı",
+          "cumulative_motifs_tr": [
+            "kızıl çizik",
+            "turuncu uç",
+            "çapraz örgü",
+            "kor girdabı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "tek karelik kızıl taç",
+          "cumulative_motifs_tr": [
+            "kızıl çizik",
+            "turuncu uç",
+            "çapraz örgü",
+            "kor girdabı",
+            "tek karelik kızıl taç"
+          ]
+        }
+      ]
+    },
+    "W09": {
+      "bible_code": "W09",
+      "id": "W09",
+      "name_tr": "Demir Duvar",
+      "type": "active",
+      "timing": {
+        "total_ms": 520,
+        "event_ms": 230,
+        "recovery_ms": 290
+      },
+      "motion_description_tr": "Önkollar yan yana kalkar. Yerden çıkan ışık blokları birbirine kilitlenir, süre sonunda sırayla aşağı iner. Ses olarak sürgü tıkırtısı kullan.",
+      "audio_cue_tr": "sürgü tıkırtısı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "füme blok",
+          "cumulative_motifs_tr": [
+            "füme blok"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "parlak derz",
+          "cumulative_motifs_tr": [
+            "füme blok",
+            "parlak derz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ikinci sıra",
+          "cumulative_motifs_tr": [
+            "füme blok",
+            "parlak derz",
+            "ikinci sıra"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "darbe alan blokta dalga",
+          "cumulative_motifs_tr": [
+            "füme blok",
+            "parlak derz",
+            "ikinci sıra",
+            "darbe alan blokta dalga"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kale kapısı kabartması",
+          "cumulative_motifs_tr": [
+            "füme blok",
+            "parlak derz",
+            "ikinci sıra",
+            "darbe alan blokta dalga",
+            "kale kapısı kabartması"
+          ]
+        }
+      ]
+    },
+    "W10": {
+      "bible_code": "W10",
+      "id": "W10",
+      "name_tr": "Son Hüküm",
+      "type": "active",
+      "timing": {
+        "total_ms": 800,
+        "event_ms": 510,
+        "recovery_ms": 290
+      },
+      "motion_description_tr": "Bir an sabit kalır, omuzlar yükselir ve hızla alçalır. Hedef üzerindeki dikey damga temasta kapanır. Ölüm efekti yalnız öldürmede. Ses olarak çan darbesi kullan.",
+      "audio_cue_tr": "çan darbesi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "altın çizgi",
+          "cumulative_motifs_tr": [
+            "altın çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "iki yatay çentik",
+          "cumulative_motifs_tr": [
+            "altın çizgi",
+            "iki yatay çentik"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "terazi motifi",
+          "cumulative_motifs_tr": [
+            "altın çizgi",
+            "iki yatay çentik",
+            "terazi motifi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "inen ışık sütunu",
+          "cumulative_motifs_tr": [
+            "altın çizgi",
+            "iki yatay çentik",
+            "terazi motifi",
+            "inen ışık sütunu"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kapanan mahkeme mührü",
+          "cumulative_motifs_tr": [
+            "altın çizgi",
+            "iki yatay çentik",
+            "terazi motifi",
+            "inen ışık sütunu",
+            "kapanan mahkeme mührü"
+          ]
+        }
+      ]
+    },
+    "A01": {
+      "bible_code": "R01",
+      "id": "A01",
+      "name_tr": "Çoklu Ok",
+      "type": "active",
+      "timing": {
+        "total_ms": 480,
+        "event_ms": 220,
+        "recovery_ms": 260
+      },
+      "motion_description_tr": "Gövde yana açılır, yay bırakışta geri esner. Gerçek mermiler yelpaze çizer, temas uçlarında tüyler savrulur. Ses olarak katmanlı vınlama kullan.",
+      "audio_cue_tr": "katmanlı vınlama",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "yeşil iz",
+          "cumulative_motifs_tr": [
+            "yeşil iz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "uçta beyaz nokta",
+          "cumulative_motifs_tr": [
+            "yeşil iz",
+            "uçta beyaz nokta"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "tüylü kuyruk",
+          "cumulative_motifs_tr": [
+            "yeşil iz",
+            "uçta beyaz nokta",
+            "tüylü kuyruk"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "yelpaze perdesi",
+          "cumulative_motifs_tr": [
+            "yeşil iz",
+            "uçta beyaz nokta",
+            "tüylü kuyruk",
+            "yelpaze perdesi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kanat biçimli çıkış parlaması",
+          "cumulative_motifs_tr": [
+            "yeşil iz",
+            "uçta beyaz nokta",
+            "tüylü kuyruk",
+            "yelpaze perdesi",
+            "kanat biçimli çıkış parlaması"
+          ]
+        }
+      ]
+    },
+    "A02": {
+      "bible_code": "R02",
+      "id": "A02",
+      "name_tr": "Ok Yağmuru",
+      "type": "active",
+      "timing": {
+        "total_ms": 860,
+        "event_ms": 310,
+        "recovery_ms": 550
+      },
+      "motion_description_tr": "Diz hafif kırılır, yay yukarı kalkar. Zeminde noktalı alan belirir, gecikmeli gölgelerden sonra oklar iner. Ses olarak yükselen ıslık ve pıtırtı kullan.",
+      "audio_cue_tr": "yükselen ıslık ve pıtırtı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "turkuaz noktalar",
+          "cumulative_motifs_tr": [
+            "turkuaz noktalar"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "bulut gölgesi",
+          "cumulative_motifs_tr": [
+            "turkuaz noktalar",
+            "bulut gölgesi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "düşüş çizgileri",
+          "cumulative_motifs_tr": [
+            "turkuaz noktalar",
+            "bulut gölgesi",
+            "düşüş çizgileri"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "zeminde sekme",
+          "cumulative_motifs_tr": [
+            "turkuaz noktalar",
+            "bulut gölgesi",
+            "düşüş çizgileri",
+            "zeminde sekme"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "üstte açılan göksel kemer",
+          "cumulative_motifs_tr": [
+            "turkuaz noktalar",
+            "bulut gölgesi",
+            "düşüş çizgileri",
+            "zeminde sekme",
+            "üstte açılan göksel kemer"
+          ]
+        }
+      ]
+    },
+    "A03": {
+      "bible_code": "R03",
+      "id": "A03",
+      "name_tr": "Hayalet Ok",
+      "type": "active",
+      "timing": {
+        "total_ms": 550,
+        "event_ms": 280,
+        "recovery_ms": 270
+      },
+      "motion_description_tr": "Nefesle birlikte yay saydamlaşır. Mermi geçerli her hedefi geçerken bir an negatif silüet bırakır, duvarda söner. Ses olarak cam sürtünmesi kullan.",
+      "audio_cue_tr": "cam sürtünmesi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "soluk mavi çekirdek",
+          "cumulative_motifs_tr": [
+            "soluk mavi çekirdek"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "duman kuyruk",
+          "cumulative_motifs_tr": [
+            "soluk mavi çekirdek",
+            "duman kuyruk"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift kontur",
+          "cumulative_motifs_tr": [
+            "soluk mavi çekirdek",
+            "duman kuyruk",
+            "çift kontur"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "silüet yankısı",
+          "cumulative_motifs_tr": [
+            "soluk mavi çekirdek",
+            "duman kuyruk",
+            "çift kontur",
+            "silüet yankısı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "hayalet kuş izi",
+          "cumulative_motifs_tr": [
+            "soluk mavi çekirdek",
+            "duman kuyruk",
+            "çift kontur",
+            "silüet yankısı",
+            "hayalet kuş izi"
+          ]
+        }
+      ]
+    },
+    "A04": {
+      "bible_code": "R04",
+      "id": "A04",
+      "name_tr": "Avcı İşareti",
+      "type": "active",
+      "timing": {
+        "total_ms": 450,
+        "event_ms": 210,
+        "recovery_ms": 240
+      },
+      "motion_description_tr": "Yay hedefe döner. Hedefin çevresinde dört parça birleşir, işaret ayak halkasının üstünde kalır. Ses olarak kısa kuş çağrısı kullan.",
+      "audio_cue_tr": "kısa kuş çağrısı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "sarı çentik",
+          "cumulative_motifs_tr": [
+            "sarı çentik"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "karşı çentik",
+          "cumulative_motifs_tr": [
+            "sarı çentik",
+            "karşı çentik"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "göz bebeği",
+          "cumulative_motifs_tr": [
+            "sarı çentik",
+            "karşı çentik",
+            "göz bebeği"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "nabızlanan iris",
+          "cumulative_motifs_tr": [
+            "sarı çentik",
+            "karşı çentik",
+            "göz bebeği",
+            "nabızlanan iris"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "şahin arması",
+          "cumulative_motifs_tr": [
+            "sarı çentik",
+            "karşı çentik",
+            "göz bebeği",
+            "nabızlanan iris",
+            "şahin arması"
+          ]
+        }
+      ]
+    },
+    "A05": {
+      "bible_code": "R05",
+      "id": "A05",
+      "name_tr": "Patlayıcı Ok",
+      "type": "active",
+      "timing": {
+        "total_ms": 560,
+        "event_ms": 270,
+        "recovery_ms": 290
+      },
+      "motion_description_tr": "Omuz geri çekilir, uçta ışık sıkışır. Temasta kıvılcım içe büzülür, ardından dışa patlar. Ses olarak çıt ve bas patlaması kullan.",
+      "audio_cue_tr": "çıt ve bas patlaması",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "turuncu çekirdek",
+          "cumulative_motifs_tr": [
+            "turuncu çekirdek"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kor kuyruğu",
+          "cumulative_motifs_tr": [
+            "turuncu çekirdek",
+            "kor kuyruğu"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "parçalı halka",
+          "cumulative_motifs_tr": [
+            "turuncu çekirdek",
+            "kor kuyruğu",
+            "parçalı halka"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "duman kubbesi",
+          "cumulative_motifs_tr": [
+            "turuncu çekirdek",
+            "kor kuyruğu",
+            "parçalı halka",
+            "duman kubbesi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "çiçek gibi açılan patlama",
+          "cumulative_motifs_tr": [
+            "turuncu çekirdek",
+            "kor kuyruğu",
+            "parçalı halka",
+            "duman kubbesi",
+            "çiçek gibi açılan patlama"
+          ]
+        }
+      ]
+    },
+    "A06": {
+      "bible_code": "R06",
+      "id": "A06",
+      "name_tr": "Rüzgâr Adımı",
+      "type": "active",
+      "timing": {
+        "total_ms": 580,
+        "event_ms": 230,
+        "recovery_ms": 350
+      },
+      "motion_description_tr": "Pelerin öne savrulurken gövde geriye sıçrar, havada bırakış olur. Ayaklar gerçek varışta tozu süpürür. Ses olarak ters esinti kullan.",
+      "audio_cue_tr": "ters esinti",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "nane çizgisi",
+          "cumulative_motifs_tr": [
+            "nane çizgisi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ayak girdabı",
+          "cumulative_motifs_tr": [
+            "nane çizgisi",
+            "ayak girdabı"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ince tüy",
+          "cumulative_motifs_tr": [
+            "nane çizgisi",
+            "ayak girdabı",
+            "ince tüy"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift hava şeridi",
+          "cumulative_motifs_tr": [
+            "nane çizgisi",
+            "ayak girdabı",
+            "ince tüy",
+            "çift hava şeridi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kanat biçimli iniş izi",
+          "cumulative_motifs_tr": [
+            "nane çizgisi",
+            "ayak girdabı",
+            "ince tüy",
+            "çift hava şeridi",
+            "kanat biçimli iniş izi"
+          ]
+        }
+      ]
+    },
+    "A07": {
+      "bible_code": "R07",
+      "id": "A07",
+      "name_tr": "Sekme Oku",
+      "type": "active",
+      "timing": {
+        "total_ms": 500,
+        "event_ms": 220,
+        "recovery_ms": 280
+      },
+      "motion_description_tr": "Bilek dışa açılır. Her geçerli yön değişiminde havada küçük bir köşe parlar, eski hat hızla silinir. Ses olarak yükselen notalar kullan.",
+      "audio_cue_tr": "yükselen notalar",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "limon çizgi",
+          "cumulative_motifs_tr": [
+            "limon çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "köşe kıvılcımı",
+          "cumulative_motifs_tr": [
+            "limon çizgi",
+            "köşe kıvılcımı"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "elmas düğüm",
+          "cumulative_motifs_tr": [
+            "limon çizgi",
+            "köşe kıvılcımı",
+            "elmas düğüm"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ışıklı zikzak",
+          "cumulative_motifs_tr": [
+            "limon çizgi",
+            "köşe kıvılcımı",
+            "elmas düğüm",
+            "ışıklı zikzak"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "sonda katlanan yıldız",
+          "cumulative_motifs_tr": [
+            "limon çizgi",
+            "köşe kıvılcımı",
+            "elmas düğüm",
+            "ışıklı zikzak",
+            "sonda katlanan yıldız"
+          ]
+        }
+      ]
+    },
+    "A08": {
+      "bible_code": "R08",
+      "id": "A08",
+      "name_tr": "Kartal Gözü",
+      "type": "active",
+      "timing": {
+        "total_ms": 460,
+        "event_ms": 250,
+        "recovery_ms": 210
+      },
+      "motion_description_tr": "Baş eğilir, bakış doğrultusuna ince ışık süzülür. Hedef çevresindeki iris odaklanır, kamera yerinde kalır. Ses olarak keskin tiz nota kullan.",
+      "audio_cue_tr": "keskin tiz nota",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "altın göz",
+          "cumulative_motifs_tr": [
+            "altın göz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kaş çizgisi",
+          "cumulative_motifs_tr": [
+            "altın göz",
+            "kaş çizgisi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "daralan iris",
+          "cumulative_motifs_tr": [
+            "altın göz",
+            "kaş çizgisi",
+            "daralan iris"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "mercek parıltısı",
+          "cumulative_motifs_tr": [
+            "altın göz",
+            "kaş çizgisi",
+            "daralan iris",
+            "mercek parıltısı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kartal başı gölgesi",
+          "cumulative_motifs_tr": [
+            "altın göz",
+            "kaş çizgisi",
+            "daralan iris",
+            "mercek parıltısı",
+            "kartal başı gölgesi"
+          ]
+        }
+      ]
+    },
+    "A09": {
+      "bible_code": "R09",
+      "id": "A09",
+      "name_tr": "Ruh Oku",
+      "type": "active",
+      "timing": {
+        "total_ms": 580,
+        "event_ms": 260,
+        "recovery_ms": 320
+      },
+      "motion_description_tr": "Gövde gerilir, soluk bir çekirdek ayrılır. Yalnız kaynak kazanılmışsa ince şerit hedeften göğse döner. Ses olarak ters çan kullan.",
+      "audio_cue_tr": "ters çan",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "eflatun kıvılcım",
+          "cumulative_motifs_tr": [
+            "eflatun kıvılcım"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "inci izi",
+          "cumulative_motifs_tr": [
+            "eflatun kıvılcım",
+            "inci izi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dönüş ipliği",
+          "cumulative_motifs_tr": [
+            "eflatun kıvılcım",
+            "inci izi",
+            "dönüş ipliği"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift sarmal",
+          "cumulative_motifs_tr": [
+            "eflatun kıvılcım",
+            "inci izi",
+            "dönüş ipliği",
+            "çift sarmal"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "göğüste kapanan nilüfer",
+          "cumulative_motifs_tr": [
+            "eflatun kıvılcım",
+            "inci izi",
+            "dönüş ipliği",
+            "çift sarmal",
+            "göğüste kapanan nilüfer"
+          ]
+        }
+      ]
+    },
+    "A10": {
+      "bible_code": "R10",
+      "id": "A10",
+      "name_tr": "Göksel Yay",
+      "type": "active",
+      "timing": {
+        "total_ms": 980,
+        "event_ms": 620,
+        "recovery_ms": 360
+      },
+      "motion_description_tr": "Ayaklar sabitlenir, kuşanılmış yayın çevresinde büyük ışık kaburgaları açılır. Bırakışta arkaya esneyip söner. Ses olarak derin tel akoru kullan.",
+      "audio_cue_tr": "derin tel akoru",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gök mavisi kenar",
+          "cumulative_motifs_tr": [
+            "gök mavisi kenar"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ışık tozu",
+          "cumulative_motifs_tr": [
+            "gök mavisi kenar",
+            "ışık tozu"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kaburgalı kemer",
+          "cumulative_motifs_tr": [
+            "gök mavisi kenar",
+            "ışık tozu",
+            "kaburgalı kemer"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "yıldız dizisi",
+          "cumulative_motifs_tr": [
+            "gök mavisi kenar",
+            "ışık tozu",
+            "kaburgalı kemer",
+            "yıldız dizisi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "gök kubbe şeklinde dalga",
+          "cumulative_motifs_tr": [
+            "gök mavisi kenar",
+            "ışık tozu",
+            "kaburgalı kemer",
+            "yıldız dizisi",
+            "gök kubbe şeklinde dalga"
+          ]
+        }
+      ]
+    },
+    "S01": {
+      "bible_code": "S01",
+      "id": "S01",
+      "name_tr": "Gölge Geçişi",
+      "type": "active",
+      "timing": {
+        "total_ms": 380,
+        "event_ms": 170,
+        "recovery_ms": 210
+      },
+      "motion_description_tr": "Gövde öne kapanır, ayak gölgesine karışır. Geçerli varışta önce gözler ardından pelerin belirir. Ses olarak ters fısıltı kullan.",
+      "audio_cue_tr": "ters fısıltı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor leke",
+          "cumulative_motifs_tr": [
+            "mor leke"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kömür izi",
+          "cumulative_motifs_tr": [
+            "mor leke",
+            "kömür izi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kırık silüet",
+          "cumulative_motifs_tr": [
+            "mor leke",
+            "kömür izi",
+            "kırık silüet"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "iki uçta mühür",
+          "cumulative_motifs_tr": [
+            "mor leke",
+            "kömür izi",
+            "kırık silüet",
+            "iki uçta mühür"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "katlanan gölge kapısı",
+          "cumulative_motifs_tr": [
+            "mor leke",
+            "kömür izi",
+            "kırık silüet",
+            "iki uçta mühür",
+            "katlanan gölge kapısı"
+          ]
+        }
+      ]
+    },
+    "S02": {
+      "bible_code": "S02",
+      "id": "S02",
+      "name_tr": "Hayalet Dansı",
+      "type": "active",
+      "timing": {
+        "total_ms": 880,
+        "event_ms": 190,
+        "recovery_ms": 690
+      },
+      "motion_description_tr": "Bir omuz alçalır. Gerçek hedef sırasıyla her noktada farklı poz donar, sonra tek bedende toplanır. Ses olarak kesik tel dizisi kullan.",
+      "audio_cue_tr": "kesik tel dizisi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "menekşe iz",
+          "cumulative_motifs_tr": [
+            "menekşe iz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince çizik",
+          "cumulative_motifs_tr": [
+            "menekşe iz",
+            "ince çizik"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "poz yankısı",
+          "cumulative_motifs_tr": [
+            "menekşe iz",
+            "ince çizik",
+            "poz yankısı"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "hedefler arası örgü",
+          "cumulative_motifs_tr": [
+            "menekşe iz",
+            "ince çizik",
+            "poz yankısı",
+            "hedefler arası örgü"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kapanan hayalet yelpazesi",
+          "cumulative_motifs_tr": [
+            "menekşe iz",
+            "ince çizik",
+            "poz yankısı",
+            "hedefler arası örgü",
+            "kapanan hayalet yelpazesi"
+          ]
+        }
+      ]
+    },
+    "S03": {
+      "bible_code": "S03",
+      "id": "S03",
+      "name_tr": "Görünmezlik",
+      "type": "active",
+      "timing": {
+        "total_ms": 510,
+        "event_ms": 260,
+        "recovery_ms": 250
+      },
+      "motion_description_tr": "Pelerini gövdeye sarar. Ayaktan başa doğru silinir, oyuncu kendini ince kesik konturdan izler. Çıkışta dikiş açılır. Ses olarak boğuk nefes kullan.",
+      "audio_cue_tr": "boğuk nefes",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "füme kontur",
+          "cumulative_motifs_tr": [
+            "füme kontur"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "dalgalı kenar",
+          "cumulative_motifs_tr": [
+            "füme kontur",
+            "dalgalı kenar"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "cam kırılması",
+          "cumulative_motifs_tr": [
+            "füme kontur",
+            "dalgalı kenar",
+            "cam kırılması"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "duman dikişi",
+          "cumulative_motifs_tr": [
+            "füme kontur",
+            "dalgalı kenar",
+            "cam kırılması",
+            "duman dikişi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "sönen ay örtüsü",
+          "cumulative_motifs_tr": [
+            "füme kontur",
+            "dalgalı kenar",
+            "cam kırılması",
+            "duman dikişi",
+            "sönen ay örtüsü"
+          ]
+        }
+      ]
+    },
+    "S04": {
+      "bible_code": "S04",
+      "id": "S04",
+      "name_tr": "Ölüm İşareti",
+      "type": "active",
+      "timing": {
+        "total_ms": 440,
+        "event_ms": 200,
+        "recovery_ms": 240
+      },
+      "motion_description_tr": "El kapanır, hedefte mürekkepli işaret açılır. Biriken hasar dilimleri doldurur, çözülmede merkeze çöker. Ses olarak damga ve tik kullan.",
+      "audio_cue_tr": "damga ve tik",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "bordo nokta",
+          "cumulative_motifs_tr": [
+            "bordo nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çapraz çizgi",
+          "cumulative_motifs_tr": [
+            "bordo nokta",
+            "çapraz çizgi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dilimli halka",
+          "cumulative_motifs_tr": [
+            "bordo nokta",
+            "çapraz çizgi",
+            "dilimli halka"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kırılan zincir",
+          "cumulative_motifs_tr": [
+            "bordo nokta",
+            "çapraz çizgi",
+            "dilimli halka",
+            "kırılan zincir"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kapanan siyah güneş",
+          "cumulative_motifs_tr": [
+            "bordo nokta",
+            "çapraz çizgi",
+            "dilimli halka",
+            "kırılan zincir",
+            "kapanan siyah güneş"
+          ]
+        }
+      ]
+    },
+    "S05": {
+      "bible_code": "S05",
+      "id": "S05",
+      "name_tr": "Gölge Klonu",
+      "type": "active",
+      "timing": {
+        "total_ms": 610,
+        "event_ms": 310,
+        "recovery_ms": 300
+      },
+      "motion_description_tr": "Karakter yana esner, gölgesi zeminden doğrulur. Kopya gerçek donanımı taşır, biterken kâğıt gibi katlanır. Ses olarak çift adım kullan.",
+      "audio_cue_tr": "çift adım",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor ikiz",
+          "cumulative_motifs_tr": [
+            "mor ikiz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ayrı gölge",
+          "cumulative_motifs_tr": [
+            "mor ikiz",
+            "ayrı gölge"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "hareket gecikme izi",
+          "cumulative_motifs_tr": [
+            "mor ikiz",
+            "ayrı gölge",
+            "hareket gecikme izi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "parçalı kenar",
+          "cumulative_motifs_tr": [
+            "mor ikiz",
+            "ayrı gölge",
+            "hareket gecikme izi",
+            "parçalı kenar"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kopyada tutulma halesi",
+          "cumulative_motifs_tr": [
+            "mor ikiz",
+            "ayrı gölge",
+            "hareket gecikme izi",
+            "parçalı kenar",
+            "kopyada tutulma halesi"
+          ]
+        }
+      ]
+    },
+    "S06": {
+      "bible_code": "S06",
+      "id": "S06",
+      "name_tr": "Karanlık Sis",
+      "type": "active",
+      "timing": {
+        "total_ms": 720,
+        "event_ms": 300,
+        "recovery_ms": 420
+      },
+      "motion_description_tr": "El zemine süzülür. Alçak duman kıvrılarak yayılır, sınırda göz biçimli boşluklar kapanır. Ses olarak kuru hışırtı kullan.",
+      "audio_cue_tr": "kuru hışırtı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "indigo buğu",
+          "cumulative_motifs_tr": [
+            "indigo buğu"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "dönen kenar",
+          "cumulative_motifs_tr": [
+            "indigo buğu",
+            "dönen kenar"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "göz yarıkları",
+          "cumulative_motifs_tr": [
+            "indigo buğu",
+            "dönen kenar",
+            "göz yarıkları"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "alçak dalgalar",
+          "cumulative_motifs_tr": [
+            "indigo buğu",
+            "dönen kenar",
+            "göz yarıkları",
+            "alçak dalgalar"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kapanan perde",
+          "cumulative_motifs_tr": [
+            "indigo buğu",
+            "dönen kenar",
+            "göz yarıkları",
+            "alçak dalgalar",
+            "kapanan perde"
+          ]
+        }
+      ]
+    },
+    "S07": {
+      "bible_code": "S07",
+      "id": "S07",
+      "name_tr": "Zehirli Dokunuş",
+      "type": "active",
+      "timing": {
+        "total_ms": 470,
+        "event_ms": 230,
+        "recovery_ms": 240
+      },
+      "motion_description_tr": "Parmaklardan kuşanılmış eşyaya parlak damlalar akar. Temasta hedefte kabarcık belirir, süre dolunca kurur. Ses olarak asit cızırtısı kullan.",
+      "audio_cue_tr": "asit cızırtısı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "yeşil damla",
+          "cumulative_motifs_tr": [
+            "yeşil damla"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kılcal çizgi",
+          "cumulative_motifs_tr": [
+            "yeşil damla",
+            "kılcal çizgi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "baloncuklar",
+          "cumulative_motifs_tr": [
+            "yeşil damla",
+            "kılcal çizgi",
+            "baloncuklar"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ince buhar",
+          "cumulative_motifs_tr": [
+            "yeşil damla",
+            "kılcal çizgi",
+            "baloncuklar",
+            "ince buhar"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "yılan biçimli şerit",
+          "cumulative_motifs_tr": [
+            "yeşil damla",
+            "kılcal çizgi",
+            "baloncuklar",
+            "ince buhar",
+            "yılan biçimli şerit"
+          ]
+        }
+      ]
+    },
+    "S08": {
+      "bible_code": "S08",
+      "id": "S08",
+      "name_tr": "Gece Yarısı",
+      "type": "active",
+      "timing": {
+        "total_ms": 760,
+        "event_ms": 360,
+        "recovery_ms": 400
+      },
+      "motion_description_tr": "Baş yukarı kalkar, ayak altında ay gölgesi açılır. Etkilenenlerin gölgeleri hareketlerinin gerisinde kalır. Ses olarak uzak gece çanı kullan.",
+      "audio_cue_tr": "uzak gece çanı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "lacivert disk",
+          "cumulative_motifs_tr": [
+            "lacivert disk"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "gümüş kenar",
+          "cumulative_motifs_tr": [
+            "lacivert disk",
+            "gümüş kenar"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ay evreleri",
+          "cumulative_motifs_tr": [
+            "lacivert disk",
+            "gümüş kenar",
+            "ay evreleri"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "uzamış gölgeler",
+          "cumulative_motifs_tr": [
+            "lacivert disk",
+            "gümüş kenar",
+            "ay evreleri",
+            "uzamış gölgeler"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "tam tutulma",
+          "cumulative_motifs_tr": [
+            "lacivert disk",
+            "gümüş kenar",
+            "ay evreleri",
+            "uzamış gölgeler",
+            "tam tutulma"
+          ]
+        }
+      ]
+    },
+    "S09": {
+      "bible_code": "S09",
+      "id": "S09",
+      "name_tr": "Sonsuz Kombinasyon",
+      "type": "active",
+      "timing": {
+        "total_ms": 480,
+        "event_ms": 160,
+        "recovery_ms": 320
+      },
+      "motion_description_tr": "Her doğrulanmış temas sonrası karşı omuz öne geçer. Kesintide yarım kalan şerit düşer. Süre her halka içindir. Ses olarak ritmik tık kullan.",
+      "audio_cue_tr": "ritmik tık",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor kıvrım",
+          "cumulative_motifs_tr": [
+            "mor kıvrım"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çift düğüm",
+          "cumulative_motifs_tr": [
+            "mor kıvrım",
+            "çift düğüm"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "sekiz izi",
+          "cumulative_motifs_tr": [
+            "mor kıvrım",
+            "çift düğüm",
+            "sekiz izi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "örülen şerit",
+          "cumulative_motifs_tr": [
+            "mor kıvrım",
+            "çift düğüm",
+            "sekiz izi",
+            "örülen şerit"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "sonsuzluk mührü",
+          "cumulative_motifs_tr": [
+            "mor kıvrım",
+            "çift düğüm",
+            "sekiz izi",
+            "örülen şerit",
+            "sonsuzluk mührü"
+          ]
+        }
+      ]
+    },
+    "S10": {
+      "bible_code": "S10",
+      "id": "S10",
+      "name_tr": "Sessiz Hüküm",
+      "type": "active",
+      "timing": {
+        "total_ms": 650,
+        "event_ms": 410,
+        "recovery_ms": 240
+      },
+      "motion_description_tr": "Çömelip bir an donar. İşaretli hedefte iki ince çizgi buluşur, pelerin arkadan kapanır. Ses olarak anlık sessizlik ve çıt kullan.",
+      "audio_cue_tr": "anlık sessizlik ve çıt",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "beyaz çizgi",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "mor alt iz",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi",
+            "mor alt iz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ince yarık",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi",
+            "mor alt iz",
+            "ince yarık"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dağılan tüyler",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi",
+            "mor alt iz",
+            "ince yarık",
+            "dağılan tüyler"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "çatlayan kuzgun arması",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi",
+            "mor alt iz",
+            "ince yarık",
+            "dağılan tüyler",
+            "çatlayan kuzgun arması"
+          ]
+        }
+      ]
+    },
+    "M01": {
+      "bible_code": "M01",
+      "id": "M01",
+      "name_tr": "Ateş Topu",
+      "type": "active",
+      "timing": {
+        "total_ms": 620,
+        "event_ms": 340,
+        "recovery_ms": 280
+      },
+      "motion_description_tr": "Avuçlar arasında kor döner, gövde açılınca ayrılır. Temasta alev kabuğu dışa soyulur. Ses olarak körük ve puf kullan.",
+      "audio_cue_tr": "körük ve puf",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "turuncu kor",
+          "cumulative_motifs_tr": [
+            "turuncu kor"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "alev dili",
+          "cumulative_motifs_tr": [
+            "turuncu kor",
+            "alev dili"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "spiral kuyruk",
+          "cumulative_motifs_tr": [
+            "turuncu kor",
+            "alev dili",
+            "spiral kuyruk"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ısı dalgası",
+          "cumulative_motifs_tr": [
+            "turuncu kor",
+            "alev dili",
+            "spiral kuyruk",
+            "ısı dalgası"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "mini güneş tacı",
+          "cumulative_motifs_tr": [
+            "turuncu kor",
+            "alev dili",
+            "spiral kuyruk",
+            "ısı dalgası",
+            "mini güneş tacı"
+          ]
+        }
+      ]
+    },
+    "M02": {
+      "bible_code": "M02",
+      "id": "M02",
+      "name_tr": "Alev Halkası",
+      "type": "active",
+      "timing": {
+        "total_ms": 640,
+        "event_ms": 280,
+        "recovery_ms": 360
+      },
+      "motion_description_tr": "Kollar iki yana açılır, ayak tabanından dışa alev yürür. Arkasında soğuyan kül kalır. Ses olarak dairesel uğultu kullan.",
+      "audio_cue_tr": "dairesel uğultu",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "bakır çember",
+          "cumulative_motifs_tr": [
+            "bakır çember"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çift kenar",
+          "cumulative_motifs_tr": [
+            "bakır çember",
+            "çift kenar"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "alev dişleri",
+          "cumulative_motifs_tr": [
+            "bakır çember",
+            "çift kenar",
+            "alev dişleri"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kor yazısı",
+          "cumulative_motifs_tr": [
+            "bakır çember",
+            "çift kenar",
+            "alev dişleri",
+            "kor yazısı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "anka kanatları",
+          "cumulative_motifs_tr": [
+            "bakır çember",
+            "çift kenar",
+            "alev dişleri",
+            "kor yazısı",
+            "anka kanatları"
+          ]
+        }
+      ]
+    },
+    "M03": {
+      "bible_code": "M03",
+      "id": "M03",
+      "name_tr": "Buz Mızrağı",
+      "type": "active",
+      "timing": {
+        "total_ms": 700,
+        "event_ms": 390,
+        "recovery_ms": 310
+      },
+      "motion_description_tr": "Bilek çevresinde kristaller birleşir, ileri uzanırken tek sivri forma geçer. Temasta prizmalara ayrılır. Ses olarak kristal çatlaması kullan.",
+      "audio_cue_tr": "kristal çatlaması",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "buz mavisi prizma",
+          "cumulative_motifs_tr": [
+            "buz mavisi prizma"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kırağı izi",
+          "cumulative_motifs_tr": [
+            "buz mavisi prizma",
+            "kırağı izi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "yan kristaller",
+          "cumulative_motifs_tr": [
+            "buz mavisi prizma",
+            "kırağı izi",
+            "yan kristaller"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "don çiçeği",
+          "cumulative_motifs_tr": [
+            "buz mavisi prizma",
+            "kırağı izi",
+            "yan kristaller",
+            "don çiçeği"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "altı kollu kristal taç",
+          "cumulative_motifs_tr": [
+            "buz mavisi prizma",
+            "kırağı izi",
+            "yan kristaller",
+            "don çiçeği",
+            "altı kollu kristal taç"
+          ]
+        }
+      ]
+    },
+    "M04": {
+      "bible_code": "M04",
+      "id": "M04",
+      "name_tr": "Zincir Yıldırım",
+      "type": "active",
+      "timing": {
+        "total_ms": 510,
+        "event_ms": 230,
+        "recovery_ms": 280
+      },
+      "motion_description_tr": "Odak yukarı kalkar. İlk boşalmadan sonra her geçerli hedefte kısa çatallı hat belirir, sırayla söner. Ses olarak elektrik çıtırtısı kullan.",
+      "audio_cue_tr": "elektrik çıtırtısı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mavi çizgi",
+          "cumulative_motifs_tr": [
+            "mavi çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "beyaz öz",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "beyaz öz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "yan kıvılcım",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "beyaz öz",
+            "yan kıvılcım"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "düğüm parlaması",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "beyaz öz",
+            "yan kıvılcım",
+            "düğüm parlaması"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "son hedefte fırtına gözü",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "beyaz öz",
+            "yan kıvılcım",
+            "düğüm parlaması",
+            "son hedefte fırtına gözü"
+          ]
+        }
+      ]
+    },
+    "M05": {
+      "bible_code": "M05",
+      "id": "M05",
+      "name_tr": "Ruh Kasırgası",
+      "type": "active",
+      "timing": {
+        "total_ms": 850,
+        "event_ms": 320,
+        "recovery_ms": 530
+      },
+      "motion_description_tr": "Göğüsten çıkan ruhlar kolların dönüşünü izler. Spiral yükselip ince ipliklere ayrılır. Ses olarak koro nefesi kullan.",
+      "audio_cue_tr": "koro nefesi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "leylak şerit",
+          "cumulative_motifs_tr": [
+            "leylak şerit"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ışık tanesi",
+          "cumulative_motifs_tr": [
+            "leylak şerit",
+            "ışık tanesi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift helis",
+          "cumulative_motifs_tr": [
+            "leylak şerit",
+            "ışık tanesi",
+            "çift helis"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ruhsal yüzler",
+          "cumulative_motifs_tr": [
+            "leylak şerit",
+            "ışık tanesi",
+            "çift helis",
+            "ruhsal yüzler"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "yükselen ruh kubbesi",
+          "cumulative_motifs_tr": [
+            "leylak şerit",
+            "ışık tanesi",
+            "çift helis",
+            "ruhsal yüzler",
+            "yükselen ruh kubbesi"
+          ]
+        }
+      ]
+    },
+    "M06": {
+      "bible_code": "M06",
+      "id": "M06",
+      "name_tr": "Ruh Kalkanı",
+      "type": "active",
+      "timing": {
+        "total_ms": 590,
+        "event_ms": 280,
+        "recovery_ms": 310
+      },
+      "motion_description_tr": "Avuçlar birleşir, ışık parçaları gövdeyi sarar. Emilen hasarda yerel dalga görünür, kalan güce göre çatlar. Ses olarak cam akoru kullan.",
+      "audio_cue_tr": "cam akoru",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "camgöbeği yay",
+          "cumulative_motifs_tr": [
+            "camgöbeği yay"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "altıgen yüzey",
+          "cumulative_motifs_tr": [
+            "camgöbeği yay",
+            "altıgen yüzey"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dönen parçalar",
+          "cumulative_motifs_tr": [
+            "camgöbeği yay",
+            "altıgen yüzey",
+            "dönen parçalar"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ışıklı çatlak",
+          "cumulative_motifs_tr": [
+            "camgöbeği yay",
+            "altıgen yüzey",
+            "dönen parçalar",
+            "ışıklı çatlak"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "açılan koruyucu kanatlar",
+          "cumulative_motifs_tr": [
+            "camgöbeği yay",
+            "altıgen yüzey",
+            "dönen parçalar",
+            "ışıklı çatlak",
+            "açılan koruyucu kanatlar"
+          ]
+        }
+      ]
+    },
+    "M07": {
+      "bible_code": "M07",
+      "id": "M07",
+      "name_tr": "Zehir Bulutu",
+      "type": "active",
+      "timing": {
+        "total_ms": 690,
+        "event_ms": 300,
+        "recovery_ms": 390
+      },
+      "motion_description_tr": "Eller alçalır, zeminde kabarcıklar açılır. Bulut alçaktan yayılıp dıştan içe incelir. Ses olarak ıslak fokurtu kullan.",
+      "audio_cue_tr": "ıslak fokurtu",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "asit yeşili pus",
+          "cumulative_motifs_tr": [
+            "asit yeşili pus"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "sarı kabarcık",
+          "cumulative_motifs_tr": [
+            "asit yeşili pus",
+            "sarı kabarcık"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "spor kümeleri",
+          "cumulative_motifs_tr": [
+            "asit yeşili pus",
+            "sarı kabarcık",
+            "spor kümeleri"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "damarlı sınır",
+          "cumulative_motifs_tr": [
+            "asit yeşili pus",
+            "sarı kabarcık",
+            "spor kümeleri",
+            "damarlı sınır"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "mantar şapkası girdabı",
+          "cumulative_motifs_tr": [
+            "asit yeşili pus",
+            "sarı kabarcık",
+            "spor kümeleri",
+            "damarlı sınır",
+            "mantar şapkası girdabı"
+          ]
+        }
+      ]
+    },
+    "M08": {
+      "bible_code": "M08",
+      "id": "M08",
+      "name_tr": "Meteor Yağmuru",
+      "type": "active",
+      "timing": {
+        "total_ms": 1100,
+        "event_ms": 450,
+        "recovery_ms": 650
+      },
+      "motion_description_tr": "Odak göğe kalkar, zeminde yaklaşan gölgeler büyür. Her gerçek inişte taş ve kor ayrı hızlarda dağılır. Ses olarak uzak gürleme ve gümbürtü kullan.",
+      "audio_cue_tr": "uzak gürleme ve gümbürtü",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "kehribar hedef",
+          "cumulative_motifs_tr": [
+            "kehribar hedef"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "düşüş izi",
+          "cumulative_motifs_tr": [
+            "kehribar hedef",
+            "düşüş izi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kor halkası",
+          "cumulative_motifs_tr": [
+            "kehribar hedef",
+            "düşüş izi",
+            "kor halkası"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "havada rünler",
+          "cumulative_motifs_tr": [
+            "kehribar hedef",
+            "düşüş izi",
+            "kor halkası",
+            "havada rünler"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "parçalanan gök mührü",
+          "cumulative_motifs_tr": [
+            "kehribar hedef",
+            "düşüş izi",
+            "kor halkası",
+            "havada rünler",
+            "parçalanan gök mührü"
+          ]
+        }
+      ]
+    },
+    "M09": {
+      "bible_code": "M09",
+      "id": "M09",
+      "name_tr": "Kara Delik",
+      "type": "active",
+      "timing": {
+        "total_ms": 920,
+        "event_ms": 410,
+        "recovery_ms": 510
+      },
+      "motion_description_tr": "Kollar açılıp sıkışır, hedefte ters dönen halkalar kurulur. Toz merkeze akar, son anda çekirdek kapanır. Ses olarak kalın vakum sesi kullan.",
+      "audio_cue_tr": "kalın vakum sesi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor çekirdek",
+          "cumulative_motifs_tr": [
+            "mor çekirdek"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince yörünge",
+          "cumulative_motifs_tr": [
+            "mor çekirdek",
+            "ince yörünge"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "taş halkası",
+          "cumulative_motifs_tr": [
+            "mor çekirdek",
+            "ince yörünge",
+            "taş halkası"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "hafif kırılma",
+          "cumulative_motifs_tr": [
+            "mor çekirdek",
+            "ince yörünge",
+            "taş halkası",
+            "hafif kırılma"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ters doğan tutulma",
+          "cumulative_motifs_tr": [
+            "mor çekirdek",
+            "ince yörünge",
+            "taş halkası",
+            "hafif kırılma",
+            "ters doğan tutulma"
+          ]
+        }
+      ]
+    },
+    "M10": {
+      "bible_code": "M10",
+      "id": "M10",
+      "name_tr": "Zaman Kırılması",
+      "type": "active",
+      "timing": {
+        "total_ms": 810,
+        "event_ms": 380,
+        "recovery_ms": 430
+      },
+      "motion_description_tr": "Parmaklar açılır, saat parçaları etrafa yayılır. Etkilenenlerin geçmiş pozları gecikmeli silinir. Bitişte parçalar geri akar. Ses olarak ters tik tak kullan.",
+      "audio_cue_tr": "ters tik tak",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gümüş ibre",
+          "cumulative_motifs_tr": [
+            "gümüş ibre"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "zaman çentikleri",
+          "cumulative_motifs_tr": [
+            "gümüş ibre",
+            "zaman çentikleri"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kırık kadran",
+          "cumulative_motifs_tr": [
+            "gümüş ibre",
+            "zaman çentikleri",
+            "kırık kadran"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "askıda kum",
+          "cumulative_motifs_tr": [
+            "gümüş ibre",
+            "zaman çentikleri",
+            "kırık kadran",
+            "askıda kum"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ters dönen iki saat",
+          "cumulative_motifs_tr": [
+            "gümüş ibre",
+            "zaman çentikleri",
+            "kırık kadran",
+            "askıda kum",
+            "ters dönen iki saat"
+          ]
+        }
+      ]
+    },
+    "WP01": {
+      "bible_code": "WP01",
+      "id": "WP01",
+      "name_tr": "Demir Deri",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Hasar azaldığında omuzdan bele metal parıltısı iner. Ses olarak tok çınlama kullan.",
+      "audio_cue_tr": "tok çınlama",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gri pul",
+          "cumulative_motifs_tr": [
+            "gri pul"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "iki pul",
+          "cumulative_motifs_tr": [
+            "gri pul",
+            "iki pul"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "örgü",
+          "cumulative_motifs_tr": [
+            "gri pul",
+            "iki pul",
+            "örgü"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çelik yansıma",
+          "cumulative_motifs_tr": [
+            "gri pul",
+            "iki pul",
+            "örgü",
+            "çelik yansıma"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kapanan plaka",
+          "cumulative_motifs_tr": [
+            "gri pul",
+            "iki pul",
+            "örgü",
+            "çelik yansıma",
+            "kapanan plaka"
+          ]
+        }
+      ]
+    },
+    "WP02": {
+      "bible_code": "WP02",
+      "id": "WP02",
+      "name_tr": "Titan Gücü",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Fiziksel bonus uygulandığında ayaktan dışa zemin dalgası gider. Ses olarak bas kullan.",
+      "audio_cue_tr": "bas",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "sarı çatlak",
+          "cumulative_motifs_tr": [
+            "sarı çatlak"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "taş kırığı",
+          "cumulative_motifs_tr": [
+            "sarı çatlak",
+            "taş kırığı"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ikinci dalga",
+          "cumulative_motifs_tr": [
+            "sarı çatlak",
+            "taş kırığı",
+            "ikinci dalga"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "havalanan toz",
+          "cumulative_motifs_tr": [
+            "sarı çatlak",
+            "taş kırığı",
+            "ikinci dalga",
+            "havalanan toz"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "dev izi",
+          "cumulative_motifs_tr": [
+            "sarı çatlak",
+            "taş kırığı",
+            "ikinci dalga",
+            "havalanan toz",
+            "dev izi"
+          ]
+        }
+      ]
+    },
+    "WP03": {
+      "bible_code": "WP03",
+      "id": "WP03",
+      "name_tr": "Savaş Tutkusu",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Çatışma bonusunda göğüsten kollara kor yürür. Ses olarak nefes kullan.",
+      "audio_cue_tr": "nefes",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "kızıl nokta",
+          "cumulative_motifs_tr": [
+            "kızıl nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "damar",
+          "cumulative_motifs_tr": [
+            "kızıl nokta",
+            "damar"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "bilek halkası",
+          "cumulative_motifs_tr": [
+            "kızıl nokta",
+            "damar",
+            "bilek halkası"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "omuz kıvılcımı",
+          "cumulative_motifs_tr": [
+            "kızıl nokta",
+            "damar",
+            "bilek halkası",
+            "omuz kıvılcımı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "alev kalbi",
+          "cumulative_motifs_tr": [
+            "kızıl nokta",
+            "damar",
+            "bilek halkası",
+            "omuz kıvılcımı",
+            "alev kalbi"
+          ]
+        }
+      ]
+    },
+    "WP04": {
+      "bible_code": "WP04",
+      "id": "WP04",
+      "name_tr": "Öfke Birikimi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Yük artınca bel çevresindeki bir dilim dolar. Ses olarak davul kullan.",
+      "audio_cue_tr": "davul",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "turuncu çentik",
+          "cumulative_motifs_tr": [
+            "turuncu çentik"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kızgın uç",
+          "cumulative_motifs_tr": [
+            "turuncu çentik",
+            "kızgın uç"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "yay",
+          "cumulative_motifs_tr": [
+            "turuncu çentik",
+            "kızgın uç",
+            "yay"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dönen dişler",
+          "cumulative_motifs_tr": [
+            "turuncu çentik",
+            "kızgın uç",
+            "yay",
+            "dönen dişler"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "volkan tacı",
+          "cumulative_motifs_tr": [
+            "turuncu çentik",
+            "kızgın uç",
+            "yay",
+            "dönen dişler",
+            "volkan tacı"
+          ]
+        }
+      ]
+    },
+    "WP05": {
+      "bible_code": "WP05",
+      "id": "WP05",
+      "name_tr": "Güçlü Kalp",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Can üst sınırı artınca kalp simgesi genişleyip bara oturur. Ses olarak nabız kullan.",
+      "audio_cue_tr": "nabız",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "pembe öz",
+          "cumulative_motifs_tr": [
+            "pembe öz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "dış hat",
+          "cumulative_motifs_tr": [
+            "pembe öz",
+            "dış hat"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift atım",
+          "cumulative_motifs_tr": [
+            "pembe öz",
+            "dış hat",
+            "çift atım"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ışık damarı",
+          "cumulative_motifs_tr": [
+            "pembe öz",
+            "dış hat",
+            "çift atım",
+            "ışık damarı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "yakut kalp",
+          "cumulative_motifs_tr": [
+            "pembe öz",
+            "dış hat",
+            "çift atım",
+            "ışık damarı",
+            "yakut kalp"
+          ]
+        }
+      ]
+    },
+    "WP06": {
+      "bible_code": "WP06",
+      "id": "WP06",
+      "name_tr": "Sarsılmaz",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Savrulma önlenince ayaklar taşla kenetlenir. Ses olarak tok klik kullan.",
+      "audio_cue_tr": "tok klik",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "bej taban",
+          "cumulative_motifs_tr": [
+            "bej taban"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çakıl",
+          "cumulative_motifs_tr": [
+            "bej taban",
+            "çakıl"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "taş diş",
+          "cumulative_motifs_tr": [
+            "bej taban",
+            "çakıl",
+            "taş diş"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kaya izi",
+          "cumulative_motifs_tr": [
+            "bej taban",
+            "çakıl",
+            "taş diş",
+            "kaya izi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "taban mührü",
+          "cumulative_motifs_tr": [
+            "bej taban",
+            "çakıl",
+            "taş diş",
+            "kaya izi",
+            "taban mührü"
+          ]
+        }
+      ]
+    },
+    "WP07": {
+      "bible_code": "WP07",
+      "id": "WP07",
+      "name_tr": "Son Direniş",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Düşük can eşiğine girerken pelerin altından ışık yükselir. Ses olarak ağır atım kullan.",
+      "audio_cue_tr": "ağır atım",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "bordo köz",
+          "cumulative_motifs_tr": [
+            "bordo köz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kısa dalga",
+          "cumulative_motifs_tr": [
+            "bordo köz",
+            "kısa dalga"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "parlayan etek",
+          "cumulative_motifs_tr": [
+            "bordo köz",
+            "kısa dalga",
+            "parlayan etek"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kor kanadı",
+          "cumulative_motifs_tr": [
+            "bordo köz",
+            "kısa dalga",
+            "parlayan etek",
+            "kor kanadı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "alev silüeti",
+          "cumulative_motifs_tr": [
+            "bordo köz",
+            "kısa dalga",
+            "parlayan etek",
+            "kor kanadı",
+            "alev silüeti"
+          ]
+        }
+      ]
+    },
+    "WP08": {
+      "bible_code": "WP08",
+      "id": "WP08",
+      "name_tr": "Çelik İrade",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Kontrol etkisi kısalınca baş çevresindeki bağ kopar. Ses olarak zincir sesi kullan.",
+      "audio_cue_tr": "zincir sesi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gümüş halka",
+          "cumulative_motifs_tr": [
+            "gümüş halka"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çatlak",
+          "cumulative_motifs_tr": [
+            "gümüş halka",
+            "çatlak"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kırık bağ",
+          "cumulative_motifs_tr": [
+            "gümüş halka",
+            "çatlak",
+            "kırık bağ"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "parça yağışı",
+          "cumulative_motifs_tr": [
+            "gümüş halka",
+            "çatlak",
+            "kırık bağ",
+            "parça yağışı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "dağılan pranga",
+          "cumulative_motifs_tr": [
+            "gümüş halka",
+            "çatlak",
+            "kırık bağ",
+            "parça yağışı",
+            "dağılan pranga"
+          ]
+        }
+      ]
+    },
+    "WP09": {
+      "bible_code": "WP09",
+      "id": "WP09",
+      "name_tr": "Dayanıklılık",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Dayanıklılık bonusu devreye girince omuzdan buhar çıkar. Ses olarak soluk kullan.",
+      "audio_cue_tr": "soluk",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "beyaz buğu",
+          "cumulative_motifs_tr": [
+            "beyaz buğu"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince akış",
+          "cumulative_motifs_tr": [
+            "beyaz buğu",
+            "ince akış"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift akış",
+          "cumulative_motifs_tr": [
+            "beyaz buğu",
+            "ince akış",
+            "çift akış"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dönen pus",
+          "cumulative_motifs_tr": [
+            "beyaz buğu",
+            "ince akış",
+            "çift akış",
+            "dönen pus"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "soğuk hale",
+          "cumulative_motifs_tr": [
+            "beyaz buğu",
+            "ince akış",
+            "çift akış",
+            "dönen pus",
+            "soğuk hale"
+          ]
+        }
+      ]
+    },
+    "WP10": {
+      "bible_code": "WP10",
+      "id": "WP10",
+      "name_tr": "Ezici Güç",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Savunma kırıldığında hedef simgesi içe çöker. Ses olarak taş çıtırtısı kullan.",
+      "audio_cue_tr": "taş çıtırtısı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "sarı yarık",
+          "cumulative_motifs_tr": [
+            "sarı yarık"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çatlak ağ",
+          "cumulative_motifs_tr": [
+            "sarı yarık",
+            "çatlak ağ"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ufalanan köşe",
+          "cumulative_motifs_tr": [
+            "sarı yarık",
+            "çatlak ağ",
+            "ufalanan köşe"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "düşen plaka",
+          "cumulative_motifs_tr": [
+            "sarı yarık",
+            "çatlak ağ",
+            "ufalanan köşe",
+            "düşen plaka"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kırık burç",
+          "cumulative_motifs_tr": [
+            "sarı yarık",
+            "çatlak ağ",
+            "ufalanan köşe",
+            "düşen plaka",
+            "kırık burç"
+          ]
+        }
+      ]
+    },
+    "WP11": {
+      "bible_code": "WP11",
+      "id": "WP11",
+      "name_tr": "Savaş Ustası",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Uyumlu eşya takılınca elde ustalık damgası döner. Ses olarak metal nota kullan.",
+      "audio_cue_tr": "metal nota",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "bronz çizgi",
+          "cumulative_motifs_tr": [
+            "bronz çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çift çizgi",
+          "cumulative_motifs_tr": [
+            "bronz çizgi",
+            "çift çizgi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çentikli halka",
+          "cumulative_motifs_tr": [
+            "bronz çizgi",
+            "çift çizgi",
+            "çentikli halka"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "oyma rün",
+          "cumulative_motifs_tr": [
+            "bronz çizgi",
+            "çift çizgi",
+            "çentikli halka",
+            "oyma rün"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "usta arması",
+          "cumulative_motifs_tr": [
+            "bronz çizgi",
+            "çift çizgi",
+            "çentikli halka",
+            "oyma rün",
+            "usta arması"
+          ]
+        }
+      ]
+    },
+    "WP12": {
+      "bible_code": "WP12",
+      "id": "WP12",
+      "name_tr": "Karşılık",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Karşı etki tetiklenince temas ışığı yön değiştirir. Ses olarak ters çın kullan.",
+      "audio_cue_tr": "ters çın",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "beyaz kıvrım",
+          "cumulative_motifs_tr": [
+            "beyaz kıvrım"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ok ucu",
+          "cumulative_motifs_tr": [
+            "beyaz kıvrım",
+            "ok ucu"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "yansıma",
+          "cumulative_motifs_tr": [
+            "beyaz kıvrım",
+            "ok ucu",
+            "yansıma"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift dönüş",
+          "cumulative_motifs_tr": [
+            "beyaz kıvrım",
+            "ok ucu",
+            "yansıma",
+            "çift dönüş"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ayna yıldızı",
+          "cumulative_motifs_tr": [
+            "beyaz kıvrım",
+            "ok ucu",
+            "yansıma",
+            "çift dönüş",
+            "ayna yıldızı"
+          ]
+        }
+      ]
+    },
+    "WP13": {
+      "bible_code": "WP13",
+      "id": "WP13",
+      "name_tr": "Kan Hırsı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Öldürme bonusunda kızıl çizgiler sırttan öne akar. Ses olarak boğuk vuruş kullan.",
+      "audio_cue_tr": "boğuk vuruş",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "kırmızı benek",
+          "cumulative_motifs_tr": [
+            "kırmızı benek"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "şerit",
+          "cumulative_motifs_tr": [
+            "kırmızı benek",
+            "şerit"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift şerit",
+          "cumulative_motifs_tr": [
+            "kırmızı benek",
+            "şerit",
+            "çift şerit"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "omuz izi",
+          "cumulative_motifs_tr": [
+            "kırmızı benek",
+            "şerit",
+            "çift şerit",
+            "omuz izi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kızıl pençe",
+          "cumulative_motifs_tr": [
+            "kırmızı benek",
+            "şerit",
+            "çift şerit",
+            "omuz izi",
+            "kızıl pençe"
+          ]
+        }
+      ]
+    },
+    "WP14": {
+      "bible_code": "WP14",
+      "id": "WP14",
+      "name_tr": "Koruyucu Ruh",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Koruma başlarken arkadan soluk bir silüet sarar. Ses olarak koro kullan.",
+      "audio_cue_tr": "koro",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mavi yay",
+          "cumulative_motifs_tr": [
+            "mavi yay"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "parmak izi",
+          "cumulative_motifs_tr": [
+            "mavi yay",
+            "parmak izi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "avuç",
+          "cumulative_motifs_tr": [
+            "mavi yay",
+            "parmak izi",
+            "avuç"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "omuz silüeti",
+          "cumulative_motifs_tr": [
+            "mavi yay",
+            "parmak izi",
+            "avuç",
+            "omuz silüeti"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "koruyucu figür",
+          "cumulative_motifs_tr": [
+            "mavi yay",
+            "parmak izi",
+            "avuç",
+            "omuz silüeti",
+            "koruyucu figür"
+          ]
+        }
+      ]
+    },
+    "WP15": {
+      "bible_code": "WP15",
+      "id": "WP15",
+      "name_tr": "Hasar Emilimi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Emilen darbede ışık temas noktasından merkeze büzülür. Ses olarak vakum kullan.",
+      "audio_cue_tr": "vakum",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor kıvılcım",
+          "cumulative_motifs_tr": [
+            "mor kıvılcım"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "dairesel iz",
+          "cumulative_motifs_tr": [
+            "mor kıvılcım",
+            "dairesel iz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "üç iplik",
+          "cumulative_motifs_tr": [
+            "mor kıvılcım",
+            "dairesel iz",
+            "üç iplik"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "düğüm",
+          "cumulative_motifs_tr": [
+            "mor kıvılcım",
+            "dairesel iz",
+            "üç iplik",
+            "düğüm"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "sönen kristal",
+          "cumulative_motifs_tr": [
+            "mor kıvılcım",
+            "dairesel iz",
+            "üç iplik",
+            "düğüm",
+            "sönen kristal"
+          ]
+        }
+      ]
+    },
+    "WP16": {
+      "bible_code": "WP16",
+      "id": "WP16",
+      "name_tr": "Kırılmaz Zırh",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Zırh bonusunda gövde üzerindeki derzler kapanır. Ses olarak perçin tıkı kullan.",
+      "audio_cue_tr": "perçin tıkı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "füme şerit",
+          "cumulative_motifs_tr": [
+            "füme şerit"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çift perçin",
+          "cumulative_motifs_tr": [
+            "füme şerit",
+            "çift perçin"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "levha",
+          "cumulative_motifs_tr": [
+            "füme şerit",
+            "çift perçin",
+            "levha"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "örtüşen sıralar",
+          "cumulative_motifs_tr": [
+            "füme şerit",
+            "çift perçin",
+            "levha",
+            "örtüşen sıralar"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kale kabartması",
+          "cumulative_motifs_tr": [
+            "füme şerit",
+            "çift perçin",
+            "levha",
+            "örtüşen sıralar",
+            "kale kabartması"
+          ]
+        }
+      ]
+    },
+    "WP17": {
+      "bible_code": "WP17",
+      "id": "WP17",
+      "name_tr": "Ölümsüz İrade",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 134,
+        "action_ms": 234,
+        "fade_ms": 302
+      },
+      "motion_description_tr": "Ölümcül hasar gerçekten engellenirse baş üstünde ip kopmadan gerilir. Ses olarak yaylı nota kullan.",
+      "audio_cue_tr": "yaylı nota",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "altın ip",
+          "cumulative_motifs_tr": [
+            "altın ip"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ışık düğümü",
+          "cumulative_motifs_tr": [
+            "altın ip",
+            "ışık düğümü"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift bağ",
+          "cumulative_motifs_tr": [
+            "altın ip",
+            "ışık düğümü",
+            "çift bağ"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "halat",
+          "cumulative_motifs_tr": [
+            "altın ip",
+            "ışık düğümü",
+            "çift bağ",
+            "halat"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "parlayan kader örgüsü",
+          "cumulative_motifs_tr": [
+            "altın ip",
+            "ışık düğümü",
+            "çift bağ",
+            "halat",
+            "parlayan kader örgüsü"
+          ]
+        }
+      ]
+    },
+    "WP18": {
+      "bible_code": "WP18",
+      "id": "WP18",
+      "name_tr": "Dev İradesi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Direnç kontrolü başarıldığında arkada büyük gölge doğrulur. Ses olarak uğultu kullan.",
+      "audio_cue_tr": "uğultu",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "toprak gölge",
+          "cumulative_motifs_tr": [
+            "toprak gölge"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "omuz hattı",
+          "cumulative_motifs_tr": [
+            "toprak gölge",
+            "omuz hattı"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "uzun kol",
+          "cumulative_motifs_tr": [
+            "toprak gölge",
+            "omuz hattı",
+            "uzun kol"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dev başı",
+          "cumulative_motifs_tr": [
+            "toprak gölge",
+            "omuz hattı",
+            "uzun kol",
+            "dev başı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "dağ silüeti",
+          "cumulative_motifs_tr": [
+            "toprak gölge",
+            "omuz hattı",
+            "uzun kol",
+            "dev başı",
+            "dağ silüeti"
+          ]
+        }
+      ]
+    },
+    "WP19": {
+      "bible_code": "WP19",
+      "id": "WP19",
+      "name_tr": "Savaş Ritmi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Ardışık darbe eşiğinde ayak çevresinde vuruş işaretleri yanar. Ses olarak ritim kullan.",
+      "audio_cue_tr": "ritim",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "bakır tik",
+          "cumulative_motifs_tr": [
+            "bakır tik"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "karşı tik",
+          "cumulative_motifs_tr": [
+            "bakır tik",
+            "karşı tik"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ritim yayı",
+          "cumulative_motifs_tr": [
+            "bakır tik",
+            "karşı tik",
+            "ritim yayı"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "eş zamanlı dalga",
+          "cumulative_motifs_tr": [
+            "bakır tik",
+            "karşı tik",
+            "ritim yayı",
+            "eş zamanlı dalga"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "davul derisi",
+          "cumulative_motifs_tr": [
+            "bakır tik",
+            "karşı tik",
+            "ritim yayı",
+            "eş zamanlı dalga",
+            "davul derisi"
+          ]
+        }
+      ]
+    },
+    "WP20": {
+      "bible_code": "WP20",
+      "id": "WP20",
+      "name_tr": "Yenilmezlik",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 96,
+        "action_ms": 168,
+        "fade_ms": 216
+      },
+      "motion_description_tr": "Geçici dokunulmazlıkta dış çizgi kapanır, bittiği karede kaybolur. Ses olarak çan kullan.",
+      "audio_cue_tr": "çan",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "altın kontur",
+          "cumulative_motifs_tr": [
+            "altın kontur"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "köşe ışığı",
+          "cumulative_motifs_tr": [
+            "altın kontur",
+            "köşe ışığı"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dönen mühür",
+          "cumulative_motifs_tr": [
+            "altın kontur",
+            "köşe ışığı",
+            "dönen mühür"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "güneş ışını",
+          "cumulative_motifs_tr": [
+            "altın kontur",
+            "köşe ışığı",
+            "dönen mühür",
+            "güneş ışını"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "taçlı güneş",
+          "cumulative_motifs_tr": [
+            "altın kontur",
+            "köşe ışığı",
+            "dönen mühür",
+            "güneş ışını",
+            "taçlı güneş"
+          ]
+        }
+      ]
+    },
+    "AP01": {
+      "bible_code": "RP01",
+      "id": "AP01",
+      "name_tr": "Keskin Göz",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "İsabet bonusu uygulanınca hedef halkası daralır. Ses olarak tik kullan.",
+      "audio_cue_tr": "tik",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "yeşil nokta",
+          "cumulative_motifs_tr": [
+            "yeşil nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çentik",
+          "cumulative_motifs_tr": [
+            "yeşil nokta",
+            "çentik"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "iris",
+          "cumulative_motifs_tr": [
+            "yeşil nokta",
+            "çentik",
+            "iris"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "mercek",
+          "cumulative_motifs_tr": [
+            "yeşil nokta",
+            "çentik",
+            "iris",
+            "mercek"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "keskin göz",
+          "cumulative_motifs_tr": [
+            "yeşil nokta",
+            "çentik",
+            "iris",
+            "mercek",
+            "keskin göz"
+          ]
+        }
+      ]
+    },
+    "AP02": {
+      "bible_code": "RP02",
+      "id": "AP02",
+      "name_tr": "Rüzgârın Hızı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Hız bonusunda omuzlardan geriye esinti çıkar. Ses olarak esinti kullan.",
+      "audio_cue_tr": "esinti",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "turkuaz çizgi",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çift iz",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi",
+            "çift iz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "hava şeridi",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi",
+            "çift iz",
+            "hava şeridi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kıvrım",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi",
+            "çift iz",
+            "hava şeridi",
+            "kıvrım"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "rüzgâr kanadı",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi",
+            "çift iz",
+            "hava şeridi",
+            "kıvrım",
+            "rüzgâr kanadı"
+          ]
+        }
+      ]
+    },
+    "AP03": {
+      "bible_code": "RP03",
+      "id": "AP03",
+      "name_tr": "Uzak Mesafe",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Mesafe bonusu alan merminin son bölümü uzar. Ses olarak ıslık kullan.",
+      "audio_cue_tr": "ıslık",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "sarı uç",
+          "cumulative_motifs_tr": [
+            "sarı uç"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince hat",
+          "cumulative_motifs_tr": [
+            "sarı uç",
+            "ince hat"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "mesafe çentikleri",
+          "cumulative_motifs_tr": [
+            "sarı uç",
+            "ince hat",
+            "mesafe çentikleri"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "uzun iz",
+          "cumulative_motifs_tr": [
+            "sarı uç",
+            "ince hat",
+            "mesafe çentikleri",
+            "uzun iz"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ufuk yayı",
+          "cumulative_motifs_tr": [
+            "sarı uç",
+            "ince hat",
+            "mesafe çentikleri",
+            "uzun iz",
+            "ufuk yayı"
+          ]
+        }
+      ]
+    },
+    "AP04": {
+      "bible_code": "RP04",
+      "id": "AP04",
+      "name_tr": "Delici Güç",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Her doğrulanmış geçişte arkada delikli disk açılır. Ses olarak cam tıkı kullan.",
+      "audio_cue_tr": "cam tıkı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "beyaz delik",
+          "cumulative_motifs_tr": [
+            "beyaz delik"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince halka",
+          "cumulative_motifs_tr": [
+            "beyaz delik",
+            "ince halka"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çatlak",
+          "cumulative_motifs_tr": [
+            "beyaz delik",
+            "ince halka",
+            "çatlak"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dönen disk",
+          "cumulative_motifs_tr": [
+            "beyaz delik",
+            "ince halka",
+            "çatlak",
+            "dönen disk"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "prizma",
+          "cumulative_motifs_tr": [
+            "beyaz delik",
+            "ince halka",
+            "çatlak",
+            "dönen disk",
+            "prizma"
+          ]
+        }
+      ]
+    },
+    "AP05": {
+      "bible_code": "RP05",
+      "id": "AP05",
+      "name_tr": "Avcı Sezgisi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Geçerli tehdit algısında kahramanın yanında işaret titrer. Ses olarak yaprak kullan.",
+      "audio_cue_tr": "yaprak",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "zeytin benek",
+          "cumulative_motifs_tr": [
+            "zeytin benek"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kıvrık iz",
+          "cumulative_motifs_tr": [
+            "zeytin benek",
+            "kıvrık iz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dalgacık",
+          "cumulative_motifs_tr": [
+            "zeytin benek",
+            "kıvrık iz",
+            "dalgacık"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kulak biçimi",
+          "cumulative_motifs_tr": [
+            "zeytin benek",
+            "kıvrık iz",
+            "dalgacık",
+            "kulak biçimi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ormanın gözü",
+          "cumulative_motifs_tr": [
+            "zeytin benek",
+            "kıvrık iz",
+            "dalgacık",
+            "kulak biçimi",
+            "ormanın gözü"
+          ]
+        }
+      ]
+    },
+    "AP06": {
+      "bible_code": "RP06",
+      "id": "AP06",
+      "name_tr": "Seri Atış",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Hızlı atış dizisi başlarken yay kenarında ışık koşar. Ses olarak hızlı tel kullan.",
+      "audio_cue_tr": "hızlı tel",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "nane ışığı",
+          "cumulative_motifs_tr": [
+            "nane ışığı"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "iki uç",
+          "cumulative_motifs_tr": [
+            "nane ışığı",
+            "iki uç"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çentik dizisi",
+          "cumulative_motifs_tr": [
+            "nane ışığı",
+            "iki uç",
+            "çentik dizisi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "akış",
+          "cumulative_motifs_tr": [
+            "nane ışığı",
+            "iki uç",
+            "çentik dizisi",
+            "akış"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ışık tarağı",
+          "cumulative_motifs_tr": [
+            "nane ışığı",
+            "iki uç",
+            "çentik dizisi",
+            "akış",
+            "ışık tarağı"
+          ]
+        }
+      ]
+    },
+    "AP07": {
+      "bible_code": "RP07",
+      "id": "AP07",
+      "name_tr": "Kusursuz Odak",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Sabit durma bonusunda yay çevresi içe odaklanır. Ses olarak tek nota kullan.",
+      "audio_cue_tr": "tek nota",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "açık mavi yay",
+          "cumulative_motifs_tr": [
+            "açık mavi yay"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "simetrik çizgi",
+          "cumulative_motifs_tr": [
+            "açık mavi yay",
+            "simetrik çizgi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çapraz hat",
+          "cumulative_motifs_tr": [
+            "açık mavi yay",
+            "simetrik çizgi",
+            "çapraz hat"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "iris",
+          "cumulative_motifs_tr": [
+            "açık mavi yay",
+            "simetrik çizgi",
+            "çapraz hat",
+            "iris"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "tek yıldız",
+          "cumulative_motifs_tr": [
+            "açık mavi yay",
+            "simetrik çizgi",
+            "çapraz hat",
+            "iris",
+            "tek yıldız"
+          ]
+        }
+      ]
+    },
+    "AP08": {
+      "bible_code": "RP08",
+      "id": "AP08",
+      "name_tr": "Şahin Bakışı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Görüş bonusu açılınca keşfedilmiş sınırda gölge gezinir. Ses olarak kuş sesi kullan.",
+      "audio_cue_tr": "kuş sesi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "kehribar tüy",
+          "cumulative_motifs_tr": [
+            "kehribar tüy"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "iki tüy",
+          "cumulative_motifs_tr": [
+            "kehribar tüy",
+            "iki tüy"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kanat ucu",
+          "cumulative_motifs_tr": [
+            "kehribar tüy",
+            "iki tüy",
+            "kanat ucu"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "uzun gölge",
+          "cumulative_motifs_tr": [
+            "kehribar tüy",
+            "iki tüy",
+            "kanat ucu",
+            "uzun gölge"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "şahin silüeti",
+          "cumulative_motifs_tr": [
+            "kehribar tüy",
+            "iki tüy",
+            "kanat ucu",
+            "uzun gölge",
+            "şahin silüeti"
+          ]
+        }
+      ]
+    },
+    "AP09": {
+      "bible_code": "RP09",
+      "id": "AP09",
+      "name_tr": "Rüzgâr Adımları",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Hareket bonusunda topuk arkasına hafif girdap bırakır. Ses olarak hışırtı kullan.",
+      "audio_cue_tr": "hışırtı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mint tozu",
+          "cumulative_motifs_tr": [
+            "mint tozu"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "iz",
+          "cumulative_motifs_tr": [
+            "mint tozu",
+            "iz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dönen yaprak",
+          "cumulative_motifs_tr": [
+            "mint tozu",
+            "iz",
+            "dönen yaprak"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "minik girdap",
+          "cumulative_motifs_tr": [
+            "mint tozu",
+            "iz",
+            "dönen yaprak",
+            "minik girdap"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "tüy adımı",
+          "cumulative_motifs_tr": [
+            "mint tozu",
+            "iz",
+            "dönen yaprak",
+            "minik girdap",
+            "tüy adımı"
+          ]
+        }
+      ]
+    },
+    "AP10": {
+      "bible_code": "RP10",
+      "id": "AP10",
+      "name_tr": "Hızlı Hazırlık",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Hazırlık süresi gerçekten kısalınca bilekte kadran kapanır. Ses olarak klik kullan.",
+      "audio_cue_tr": "klik",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gümüş tik",
+          "cumulative_motifs_tr": [
+            "gümüş tik"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince yay",
+          "cumulative_motifs_tr": [
+            "gümüş tik",
+            "ince yay"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "iki ibre",
+          "cumulative_motifs_tr": [
+            "gümüş tik",
+            "ince yay",
+            "iki ibre"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "hız çizgisi",
+          "cumulative_motifs_tr": [
+            "gümüş tik",
+            "ince yay",
+            "iki ibre",
+            "hız çizgisi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "katlanan saat",
+          "cumulative_motifs_tr": [
+            "gümüş tik",
+            "ince yay",
+            "iki ibre",
+            "hız çizgisi",
+            "katlanan saat"
+          ]
+        }
+      ]
+    },
+    "AP11": {
+      "bible_code": "RP11",
+      "id": "AP11",
+      "name_tr": "Çift Vuruş",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "İkinci isabet onaylandığında küçük yankı hedefe döner. Ses olarak çift tık kullan.",
+      "audio_cue_tr": "çift tık",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "sarı nokta",
+          "cumulative_motifs_tr": [
+            "sarı nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ikiz parıltı",
+          "cumulative_motifs_tr": [
+            "sarı nokta",
+            "ikiz parıltı"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift yay",
+          "cumulative_motifs_tr": [
+            "sarı nokta",
+            "ikiz parıltı",
+            "çift yay"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çapraz dalga",
+          "cumulative_motifs_tr": [
+            "sarı nokta",
+            "ikiz parıltı",
+            "çift yay",
+            "çapraz dalga"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ikiz yıldız",
+          "cumulative_motifs_tr": [
+            "sarı nokta",
+            "ikiz parıltı",
+            "çift yay",
+            "çapraz dalga",
+            "ikiz yıldız"
+          ]
+        }
+      ]
+    },
+    "AP12": {
+      "bible_code": "RP12",
+      "id": "AP12",
+      "name_tr": "Avcı Azmi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Aynı hedef bonusunda hedef altındaki iz derinleşir. Ses olarak tok tel kullan.",
+      "audio_cue_tr": "tok tel",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "çam yeşili iz",
+          "cumulative_motifs_tr": [
+            "çam yeşili iz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çift çentik",
+          "cumulative_motifs_tr": [
+            "çam yeşili iz",
+            "çift çentik"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "pençe",
+          "cumulative_motifs_tr": [
+            "çam yeşili iz",
+            "çift çentik",
+            "pençe"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "yarım mühür",
+          "cumulative_motifs_tr": [
+            "çam yeşili iz",
+            "çift çentik",
+            "pençe",
+            "yarım mühür"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "avcı arması",
+          "cumulative_motifs_tr": [
+            "çam yeşili iz",
+            "çift çentik",
+            "pençe",
+            "yarım mühür",
+            "avcı arması"
+          ]
+        }
+      ]
+    },
+    "AP13": {
+      "bible_code": "RP13",
+      "id": "AP13",
+      "name_tr": "Doğa Koruması",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Koruma devreye girdiğinde yapraklar önden kapanır. Ses olarak yaprak sesi kullan.",
+      "audio_cue_tr": "yaprak sesi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "yeşil yaprak",
+          "cumulative_motifs_tr": [
+            "yeşil yaprak"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "damar",
+          "cumulative_motifs_tr": [
+            "yeşil yaprak",
+            "damar"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ikili yaprak",
+          "cumulative_motifs_tr": [
+            "yeşil yaprak",
+            "damar",
+            "ikili yaprak"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dal",
+          "cumulative_motifs_tr": [
+            "yeşil yaprak",
+            "damar",
+            "ikili yaprak",
+            "dal"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "meşe kalkanı",
+          "cumulative_motifs_tr": [
+            "yeşil yaprak",
+            "damar",
+            "ikili yaprak",
+            "dal",
+            "meşe kalkanı"
+          ]
+        }
+      ]
+    },
+    "AP14": {
+      "bible_code": "RP14",
+      "id": "AP14",
+      "name_tr": "İz Sürücü",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "İzleme açılınca görülen hedefin son adımları belirir. Ses olarak çakıl kullan.",
+      "audio_cue_tr": "çakıl",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "bej nokta",
+          "cumulative_motifs_tr": [
+            "bej nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ayak izi",
+          "cumulative_motifs_tr": [
+            "bej nokta",
+            "ayak izi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ardışık iz",
+          "cumulative_motifs_tr": [
+            "bej nokta",
+            "ayak izi",
+            "ardışık iz"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kıvrık patika",
+          "cumulative_motifs_tr": [
+            "bej nokta",
+            "ayak izi",
+            "ardışık iz",
+            "kıvrık patika"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "parlak son iz",
+          "cumulative_motifs_tr": [
+            "bej nokta",
+            "ayak izi",
+            "ardışık iz",
+            "kıvrık patika",
+            "parlak son iz"
+          ]
+        }
+      ]
+    },
+    "AP15": {
+      "bible_code": "RP15",
+      "id": "AP15",
+      "name_tr": "Kritik Odak",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Menzilli kritik oluştuğunda hedefte ince çizgiler kesişir. Ses olarak tiz çın kullan.",
+      "audio_cue_tr": "tiz çın",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "altın çizgi",
+          "cumulative_motifs_tr": [
+            "altın çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çapraz",
+          "cumulative_motifs_tr": [
+            "altın çizgi",
+            "çapraz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "köşe çentikleri",
+          "cumulative_motifs_tr": [
+            "altın çizgi",
+            "çapraz",
+            "köşe çentikleri"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "daralan kare",
+          "cumulative_motifs_tr": [
+            "altın çizgi",
+            "çapraz",
+            "köşe çentikleri",
+            "daralan kare"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "elmas odak",
+          "cumulative_motifs_tr": [
+            "altın çizgi",
+            "çapraz",
+            "köşe çentikleri",
+            "daralan kare",
+            "elmas odak"
+          ]
+        }
+      ]
+    },
+    "AP16": {
+      "bible_code": "RP16",
+      "id": "AP16",
+      "name_tr": "Avcı Ritmi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Atış ritmi bonusunda yayın iki ucunda ışık gidip gelir. Ses olarak ritmik tel kullan.",
+      "audio_cue_tr": "ritmik tel",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "yeşim uç",
+          "cumulative_motifs_tr": [
+            "yeşim uç"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "karşı uç",
+          "cumulative_motifs_tr": [
+            "yeşim uç",
+            "karşı uç"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "akan dalga",
+          "cumulative_motifs_tr": [
+            "yeşim uç",
+            "karşı uç",
+            "akan dalga"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift dalga",
+          "cumulative_motifs_tr": [
+            "yeşim uç",
+            "karşı uç",
+            "akan dalga",
+            "çift dalga"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "nota örgüsü",
+          "cumulative_motifs_tr": [
+            "yeşim uç",
+            "karşı uç",
+            "akan dalga",
+            "çift dalga",
+            "nota örgüsü"
+          ]
+        }
+      ]
+    },
+    "AP17": {
+      "bible_code": "RP17",
+      "id": "AP17",
+      "name_tr": "Keskin Refleks",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Tepki bonusu tetiklenince baş hizasında hava yarılır. Ses olarak kısa puf kullan.",
+      "audio_cue_tr": "kısa puf",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "açık gri iz",
+          "cumulative_motifs_tr": [
+            "açık gri iz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "yatay kesit",
+          "cumulative_motifs_tr": [
+            "açık gri iz",
+            "yatay kesit"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "hava kıvrımı",
+          "cumulative_motifs_tr": [
+            "açık gri iz",
+            "yatay kesit",
+            "hava kıvrımı"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift kıvrım",
+          "cumulative_motifs_tr": [
+            "açık gri iz",
+            "yatay kesit",
+            "hava kıvrımı",
+            "çift kıvrım"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "sönen kanat",
+          "cumulative_motifs_tr": [
+            "açık gri iz",
+            "yatay kesit",
+            "hava kıvrımı",
+            "çift kıvrım",
+            "sönen kanat"
+          ]
+        }
+      ]
+    },
+    "AP18": {
+      "bible_code": "RP18",
+      "id": "AP18",
+      "name_tr": "Rüzgâr Ruhu",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Rüzgâr bonusunda hedef yolunu ince hava akımı sarar. Ses olarak flüt kullan.",
+      "audio_cue_tr": "flüt",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mavi tel",
+          "cumulative_motifs_tr": [
+            "mavi tel"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "helis",
+          "cumulative_motifs_tr": [
+            "mavi tel",
+            "helis"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift helis",
+          "cumulative_motifs_tr": [
+            "mavi tel",
+            "helis",
+            "çift helis"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dönen tüy",
+          "cumulative_motifs_tr": [
+            "mavi tel",
+            "helis",
+            "çift helis",
+            "dönen tüy"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ruh kuşu",
+          "cumulative_motifs_tr": [
+            "mavi tel",
+            "helis",
+            "çift helis",
+            "dönen tüy",
+            "ruh kuşu"
+          ]
+        }
+      ]
+    },
+    "AP19": {
+      "bible_code": "RP19",
+      "id": "AP19",
+      "name_tr": "Şanslı Avcı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Ek ganimet gerçekten oluşunca eşyanın üstünden yaprak düşer. Ses olarak para tıkı kullan.",
+      "audio_cue_tr": "para tıkı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "altın benek",
+          "cumulative_motifs_tr": [
+            "altın benek"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "filiz",
+          "cumulative_motifs_tr": [
+            "altın benek",
+            "filiz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ikili yaprak",
+          "cumulative_motifs_tr": [
+            "altın benek",
+            "filiz",
+            "ikili yaprak"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "yonca",
+          "cumulative_motifs_tr": [
+            "altın benek",
+            "filiz",
+            "ikili yaprak",
+            "yonca"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "altın çelenk",
+          "cumulative_motifs_tr": [
+            "altın benek",
+            "filiz",
+            "ikili yaprak",
+            "yonca",
+            "altın çelenk"
+          ]
+        }
+      ]
+    },
+    "AP20": {
+      "bible_code": "RP20",
+      "id": "AP20",
+      "name_tr": "Kusursuz Av",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Av koşulu tamamlanınca hedef işareti yukarı çözülür. Ses olarak kısa akor kullan.",
+      "audio_cue_tr": "kısa akor",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "beyaz halka",
+          "cumulative_motifs_tr": [
+            "beyaz halka"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kanat",
+          "cumulative_motifs_tr": [
+            "beyaz halka",
+            "kanat"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "altın çentik",
+          "cumulative_motifs_tr": [
+            "beyaz halka",
+            "kanat",
+            "altın çentik"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "simetrik kanat",
+          "cumulative_motifs_tr": [
+            "beyaz halka",
+            "kanat",
+            "altın çentik",
+            "simetrik kanat"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "avcı madalyası",
+          "cumulative_motifs_tr": [
+            "beyaz halka",
+            "kanat",
+            "altın çentik",
+            "simetrik kanat",
+            "avcı madalyası"
+          ]
+        }
+      ]
+    },
+    "SP01": {
+      "bible_code": "SP01",
+      "id": "SP01",
+      "name_tr": "Gölge Bedeni",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Hareket etkisinde gövde izi yarım adım geride kalır. Ses olarak fısıltı kullan.",
+      "audio_cue_tr": "fısıltı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor kontur",
+          "cumulative_motifs_tr": [
+            "mor kontur"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kırık iz",
+          "cumulative_motifs_tr": [
+            "mor kontur",
+            "kırık iz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "omuz yankısı",
+          "cumulative_motifs_tr": [
+            "mor kontur",
+            "kırık iz",
+            "omuz yankısı"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "tam iz",
+          "cumulative_motifs_tr": [
+            "mor kontur",
+            "kırık iz",
+            "omuz yankısı",
+            "tam iz"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "duman ikizi",
+          "cumulative_motifs_tr": [
+            "mor kontur",
+            "kırık iz",
+            "omuz yankısı",
+            "tam iz",
+            "duman ikizi"
+          ]
+        }
+      ]
+    },
+    "SP02": {
+      "bible_code": "SP02",
+      "id": "SP02",
+      "name_tr": "Sessiz Adımlar",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Gizli yürüyüş başlarken ayak halkası içe söner. Ses olarak yumuşak nefes kullan.",
+      "audio_cue_tr": "yumuşak nefes",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "füme nokta",
+          "cumulative_motifs_tr": [
+            "füme nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "topuk izi",
+          "cumulative_motifs_tr": [
+            "füme nokta",
+            "topuk izi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "sönen dalga",
+          "cumulative_motifs_tr": [
+            "füme nokta",
+            "topuk izi",
+            "sönen dalga"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "silinen ayak",
+          "cumulative_motifs_tr": [
+            "füme nokta",
+            "topuk izi",
+            "sönen dalga",
+            "silinen ayak"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kapalı kulak",
+          "cumulative_motifs_tr": [
+            "füme nokta",
+            "topuk izi",
+            "sönen dalga",
+            "silinen ayak",
+            "kapalı kulak"
+          ]
+        }
+      ]
+    },
+    "SP03": {
+      "bible_code": "SP03",
+      "id": "SP03",
+      "name_tr": "Kritik Ustalığı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Kritik temasta sivri parçalar çapraz dışa uçar. Ses olarak cam çıtırtısı kullan.",
+      "audio_cue_tr": "cam çıtırtısı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "eflatun kırık",
+          "cumulative_motifs_tr": [
+            "eflatun kırık"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "iki parça",
+          "cumulative_motifs_tr": [
+            "eflatun kırık",
+            "iki parça"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çapraz",
+          "cumulative_motifs_tr": [
+            "eflatun kırık",
+            "iki parça",
+            "çapraz"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "prizma",
+          "cumulative_motifs_tr": [
+            "eflatun kırık",
+            "iki parça",
+            "çapraz",
+            "prizma"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "dağılan elmas",
+          "cumulative_motifs_tr": [
+            "eflatun kırık",
+            "iki parça",
+            "çapraz",
+            "prizma",
+            "dağılan elmas"
+          ]
+        }
+      ]
+    },
+    "SP04": {
+      "bible_code": "SP04",
+      "id": "SP04",
+      "name_tr": "Karanlık İçgüdü",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Tehlike sezildiğinde gölgede göz açılır. Ses olarak alçak nabız kullan.",
+      "audio_cue_tr": "alçak nabız",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "koyu mor nokta",
+          "cumulative_motifs_tr": [
+            "koyu mor nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "yarık",
+          "cumulative_motifs_tr": [
+            "koyu mor nokta",
+            "yarık"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "göz bebeği",
+          "cumulative_motifs_tr": [
+            "koyu mor nokta",
+            "yarık",
+            "göz bebeği"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kırpış",
+          "cumulative_motifs_tr": [
+            "koyu mor nokta",
+            "yarık",
+            "göz bebeği",
+            "kırpış"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "üçüncü göz",
+          "cumulative_motifs_tr": [
+            "koyu mor nokta",
+            "yarık",
+            "göz bebeği",
+            "kırpış",
+            "üçüncü göz"
+          ]
+        }
+      ]
+    },
+    "SP05": {
+      "bible_code": "SP05",
+      "id": "SP05",
+      "name_tr": "Vampir Dokunuşu",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 92,
+        "action_ms": 161,
+        "fade_ms": 207
+      },
+      "motion_description_tr": "Gerçek can kazanımında hedeften göğse kızıl zerre akar. Ses olarak içe çekiş kullan.",
+      "audio_cue_tr": "içe çekiş",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "kızıl damla",
+          "cumulative_motifs_tr": [
+            "kızıl damla"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince kuyruk",
+          "cumulative_motifs_tr": [
+            "kızıl damla",
+            "ince kuyruk"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "iki akış",
+          "cumulative_motifs_tr": [
+            "kızıl damla",
+            "ince kuyruk",
+            "iki akış"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "damar ağı",
+          "cumulative_motifs_tr": [
+            "kızıl damla",
+            "ince kuyruk",
+            "iki akış",
+            "damar ağı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kalpte kapanan gül",
+          "cumulative_motifs_tr": [
+            "kızıl damla",
+            "ince kuyruk",
+            "iki akış",
+            "damar ağı",
+            "kalpte kapanan gül"
+          ]
+        }
+      ]
+    },
+    "SP06": {
+      "bible_code": "SP06",
+      "id": "SP06",
+      "name_tr": "Ölüm Dansı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Öldürme sonrası hareket bonusunda pelerin kıvrılır. Ses olarak ince zil kullan.",
+      "audio_cue_tr": "ince zil",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor etek",
+          "cumulative_motifs_tr": [
+            "mor etek"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "şerit",
+          "cumulative_motifs_tr": [
+            "mor etek",
+            "şerit"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ayak yayı",
+          "cumulative_motifs_tr": [
+            "mor etek",
+            "şerit",
+            "ayak yayı"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dönen tül",
+          "cumulative_motifs_tr": [
+            "mor etek",
+            "şerit",
+            "ayak yayı",
+            "dönen tül"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "gölge valsi",
+          "cumulative_motifs_tr": [
+            "mor etek",
+            "şerit",
+            "ayak yayı",
+            "dönen tül",
+            "gölge valsi"
+          ]
+        }
+      ]
+    },
+    "SP07": {
+      "bible_code": "SP07",
+      "id": "SP07",
+      "name_tr": "Gölge Kopyası",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Kopya etkisi tetiklenince son poz arkada belirip katlanır. Ses olarak yankı kullan.",
+      "audio_cue_tr": "yankı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gri omuz",
+          "cumulative_motifs_tr": [
+            "gri omuz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "baş silüeti",
+          "cumulative_motifs_tr": [
+            "gri omuz",
+            "baş silüeti"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "tam poz",
+          "cumulative_motifs_tr": [
+            "gri omuz",
+            "baş silüeti",
+            "tam poz"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dalgalı kenar",
+          "cumulative_motifs_tr": [
+            "gri omuz",
+            "baş silüeti",
+            "tam poz",
+            "dalgalı kenar"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "aynaya kapanış",
+          "cumulative_motifs_tr": [
+            "gri omuz",
+            "baş silüeti",
+            "tam poz",
+            "dalgalı kenar",
+            "aynaya kapanış"
+          ]
+        }
+      ]
+    },
+    "SP08": {
+      "bible_code": "SP08",
+      "id": "SP08",
+      "name_tr": "Gece Avcısı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Karanlık bonusu açılınca gözler bir kez parlar. Ses olarak gece kuşu kullan.",
+      "audio_cue_tr": "gece kuşu",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "sarı göz",
+          "cumulative_motifs_tr": [
+            "sarı göz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ikiz göz",
+          "cumulative_motifs_tr": [
+            "sarı göz",
+            "ikiz göz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kaş izi",
+          "cumulative_motifs_tr": [
+            "sarı göz",
+            "ikiz göz",
+            "kaş izi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ay gölgesi",
+          "cumulative_motifs_tr": [
+            "sarı göz",
+            "ikiz göz",
+            "kaş izi",
+            "ay gölgesi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "baykuş yüzü",
+          "cumulative_motifs_tr": [
+            "sarı göz",
+            "ikiz göz",
+            "kaş izi",
+            "ay gölgesi",
+            "baykuş yüzü"
+          ]
+        }
+      ]
+    },
+    "SP09": {
+      "bible_code": "SP09",
+      "id": "SP09",
+      "name_tr": "Hayalet Refleksi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Savunma tepkisinde beden çizgisi yana kayıp birleşir. Ses olarak ince esinti kullan.",
+      "audio_cue_tr": "ince esinti",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mavi çizgi",
+          "cumulative_motifs_tr": [
+            "mavi çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kaymış omuz",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "kaymış omuz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ters iz",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "kaymış omuz",
+            "ters iz"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift kontur",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "kaymış omuz",
+            "ters iz",
+            "çift kontur"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "cam silüet",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "kaymış omuz",
+            "ters iz",
+            "çift kontur",
+            "cam silüet"
+          ]
+        }
+      ]
+    },
+    "SP10": {
+      "bible_code": "SP10",
+      "id": "SP10",
+      "name_tr": "Kaçınma Ustası",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Başarılı kaçınmada eski konumda boş kabuk dağılır. Ses olarak kuru puf kullan.",
+      "audio_cue_tr": "kuru puf",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "leylak nokta",
+          "cumulative_motifs_tr": [
+            "leylak nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ayak izi",
+          "cumulative_motifs_tr": [
+            "leylak nokta",
+            "ayak izi"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "boş gövde",
+          "cumulative_motifs_tr": [
+            "leylak nokta",
+            "ayak izi",
+            "boş gövde"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "duman parçaları",
+          "cumulative_motifs_tr": [
+            "leylak nokta",
+            "ayak izi",
+            "boş gövde",
+            "duman parçaları"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "yırtılan tül",
+          "cumulative_motifs_tr": [
+            "leylak nokta",
+            "ayak izi",
+            "boş gövde",
+            "duman parçaları",
+            "yırtılan tül"
+          ]
+        }
+      ]
+    },
+    "SP11": {
+      "bible_code": "SP11",
+      "id": "SP11",
+      "name_tr": "Zehir Uzmanı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Ek zehir yükünde hedefin altındaki damla ikiye ayrılır. Ses olarak cızz kullan.",
+      "audio_cue_tr": "cızz",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "asit damla",
+          "cumulative_motifs_tr": [
+            "asit damla"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ikiz damla",
+          "cumulative_motifs_tr": [
+            "asit damla",
+            "ikiz damla"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ince damar",
+          "cumulative_motifs_tr": [
+            "asit damla",
+            "ikiz damla",
+            "ince damar"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "mor kabarcık",
+          "cumulative_motifs_tr": [
+            "asit damla",
+            "ikiz damla",
+            "ince damar",
+            "mor kabarcık"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "zehir çiçeği",
+          "cumulative_motifs_tr": [
+            "asit damla",
+            "ikiz damla",
+            "ince damar",
+            "mor kabarcık",
+            "zehir çiçeği"
+          ]
+        }
+      ]
+    },
+    "SP12": {
+      "bible_code": "SP12",
+      "id": "SP12",
+      "name_tr": "Karanlık Enerji",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Kaynak kazanımında gölgeden avuca kıvrım yükselir. Ses olarak bas nefes kullan.",
+      "audio_cue_tr": "bas nefes",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "siyah tel",
+          "cumulative_motifs_tr": [
+            "siyah tel"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "mor uç",
+          "cumulative_motifs_tr": [
+            "siyah tel",
+            "mor uç"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ikinci ip",
+          "cumulative_motifs_tr": [
+            "siyah tel",
+            "mor uç",
+            "ikinci ip"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "örgü",
+          "cumulative_motifs_tr": [
+            "siyah tel",
+            "mor uç",
+            "ikinci ip",
+            "örgü"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "karanlık inci",
+          "cumulative_motifs_tr": [
+            "siyah tel",
+            "mor uç",
+            "ikinci ip",
+            "örgü",
+            "karanlık inci"
+          ]
+        }
+      ]
+    },
+    "SP13": {
+      "bible_code": "SP13",
+      "id": "SP13",
+      "name_tr": "Ani Saldırı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Açılış bonusunda omuz hizasından hedefe ışık sıçrar. Ses olarak çıt kullan.",
+      "audio_cue_tr": "çıt",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "beyaz çizgi",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "mor kıvılcım",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi",
+            "mor kıvılcım"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kesik iz",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi",
+            "mor kıvılcım",
+            "kesik iz"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çatallı uç",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi",
+            "mor kıvılcım",
+            "kesik iz",
+            "çatallı uç"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "anlık yıldız",
+          "cumulative_motifs_tr": [
+            "beyaz çizgi",
+            "mor kıvılcım",
+            "kesik iz",
+            "çatallı uç",
+            "anlık yıldız"
+          ]
+        }
+      ]
+    },
+    "SP14": {
+      "bible_code": "SP14",
+      "id": "SP14",
+      "name_tr": "Ölümcül Ritim",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Ritim eşiğinde hedef yanındaki çizgiler sırayla kapanır. Ses olarak metronom kullan.",
+      "audio_cue_tr": "metronom",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "bordo tik",
+          "cumulative_motifs_tr": [
+            "bordo tik"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "iki tik",
+          "cumulative_motifs_tr": [
+            "bordo tik",
+            "iki tik"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ritim yayı",
+          "cumulative_motifs_tr": [
+            "bordo tik",
+            "iki tik",
+            "ritim yayı"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "üçgen",
+          "cumulative_motifs_tr": [
+            "bordo tik",
+            "iki tik",
+            "ritim yayı",
+            "üçgen"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "vurgu mührü",
+          "cumulative_motifs_tr": [
+            "bordo tik",
+            "iki tik",
+            "ritim yayı",
+            "üçgen",
+            "vurgu mührü"
+          ]
+        }
+      ]
+    },
+    "SP15": {
+      "bible_code": "SP15",
+      "id": "SP15",
+      "name_tr": "Karanlık Şans",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Şans kontrolü başarıldığında ters dönen pul parlar. Ses olarak para çınlaması kullan.",
+      "audio_cue_tr": "para çınlaması",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor pul",
+          "cumulative_motifs_tr": [
+            "mor pul"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "oyma yüz",
+          "cumulative_motifs_tr": [
+            "mor pul",
+            "oyma yüz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dönen kenar",
+          "cumulative_motifs_tr": [
+            "mor pul",
+            "oyma yüz",
+            "dönen kenar"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift yüz",
+          "cumulative_motifs_tr": [
+            "mor pul",
+            "oyma yüz",
+            "dönen kenar",
+            "çift yüz"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "tutulma pulu",
+          "cumulative_motifs_tr": [
+            "mor pul",
+            "oyma yüz",
+            "dönen kenar",
+            "çift yüz",
+            "tutulma pulu"
+          ]
+        }
+      ]
+    },
+    "SP16": {
+      "bible_code": "SP16",
+      "id": "SP16",
+      "name_tr": "Seri Kombinasyon",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Zincir yükseldiğinde bilek çevresinde bağ örülür. Ses olarak çift klik kullan.",
+      "audio_cue_tr": "çift klik",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gümüş düğüm",
+          "cumulative_motifs_tr": [
+            "gümüş düğüm"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "halka",
+          "cumulative_motifs_tr": [
+            "gümüş düğüm",
+            "halka"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "örgü",
+          "cumulative_motifs_tr": [
+            "gümüş düğüm",
+            "halka",
+            "örgü"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "zincir",
+          "cumulative_motifs_tr": [
+            "gümüş düğüm",
+            "halka",
+            "örgü",
+            "zincir"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "sonsuzluk bağı",
+          "cumulative_motifs_tr": [
+            "gümüş düğüm",
+            "halka",
+            "örgü",
+            "zincir",
+            "sonsuzluk bağı"
+          ]
+        }
+      ]
+    },
+    "SP17": {
+      "bible_code": "SP17",
+      "id": "SP17",
+      "name_tr": "Son Nefes",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Kritik can koşulu açılınca ağız hizasından sis çıkar. Ses olarak soluk kullan.",
+      "audio_cue_tr": "soluk",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "soluk mavi buğu",
+          "cumulative_motifs_tr": [
+            "soluk mavi buğu"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince kıvrım",
+          "cumulative_motifs_tr": [
+            "soluk mavi buğu",
+            "ince kıvrım"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift akış",
+          "cumulative_motifs_tr": [
+            "soluk mavi buğu",
+            "ince kıvrım",
+            "çift akış"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "uzun iz",
+          "cumulative_motifs_tr": [
+            "soluk mavi buğu",
+            "ince kıvrım",
+            "çift akış",
+            "uzun iz"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kırık ay",
+          "cumulative_motifs_tr": [
+            "soluk mavi buğu",
+            "ince kıvrım",
+            "çift akış",
+            "uzun iz",
+            "kırık ay"
+          ]
+        }
+      ]
+    },
+    "SP18": {
+      "bible_code": "SP18",
+      "id": "SP18",
+      "name_tr": "Gizli Güç",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Saklı bonus harcandığında göğüsteki dikiş açılır. Ses olarak sürgü kullan.",
+      "audio_cue_tr": "sürgü",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor çizgi",
+          "cumulative_motifs_tr": [
+            "mor çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "küçük yarık",
+          "cumulative_motifs_tr": [
+            "mor çizgi",
+            "küçük yarık"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ışık sızıntısı",
+          "cumulative_motifs_tr": [
+            "mor çizgi",
+            "küçük yarık",
+            "ışık sızıntısı"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dört ışın",
+          "cumulative_motifs_tr": [
+            "mor çizgi",
+            "küçük yarık",
+            "ışık sızıntısı",
+            "dört ışın"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "açılan mühür",
+          "cumulative_motifs_tr": [
+            "mor çizgi",
+            "küçük yarık",
+            "ışık sızıntısı",
+            "dört ışın",
+            "açılan mühür"
+          ]
+        }
+      ]
+    },
+    "SP19": {
+      "bible_code": "SP19",
+      "id": "SP19",
+      "name_tr": "Gölge İzi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Geçerli hareket sonrası zemine kısa ömürlü damga düşer. Ses olarak kum kullan.",
+      "audio_cue_tr": "kum",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "füme leke",
+          "cumulative_motifs_tr": [
+            "füme leke"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kesik iz",
+          "cumulative_motifs_tr": [
+            "füme leke",
+            "kesik iz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "elmas damga",
+          "cumulative_motifs_tr": [
+            "füme leke",
+            "kesik iz",
+            "elmas damga"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ardışık desen",
+          "cumulative_motifs_tr": [
+            "füme leke",
+            "kesik iz",
+            "elmas damga",
+            "ardışık desen"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kuzgun tüyü",
+          "cumulative_motifs_tr": [
+            "füme leke",
+            "kesik iz",
+            "elmas damga",
+            "ardışık desen",
+            "kuzgun tüyü"
+          ]
+        }
+      ]
+    },
+    "SP20": {
+      "bible_code": "SP20",
+      "id": "SP20",
+      "name_tr": "Gölge Efendisi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Gölge sinerjisi çalışınca kopya çevresinde taç yükselir. Ses olarak boğuk koro kullan.",
+      "audio_cue_tr": "boğuk koro",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor uç",
+          "cumulative_motifs_tr": [
+            "mor uç"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "üç diş",
+          "cumulative_motifs_tr": [
+            "mor uç",
+            "üç diş"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "yan kıvrım",
+          "cumulative_motifs_tr": [
+            "mor uç",
+            "üç diş",
+            "yan kıvrım"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "duman kubbesi",
+          "cumulative_motifs_tr": [
+            "mor uç",
+            "üç diş",
+            "yan kıvrım",
+            "duman kubbesi"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "gece tacı",
+          "cumulative_motifs_tr": [
+            "mor uç",
+            "üç diş",
+            "yan kıvrım",
+            "duman kubbesi",
+            "gece tacı"
+          ]
+        }
+      ]
+    },
+    "MP01": {
+      "bible_code": "MP01",
+      "id": "MP01",
+      "name_tr": "Mana Yenilenmesi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Gerçek mana kazanımları birleştirilir, zerreler bele akar. Ses olarak su damlası kullan.",
+      "audio_cue_tr": "su damlası",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mavi nokta",
+          "cumulative_motifs_tr": [
+            "mavi nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince iz",
+          "cumulative_motifs_tr": [
+            "mavi nokta",
+            "ince iz"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "üç boncuk",
+          "cumulative_motifs_tr": [
+            "mavi nokta",
+            "ince iz",
+            "üç boncuk"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "spiral",
+          "cumulative_motifs_tr": [
+            "mavi nokta",
+            "ince iz",
+            "üç boncuk",
+            "spiral"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "mana nilüferi",
+          "cumulative_motifs_tr": [
+            "mavi nokta",
+            "ince iz",
+            "üç boncuk",
+            "spiral",
+            "mana nilüferi"
+          ]
+        }
+      ]
+    },
+    "MP02": {
+      "bible_code": "MP02",
+      "id": "MP02",
+      "name_tr": "Ateş Ustalığı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Ateş etkisinin dış kenarına ek dil oturur. Ses olarak kor sesi kullan.",
+      "audio_cue_tr": "kor sesi",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "turuncu uç",
+          "cumulative_motifs_tr": [
+            "turuncu uç"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kızıl kenar",
+          "cumulative_motifs_tr": [
+            "turuncu uç",
+            "kızıl kenar"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kor tanesi",
+          "cumulative_motifs_tr": [
+            "turuncu uç",
+            "kızıl kenar",
+            "kor tanesi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dalgalı alev",
+          "cumulative_motifs_tr": [
+            "turuncu uç",
+            "kızıl kenar",
+            "kor tanesi",
+            "dalgalı alev"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "anka tüyü",
+          "cumulative_motifs_tr": [
+            "turuncu uç",
+            "kızıl kenar",
+            "kor tanesi",
+            "dalgalı alev",
+            "anka tüyü"
+          ]
+        }
+      ]
+    },
+    "MP03": {
+      "bible_code": "MP03",
+      "id": "MP03",
+      "name_tr": "Buz Ustalığı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Soğuk etkisinde temas yerinden kırağı dallanır. Ses olarak ince çatlak kullan.",
+      "audio_cue_tr": "ince çatlak",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "buz noktası",
+          "cumulative_motifs_tr": [
+            "buz noktası"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çatal",
+          "cumulative_motifs_tr": [
+            "buz noktası",
+            "çatal"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dendrit",
+          "cumulative_motifs_tr": [
+            "buz noktası",
+            "çatal",
+            "dendrit"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kristal demeti",
+          "cumulative_motifs_tr": [
+            "buz noktası",
+            "çatal",
+            "dendrit",
+            "kristal demeti"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kar yıldızı",
+          "cumulative_motifs_tr": [
+            "buz noktası",
+            "çatal",
+            "dendrit",
+            "kristal demeti",
+            "kar yıldızı"
+          ]
+        }
+      ]
+    },
+    "MP04": {
+      "bible_code": "MP04",
+      "id": "MP04",
+      "name_tr": "Fırtına Kalbi",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Elektrik temasında son düğüme kıvılcımlar geri döner. Ses olarak çatırtı kullan.",
+      "audio_cue_tr": "çatırtı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mavi uç",
+          "cumulative_motifs_tr": [
+            "mavi uç"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ikili çatal",
+          "cumulative_motifs_tr": [
+            "mavi uç",
+            "ikili çatal"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dönen yük",
+          "cumulative_motifs_tr": [
+            "mavi uç",
+            "ikili çatal",
+            "dönen yük"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "elektrik ağı",
+          "cumulative_motifs_tr": [
+            "mavi uç",
+            "ikili çatal",
+            "dönen yük",
+            "elektrik ağı"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "nabız atan bulut",
+          "cumulative_motifs_tr": [
+            "mavi uç",
+            "ikili çatal",
+            "dönen yük",
+            "elektrik ağı",
+            "nabız atan bulut"
+          ]
+        }
+      ]
+    },
+    "MP05": {
+      "bible_code": "MP05",
+      "id": "MP05",
+      "name_tr": "Zehir Ustalığı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Zehir yayıldığında geçerli aktarım yolunda sporlar uçar. Ses olarak baloncuk kullan.",
+      "audio_cue_tr": "baloncuk",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "yeşil toz",
+          "cumulative_motifs_tr": [
+            "yeşil toz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "sarı benek",
+          "cumulative_motifs_tr": [
+            "yeşil toz",
+            "sarı benek"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "spor ipi",
+          "cumulative_motifs_tr": [
+            "yeşil toz",
+            "sarı benek",
+            "spor ipi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "tohumlar",
+          "cumulative_motifs_tr": [
+            "yeşil toz",
+            "sarı benek",
+            "spor ipi",
+            "tohumlar"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "çiçeklenen küf",
+          "cumulative_motifs_tr": [
+            "yeşil toz",
+            "sarı benek",
+            "spor ipi",
+            "tohumlar",
+            "çiçeklenen küf"
+          ]
+        }
+      ]
+    },
+    "MP06": {
+      "bible_code": "MP06",
+      "id": "MP06",
+      "name_tr": "Ruh Hasadı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Ruh gerçekten toplandığında simge elde kapanır. Ses olarak koro kullan.",
+      "audio_cue_tr": "koro",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "lila tanecik",
+          "cumulative_motifs_tr": [
+            "lila tanecik"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince kuyruk",
+          "cumulative_motifs_tr": [
+            "lila tanecik",
+            "ince kuyruk"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "ruh yüzü",
+          "cumulative_motifs_tr": [
+            "lila tanecik",
+            "ince kuyruk",
+            "ruh yüzü"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çift akış",
+          "cumulative_motifs_tr": [
+            "lila tanecik",
+            "ince kuyruk",
+            "ruh yüzü",
+            "çift akış"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ruh feneri",
+          "cumulative_motifs_tr": [
+            "lila tanecik",
+            "ince kuyruk",
+            "ruh yüzü",
+            "çift akış",
+            "ruh feneri"
+          ]
+        }
+      ]
+    },
+    "MP07": {
+      "bible_code": "MP07",
+      "id": "MP07",
+      "name_tr": "Zaman Ustası",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Süre değişiminde yetenek simgesinde ibre döner. Ses olarak tik kullan.",
+      "audio_cue_tr": "tik",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "gümüş ibre",
+          "cumulative_motifs_tr": [
+            "gümüş ibre"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çentik",
+          "cumulative_motifs_tr": [
+            "gümüş ibre",
+            "çentik"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "yarım kadran",
+          "cumulative_motifs_tr": [
+            "gümüş ibre",
+            "çentik",
+            "yarım kadran"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ters tur",
+          "cumulative_motifs_tr": [
+            "gümüş ibre",
+            "çentik",
+            "yarım kadran",
+            "ters tur"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kum saati",
+          "cumulative_motifs_tr": [
+            "gümüş ibre",
+            "çentik",
+            "yarım kadran",
+            "ters tur",
+            "kum saati"
+          ]
+        }
+      ]
+    },
+    "MP08": {
+      "bible_code": "MP08",
+      "id": "MP08",
+      "name_tr": "Element Ustası",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Element bonusunda kullanılan öğenin mührü döner. Ses olarak akor kullan.",
+      "audio_cue_tr": "akor",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "renkli nokta",
+          "cumulative_motifs_tr": [
+            "renkli nokta"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "köşe",
+          "cumulative_motifs_tr": [
+            "renkli nokta",
+            "köşe"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "üçgen",
+          "cumulative_motifs_tr": [
+            "renkli nokta",
+            "köşe",
+            "üçgen"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dört yüz",
+          "cumulative_motifs_tr": [
+            "renkli nokta",
+            "köşe",
+            "üçgen",
+            "dört yüz"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "prizma tacı",
+          "cumulative_motifs_tr": [
+            "renkli nokta",
+            "köşe",
+            "üçgen",
+            "dört yüz",
+            "prizma tacı"
+          ]
+        }
+      ]
+    },
+    "MP09": {
+      "bible_code": "MP09",
+      "id": "MP09",
+      "name_tr": "Büyü Yankısı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Gerçek tekrar anında ilk atışın soluk rünü geri açılır. Ses olarak gecikmiş nota kullan.",
+      "audio_cue_tr": "gecikmiş nota",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "lavanta yay",
+          "cumulative_motifs_tr": [
+            "lavanta yay"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "ince kopya",
+          "cumulative_motifs_tr": [
+            "lavanta yay",
+            "ince kopya"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "çift iz",
+          "cumulative_motifs_tr": [
+            "lavanta yay",
+            "ince kopya",
+            "çift iz"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "yansıma",
+          "cumulative_motifs_tr": [
+            "lavanta yay",
+            "ince kopya",
+            "çift iz",
+            "yansıma"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "ayna mührü",
+          "cumulative_motifs_tr": [
+            "lavanta yay",
+            "ince kopya",
+            "çift iz",
+            "yansıma",
+            "ayna mührü"
+          ]
+        }
+      ]
+    },
+    "MP10": {
+      "bible_code": "MP10",
+      "id": "MP10",
+      "name_tr": "Sonsuz Enerji",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Bedelsiz kullanımda mana simgesi boşalmadan parlar. Ses olarak tiz zil kullan.",
+      "audio_cue_tr": "tiz zil",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "turkuaz çizgi",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "halka",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi",
+            "halka"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "sekiz bağı",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi",
+            "halka",
+            "sekiz bağı"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dönen yıldız",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi",
+            "halka",
+            "sekiz bağı",
+            "dönen yıldız"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "sonsuzluk halesi",
+          "cumulative_motifs_tr": [
+            "turkuaz çizgi",
+            "halka",
+            "sekiz bağı",
+            "dönen yıldız",
+            "sonsuzluk halesi"
+          ]
+        }
+      ]
+    },
+    "MP11": {
+      "bible_code": "MP11",
+      "id": "MP11",
+      "name_tr": "Büyü Yoğunluğu",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Güç bonusunda büyü çekirdeği kısa süre sıkışır. Ses olarak bas nota kullan.",
+      "audio_cue_tr": "bas nota",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mor öz",
+          "cumulative_motifs_tr": [
+            "mor öz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "yoğun merkez",
+          "cumulative_motifs_tr": [
+            "mor öz",
+            "yoğun merkez"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "iki kabuk",
+          "cumulative_motifs_tr": [
+            "mor öz",
+            "yoğun merkez",
+            "iki kabuk"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "içe akış",
+          "cumulative_motifs_tr": [
+            "mor öz",
+            "yoğun merkez",
+            "iki kabuk",
+            "içe akış"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "yıldız çekirdeği",
+          "cumulative_motifs_tr": [
+            "mor öz",
+            "yoğun merkez",
+            "iki kabuk",
+            "içe akış",
+            "yıldız çekirdeği"
+          ]
+        }
+      ]
+    },
+    "MP12": {
+      "bible_code": "MP12",
+      "id": "MP12",
+      "name_tr": "Mana Kalkanı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Mana hasar emdiğinde bardan temas yerine ışık uzanır. Ses olarak cam tonu kullan.",
+      "audio_cue_tr": "cam tonu",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "mavi çizgi",
+          "cumulative_motifs_tr": [
+            "mavi çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "yay",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "yay"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "petek",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "yay",
+            "petek"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "çatallı hat",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "yay",
+            "petek",
+            "çatallı hat"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "su kubbesi",
+          "cumulative_motifs_tr": [
+            "mavi çizgi",
+            "yay",
+            "petek",
+            "çatallı hat",
+            "su kubbesi"
+          ]
+        }
+      ]
+    },
+    "MP13": {
+      "bible_code": "MP13",
+      "id": "MP13",
+      "name_tr": "Gizemli Güç",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Özel güç açıldığında avuçta bilinmeyen harfler dizilir. Ses olarak fısıltı kullan.",
+      "audio_cue_tr": "fısıltı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "eflatun harf",
+          "cumulative_motifs_tr": [
+            "eflatun harf"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "çift harf",
+          "cumulative_motifs_tr": [
+            "eflatun harf",
+            "çift harf"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "dönen yazı",
+          "cumulative_motifs_tr": [
+            "eflatun harf",
+            "çift harf",
+            "dönen yazı"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "şifre halkası",
+          "cumulative_motifs_tr": [
+            "eflatun harf",
+            "çift harf",
+            "dönen yazı",
+            "şifre halkası"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kadim göz",
+          "cumulative_motifs_tr": [
+            "eflatun harf",
+            "çift harf",
+            "dönen yazı",
+            "şifre halkası",
+            "kadim göz"
+          ]
+        }
+      ]
+    },
+    "MP14": {
+      "bible_code": "MP14",
+      "id": "MP14",
+      "name_tr": "Ruh Bağlantısı",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 72,
+        "action_ms": 126,
+        "fade_ms": 162
+      },
+      "motion_description_tr": "Bağ kurulunca uçlar arasında nabız ilerler, kopunca söner. Ses olarak tel kullan.",
+      "audio_cue_tr": "tel",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "leylak ip",
+          "cumulative_motifs_tr": [
+            "leylak ip"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "uç boncuk",
+          "cumulative_motifs_tr": [
+            "leylak ip",
+            "uç boncuk"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "akan düğüm",
+          "cumulative_motifs_tr": [
+            "leylak ip",
+            "uç boncuk",
+            "akan düğüm"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "örgü",
+          "cumulative_motifs_tr": [
+            "leylak ip",
+            "uç boncuk",
+            "akan düğüm",
+            "örgü"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "çift ruh mührü",
+          "cumulative_motifs_tr": [
+            "leylak ip",
+            "uç boncuk",
+            "akan düğüm",
+            "örgü",
+            "çift ruh mührü"
+          ]
+        }
+      ]
+    },
+    "MP15": {
+      "bible_code": "MP15",
+      "id": "MP15",
+      "name_tr": "Büyü Tasarrufu",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "İndirim uygulandığında harcanmayan pay mana çubuğunda vurgulanır. Ses olarak hafif tik kullan.",
+      "audio_cue_tr": "hafif tik",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "açık mavi çizgi",
+          "cumulative_motifs_tr": [
+            "açık mavi çizgi"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "kanca",
+          "cumulative_motifs_tr": [
+            "açık mavi çizgi",
+            "kanca"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "parlak pay",
+          "cumulative_motifs_tr": [
+            "açık mavi çizgi",
+            "kanca",
+            "parlak pay"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "kesik yay",
+          "cumulative_motifs_tr": [
+            "açık mavi çizgi",
+            "kanca",
+            "parlak pay",
+            "kesik yay"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "korunan damla",
+          "cumulative_motifs_tr": [
+            "açık mavi çizgi",
+            "kanca",
+            "parlak pay",
+            "kesik yay",
+            "korunan damla"
+          ]
+        }
+      ]
+    },
+    "MP16": {
+      "bible_code": "MP16",
+      "id": "MP16",
+      "name_tr": "Aşırı Yükleme",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Yük eşiğinde odak çevresinde enerji taşar. Ses olarak elektrik vızıltısı kullan.",
+      "audio_cue_tr": "elektrik vızıltısı",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "beyaz öz",
+          "cumulative_motifs_tr": [
+            "beyaz öz"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "mor çentik",
+          "cumulative_motifs_tr": [
+            "beyaz öz",
+            "mor çentik"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "kaçak kıvılcım",
+          "cumulative_motifs_tr": [
+            "beyaz öz",
+            "mor çentik",
+            "kaçak kıvılcım"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "titreşen halka",
+          "cumulative_motifs_tr": [
+            "beyaz öz",
+            "mor çentik",
+            "kaçak kıvılcım",
+            "titreşen halka"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "kırılan dış kabuk",
+          "cumulative_motifs_tr": [
+            "beyaz öz",
+            "mor çentik",
+            "kaçak kıvılcım",
+            "titreşen halka",
+            "kırılan dış kabuk"
+          ]
+        }
+      ]
+    },
+    "MP17": {
+      "bible_code": "MP17",
+      "id": "MP17",
+      "name_tr": "Element Zinciri",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 64,
+        "action_ms": 112,
+        "fade_ms": 144
+      },
+      "motion_description_tr": "Farklı elementler birleştiğinde renkli düğümler bağlanır. Ses olarak iki nota kullan.",
+      "audio_cue_tr": "iki nota",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "çift benek",
+          "cumulative_motifs_tr": [
+            "çift benek"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "bağ",
+          "cumulative_motifs_tr": [
+            "çift benek",
+            "bağ"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "karışım rengi",
+          "cumulative_motifs_tr": [
+            "çift benek",
+            "bağ",
+            "karışım rengi"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dönen düğüm",
+          "cumulative_motifs_tr": [
+            "çift benek",
+            "bağ",
+            "karışım rengi",
+            "dönen düğüm"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "element rozeti",
+          "cumulative_motifs_tr": [
+            "çift benek",
+            "bağ",
+            "karışım rengi",
+            "dönen düğüm",
+            "element rozeti"
+          ]
+        }
+      ]
+    },
+    "MP18": {
+      "bible_code": "MP18",
+      "id": "MP18",
+      "name_tr": "İkinci Şans",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 220,
+        "action_ms": 385,
+        "fade_ms": 495
+      },
+      "motion_description_tr": "Dirilme onayında yerdeki parçalar ayaktan başa birleşir. Ses olarak yükselen koro kullan.",
+      "audio_cue_tr": "yükselen koro",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "altın kıvılcım",
+          "cumulative_motifs_tr": [
+            "altın kıvılcım"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "beden hattı",
+          "cumulative_motifs_tr": [
+            "altın kıvılcım",
+            "beden hattı"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "onarılan mühür",
+          "cumulative_motifs_tr": [
+            "altın kıvılcım",
+            "beden hattı",
+            "onarılan mühür"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "açılan kanat",
+          "cumulative_motifs_tr": [
+            "altın kıvılcım",
+            "beden hattı",
+            "onarılan mühür",
+            "açılan kanat"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "yeniden doğuş güneşi",
+          "cumulative_motifs_tr": [
+            "altın kıvılcım",
+            "beden hattı",
+            "onarılan mühür",
+            "açılan kanat",
+            "yeniden doğuş güneşi"
+          ]
+        }
+      ]
+    },
+    "MP19": {
+      "bible_code": "MP19",
+      "id": "MP19",
+      "name_tr": "Kadim Bilgelik",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 84,
+        "action_ms": 147,
+        "fade_ms": 189
+      },
+      "motion_description_tr": "Bilgelik bonusunda baş üstünde sayfa çevrilir. Ses olarak kâğıt kullan.",
+      "audio_cue_tr": "kâğıt",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "kehribar sayfa",
+          "cumulative_motifs_tr": [
+            "kehribar sayfa"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "yazı",
+          "cumulative_motifs_tr": [
+            "kehribar sayfa",
+            "yazı"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "katlanan köşe",
+          "cumulative_motifs_tr": [
+            "kehribar sayfa",
+            "yazı",
+            "katlanan köşe"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "ışıklı satır",
+          "cumulative_motifs_tr": [
+            "kehribar sayfa",
+            "yazı",
+            "katlanan köşe",
+            "ışıklı satır"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "açık kitap",
+          "cumulative_motifs_tr": [
+            "kehribar sayfa",
+            "yazı",
+            "katlanan köşe",
+            "ışıklı satır",
+            "açık kitap"
+          ]
+        }
+      ]
+    },
+    "MP20": {
+      "bible_code": "MP20",
+      "id": "MP20",
+      "name_tr": "Büyü Hakimiyeti",
+      "type": "passive",
+      "timing": {
+        "appear_ms": 76,
+        "action_ms": 133,
+        "fade_ms": 171
+      },
+      "motion_description_tr": "Ustalık tetiklenince ellerin üzerinde takımyıldız kapanır. Ses olarak çok sesli çan kullan.",
+      "audio_cue_tr": "çok sesli çan",
+      "stages": [
+        {
+          "level": 1,
+          "motif_tr": "lacivert yıldız",
+          "cumulative_motifs_tr": [
+            "lacivert yıldız"
+          ]
+        },
+        {
+          "level": 2,
+          "motif_tr": "iki nokta",
+          "cumulative_motifs_tr": [
+            "lacivert yıldız",
+            "iki nokta"
+          ]
+        },
+        {
+          "level": 3,
+          "motif_tr": "üçgen",
+          "cumulative_motifs_tr": [
+            "lacivert yıldız",
+            "iki nokta",
+            "üçgen"
+          ]
+        },
+        {
+          "level": 4,
+          "motif_tr": "dönen harita",
+          "cumulative_motifs_tr": [
+            "lacivert yıldız",
+            "iki nokta",
+            "üçgen",
+            "dönen harita"
+          ]
+        },
+        {
+          "level": 5,
+          "motif_tr": "göksel taç",
+          "cumulative_motifs_tr": [
+            "lacivert yıldız",
+            "iki nokta",
+            "üçgen",
+            "dönen harita",
+            "göksel taç"
+          ]
+        }
+      ]
+    }
+  }
+}

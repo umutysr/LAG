@@ -3,6 +3,8 @@ extends Node2D
 const JOYSTICK_SCRIPT := preload("res://scripts/virtual_joystick.gd")
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const HERO_TEXTURE := preload("res://assets/characters/player/hero_v2/hero_portrait.png")
+const ABILITY_POSE_DIR := "res://assets/characters/player/hero_v2/abilities/"
+const ABILITY_PROFILES_PATH := "res://resources/catalogs/ability_animation_profiles.json"
 const FLOOR_SCRIPT := preload("res://scripts/dungeon_floor.gd")
 const BG_TEXTURE := preload("res://assets/environments/dungeon/forgotten_dungeon_bg.png")
 const FLOOR_ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
@@ -18,6 +20,7 @@ var fog_overlay: ColorRect
 var menu_backdrop: TextureRect
 var torch_lights: Array[PointLight2D] = []
 var ambient_player: AudioStreamPlayer
+var ability_sfx_player: AudioStreamPlayer
 var enemy_nodes: Array[DungeonEnemy] = []
 var hud: Control
 var menu_layer: Control
@@ -55,10 +58,18 @@ var attack_button_down := false
 var attack_trail: Node2D
 var old_y := 0.0
 var touch_owner := {}
+var ability_animation_profiles: Dictionary = {}
+var ability_animation_id := ""
+var ability_animation_level := 1
+var ability_animation_elapsed := 0.0
+var ability_animation_event_time := 0.0
+var ability_animation_end_time := 0.0
+var ability_animation_event_fired := false
 
 func _ready() -> void:
     y_sort_enabled = true
     room_size = get_viewport_rect().size
+    _load_ability_animation_profiles()
     _build_world()
     _build_player()
     _build_hud()
@@ -105,6 +116,9 @@ func _build_world() -> void:
     ambient_player.volume_db = -20.0
     add_child(ambient_player)
     ambient_player.play()
+    ability_sfx_player = AudioStreamPlayer.new()
+    ability_sfx_player.volume_db = -7.0
+    add_child(ability_sfx_player)
 
 func _build_player() -> void:
     player = Node2D.new()
@@ -187,7 +201,31 @@ func _make_hero_frames() -> SpriteFrames:
         frames.set_animation_speed(animation, 15.0 if index < 3 else 11.0)
         frames.set_animation_loop(animation, false)
         for column in range(4): frames.add_frame(animation, load("res://assets/characters/player/hero_v2/attacks/combo_%d_%d.png" % [index-1,column]))
+    # Every active skill gets its own authored body key pose between shared
+    # anticipation/recovery poses. Stable IDs, not localized names, address clips.
+    var base_start: Texture2D = frames.get_frame_texture("attack_1", 0)
+    var base_recovery: Texture2D = frames.get_frame_texture("attack_1", 3)
+    for prefix in ["A", "W", "S", "M"]:
+        for number in range(1,11):
+            var ability_id := "%s%02d" % [prefix, number]
+            var pose := load("res://assets/characters/player/hero_v2/ability_levels/%s_L1.png" % ability_id) as Texture2D
+            if pose == null: continue
+            var animation := "ability_" + ability_id
+            frames.add_animation(animation)
+            frames.set_animation_speed(animation, 1.0)
+            frames.set_animation_loop(animation, false)
+            frames.add_frame(animation, base_start)
+            frames.add_frame(animation, pose)
+            frames.add_frame(animation, base_recovery)
     return frames
+
+func _load_ability_animation_profiles() -> void:
+    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ABILITY_PROFILES_PATH))
+    if parsed is Dictionary and parsed.get("profiles", {}) is Dictionary:
+        ability_animation_profiles = parsed.profiles
+
+func _profile_for_ability(ability_id: String) -> Dictionary:
+    return ability_animation_profiles.get(ability_id, {})
 
 func _build_hud() -> void:
     hud = Control.new()
@@ -334,6 +372,7 @@ func _process(delta: float) -> void:
     skill_cooldown = maxf(0.0, skill_cooldown - delta)
     for ability_key: String in ability_cooldowns.keys():
         ability_cooldowns[ability_key] = maxf(0.0,float(ability_cooldowns[ability_key])-delta)
+    _tick_active_ability_animation(delta)
     invulnerable = maxf(0.0, invulnerable - delta)
     if attack_duration > 0.0:
         attack_duration -= delta
@@ -386,7 +425,7 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _update_hero_animation() -> void:
-    if attack_duration > 0.0: return
+    if attack_duration > 0.0 or not ability_animation_id.is_empty(): return
     var direction := "s"
     var angle := wrapf(facing.angle(), -PI, PI)
     if angle >= -PI/8 and angle < PI/8: direction = "e"
@@ -429,6 +468,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _attack() -> void:
     if not running or paused or game_over: return
+    if not ability_animation_id.is_empty():
+        attack_buffered = true
+        return
     if attack_duration > 0.0 or attack_cooldown > 0.0:
         attack_buffered = true
         return
@@ -499,14 +541,74 @@ func _activate_assigned_slot(slot_index: int) -> void:
     var ability: Dictionary = check.get("ability", {})
     var cost := float(ability.get("resource_cost", 12))
     if float(ability_cooldowns.get(ability_id, 0.0)) > 0.0 or mana < cost: return
+    if not _start_active_ability_animation(ability_id): return
     mana -= cost
     ability_cooldowns[ability_id] = float(ability.get("cooldown", 4.0))
+    var display_name: String = ability.get("name", {}).get("tr", ability_id)
+    _show_status("%s  ·  HAZIRLANIYOR" % display_name, Color(0.56,0.85,0.88))
+
+func _start_active_ability_animation(ability_id: String) -> bool:
+    var profile := _profile_for_ability(ability_id)
+    var timing: Dictionary = profile.get("timing", {})
+    if profile.is_empty() or not hero_sprite.sprite_frames.has_animation("ability_" + ability_id):
+        push_warning("Ability animation profile/clip missing: " + ability_id)
+        return false
+    var levels: Dictionary = GameState.run_data.get("ability_levels", {})
+    ability_animation_level = clampi(int(levels.get(ability_id, 1)), 1, 5)
+    var level_pose := load("res://assets/characters/player/hero_v2/ability_levels/%s_L%d.png" % [ability_id, ability_animation_level]) as Texture2D
+    if level_pose == null:
+        push_warning("Ability level pose missing: %s L%d" % [ability_id, ability_animation_level])
+        return false
+    hero_sprite.sprite_frames.set_frame("ability_" + ability_id, 1, level_pose)
+    const VISUAL_TIME_SCALE := 0.62
+    ability_animation_id = ability_id
+    ability_animation_elapsed = 0.0
+    ability_animation_event_time = float(timing.get("event_ms", 220)) * VISUAL_TIME_SCALE / 1000.0
+    ability_animation_end_time = maxf(float(timing.get("total_ms", 600)) * VISUAL_TIME_SCALE / 1000.0, ability_animation_event_time + 0.14)
+    ability_animation_event_fired = false
+    hero_sprite.flip_h = facing.x > 0.28
+    hero_sprite.play("ability_" + ability_id)
+    hero_sprite.stop()
+    hero_sprite.set_frame_and_progress(0, 0.0)
+    return true
+
+func _tick_active_ability_animation(delta: float) -> void:
+    if ability_animation_id.is_empty(): return
+    ability_animation_elapsed += delta
+    var profile := _profile_for_ability(ability_animation_id)
+    var timing: Dictionary = profile.get("timing", {})
+    var key_pose_start := maxf(0.0, ability_animation_event_time - 0.08)
+    var key_pose_end := minf(ability_animation_end_time, ability_animation_event_time + 0.105)
+    var frame := 0 if ability_animation_elapsed < key_pose_start else (1 if ability_animation_elapsed < key_pose_end else 2)
+    if hero_sprite.frame != frame: hero_sprite.set_frame_and_progress(frame, 0.0)
+    if not ability_animation_event_fired and ability_animation_elapsed >= ability_animation_event_time:
+        ability_animation_event_fired = true
+        _resolve_active_ability(ability_animation_id)
+    if ability_animation_elapsed >= ability_animation_end_time:
+        ability_animation_id = ""
+        ability_animation_elapsed = 0.0
+        _update_hero_animation()
+        if attack_buffered and attack_cooldown <= 0.0:
+            attack_buffered = false
+            _attack()
+
+func _resolve_active_ability(ability_id: String) -> void:
+    if not running or paused or game_over: return
+    var check := EquipmentRules.can_activate(ability_id, GameState._equipment_catalog, GameState.equipped_definition_ids())
+    if not check.get("ok", false):
+        _refresh_ability_buttons()
+        return
+    var cue := load("res://assets/audio/abilities/%s.wav" % ability_id) as AudioStream
+    if cue != null:
+        ability_sfx_player.stream = cue
+        ability_sfx_player.play()
     var affected := 0
     for enemy in enemy_nodes.duplicate():
         if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 145.0:
             enemy.take_damage(30.0, (enemy.global_position-player.global_position).normalized()*22.0)
             _impact(enemy.global_position, true)
             affected += 1
+    var ability: Dictionary = check.get("ability", {})
     var display_name: String = ability.get("name", {}).get("tr", ability_id)
     _show_status("%s  ·  %s" % [display_name, "ETKİLENDİ: %d" % affected], Color(0.56,0.85,0.88))
 

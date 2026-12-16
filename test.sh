@@ -1,6 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+python3 "$ROOT/tools/animation/validate_animation_assets.py"
 godot --headless --path "$ROOT/game" --editor --quit
 godot --headless --path "$ROOT/game" --script res://tests/smoke_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/dungeon_generation_test.gd

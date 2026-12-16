@@ -13,3 +13,9 @@
 - Boş başlangıç gear, equipment tags requirement service, save/load çekirdeği, loot probability service ve 25 instance inventory prototipi eklendi.
 - 12 özgün equipment icon sample üretildi; emülatör APK ve UI gözden geçirildi.
 - 200 item definition kapsamı içerik kalitesi/onaylı artwork ile henüz tamamlanmış değildir.
+
+## 2026-12-16 — Animation Bible integration (partial)
+- Added source bible profiles for 40 active/80 passive stable IDs and all 600 stage motifs.
+- Added 40 generated active key poses, five active level variants each and 120 original offline WAV cues.
+- Connected active ability level pose, authored event timing, equipment guard and ability-specific cue to runtime; added asset validation and REVIEW matrix/contact sheets.
+- Rebuilt and installed updated Android debug APK. Passive runtime stage effects and distinct mechanics for every ability remain incomplete.

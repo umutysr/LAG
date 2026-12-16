@@ -20,3 +20,11 @@
 | Pending | 40/80 yeteneklerin tam efektleri, 200 özgün item artwork/lore, envanter compare/sort/sell |
 | Pending | Biyom başına ambience/SFX/music; mevcut yalnızca dungeon ambiyansı |
 | Pending | Fiziksel Android cihazı performans, lifecycle ve ses doğrulaması |
+| Tested | Animation Bible source parsing, stable ID mapping and 600 level-profile integrity |
+| Tested | 40 unique active pose assets, 200 distinct active level pose files, 120 distinct WAV assets |
+| Tested | W03 level-3 active pose, actual animation-time damage and cue playback in Godot smoke test |
+| Tested | Updated Android debug APK export/signature/install and menu/floor screen capture on emulator |
+| In progress | Integrate all 40 active-specific movement timing, attacks, hit areas and visual motifs; only unique body key pose/profile event and shared effect logic currently run |
+| In progress | Implement 80 passive gameplay triggers, visuals and per-level forms; currently Bible metadata/cues exist, runtime visuals do not |
+| Pending | Test every ability's actual gameplay, every passive trigger and every stage inside a playable scene, including on Android |
+| Blocked | Publish REVIEW folder to GitHub; no remote or gh CLI configured in checkout |

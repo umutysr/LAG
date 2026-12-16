@@ -29,7 +29,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A01"
   },
   {
     "id": "A02",
@@ -61,7 +62,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A02"
   },
   {
     "id": "A03",
@@ -93,7 +95,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A03"
   },
   {
     "id": "A04",
@@ -125,7 +128,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A04"
   },
   {
     "id": "A05",
@@ -157,7 +161,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A05"
   },
   {
     "id": "A06",
@@ -189,7 +194,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A06"
   },
   {
     "id": "A07",
@@ -221,7 +227,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A07"
   },
   {
     "id": "A08",
@@ -253,7 +260,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A08"
   },
   {
     "id": "A09",
@@ -285,7 +293,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A09"
   },
   {
     "id": "A10",
@@ -317,7 +326,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "A10"
   },
   {
     "id": "W01",
@@ -349,7 +359,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W01"
   },
   {
     "id": "W02",
@@ -381,7 +392,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W02"
   },
   {
     "id": "W03",
@@ -411,7 +423,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W03"
   },
   {
     "id": "W04",
@@ -441,7 +454,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W04"
   },
   {
     "id": "W05",
@@ -471,7 +485,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W05"
   },
   {
     "id": "W06",
@@ -503,7 +518,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W06"
   },
   {
     "id": "W07",
@@ -533,7 +549,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W07"
   },
   {
     "id": "W08",
@@ -565,7 +582,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W08"
   },
   {
     "id": "W09",
@@ -595,7 +613,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W09"
   },
   {
     "id": "W10",
@@ -627,7 +646,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "W10"
   },
   {
     "id": "S01",
@@ -657,7 +677,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S01"
   },
   {
     "id": "S02",
@@ -689,7 +710,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S02"
   },
   {
     "id": "S03",
@@ -719,7 +741,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S03"
   },
   {
     "id": "S04",
@@ -751,7 +774,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S04"
   },
   {
     "id": "S05",
@@ -781,7 +805,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S05"
   },
   {
     "id": "S06",
@@ -811,7 +836,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S06"
   },
   {
     "id": "S07",
@@ -843,7 +869,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S07"
   },
   {
     "id": "S08",
@@ -873,7 +900,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S08"
   },
   {
     "id": "S09",
@@ -905,7 +933,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S09"
   },
   {
     "id": "S10",
@@ -937,7 +966,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "S10"
   },
   {
     "id": "M01",
@@ -971,7 +1001,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M01"
   },
   {
     "id": "M02",
@@ -1001,7 +1032,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M02"
   },
   {
     "id": "M03",
@@ -1035,7 +1067,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M03"
   },
   {
     "id": "M04",
@@ -1069,7 +1102,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M04"
   },
   {
     "id": "M05",
@@ -1099,7 +1133,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M05"
   },
   {
     "id": "M06",
@@ -1129,7 +1164,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M06"
   },
   {
     "id": "M07",
@@ -1159,7 +1195,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M07"
   },
   {
     "id": "M08",
@@ -1193,7 +1230,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M08"
   },
   {
     "id": "M09",
@@ -1227,7 +1265,8 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M09"
   },
   {
     "id": "M10",
@@ -1257,6 +1296,7 @@
       3,
       4,
       5
-    ]
+    ],
+    "animation_profile_id": "M10"
   }
 ]

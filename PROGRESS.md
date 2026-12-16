@@ -25,3 +25,13 @@
 - `./test.sh`: smoke test ve 1000 seed dungeon testi geçti; smoke test sürecinde ambience WAV/playback için ObjectDB/resource exit uyarısı sürüyor. 128×128 dünya denemesi Android'de başlangıç ekranında uzun kaldığı için geri alındı; son tasarım 100×100 haritada 17–20 tile odalar kullanıyor.
 - 100×100/17–20 build Android debug APK olarak dışa aktarıldı, emülatöre kuruldu ve yeni run açıldı. Gerçek emülatör 10,65 saniyelik video kaydı alındı; logcat'te fatal/ANR/script error filtresi boştu. APK imzası v2/v3 doğrulandı.
 - Bu checkpoint tam sürüm değildir. 30 kat, 6 boss/biome, oynanabilir 120 yetenek, 200 özgün eşya sanatı, ending ve cihaz kalite/test kapsamı eksiktir.
+
+## 2026-12-16 — Animation Bible runtime pass (partial)
+- Read and added the complete owner-provided `ANIMATION_BIBLE.md` to the project root.
+- Preserved all 40/80 stable ability IDs; mapped Bible archer R01–R10 to existing A01–A10 and passive RP01–RP20 to AP01–AP20. Generated exact 120 profiles with timing, movement/trigger text, cue text and 600 cumulative level motifs.
+- Generated 40 distinct active key poses and 200 cumulative per-level pose variants; inspected the 40×5 contact sheet. Added distinct offline 22.05 kHz cue WAVs for all 120 IDs.
+- Integrated per-ability active SpriteFrames, selected level pose, actual animation-event hit resolution, equipment re-check and cue playback. W03 level-3 pose, damage event and audio playback passed the Godot smoke test.
+- Android Debug APK rebuilt, v2/v3 signature verified, installed with `adb install -r` on emulator, and main menu/first-floor screenshots inspected (`previews/animation_bible/android/`). No runtime crash was seen. Audio was not audibly verified because the emulator backend is silent; initial SwiftShader cold startup took roughly 25–30 seconds.
+- `./test.sh` passed: asset validation (120 IDs/600 profiles/200 distinct active level poses/120 unique WAVs), Godot import, combat/ability smoke test and 1000-seed dungeon test. Godot shutdown still warns about retained ObjectDB/audio references.
+- Incomplete: 80 passive runtime triggers and 400 passive visual stages, all 40 distinct gameplay actions/impact visuals, and per-ability runtime playback review. Do not call this full Bible implementation.
+- Prepared local `REVIEW/ABILITY_ANIMATION_MATRIX.md` plus two contact sheets. GitHub not updated because checkout has no git remote and `gh` CLI is unavailable.

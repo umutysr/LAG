@@ -1,0 +1,546 @@
+extends Node2D
+
+const JOYSTICK_SCRIPT := preload("res://scripts/virtual_joystick.gd")
+const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
+const HERO_TEXTURE := preload("res://assets/characters/player/wanderer_idle.png")
+const BG_TEXTURE := preload("res://assets/environments/dungeon/forgotten_dungeon_bg.png")
+var room_size := Vector2(480.0, 854.0)
+func _hero_home() -> Vector2: return Vector2(room_size.x * 0.5, room_size.y * 0.59)
+
+var player: Node2D
+var hero_sprite: Sprite2D
+var enemy_nodes: Array[DungeonEnemy] = []
+var hud: Control
+var menu_layer: Control
+var health_bar: ProgressBar
+var mana_bar: ProgressBar
+var floor_label: Label
+var status_label: Label
+var joystick: LAGJoystick
+var mobile_dir := Vector2.ZERO
+var move_dir := Vector2.ZERO
+var facing := Vector2.UP
+var hp := 100.0
+var mana := 100.0
+var kills := 0
+var combo_stage := 0
+var attack_cooldown := 0.0
+var combo_window := 0.0
+var hit_time := -1.0
+var attack_duration := 0.0
+var attack_buffered := false
+var dash_time := 0.0
+var dash_cooldown := 0.0
+var invulnerable := 0.0
+var skill_cooldown := 0.0
+var running := false
+var paused := false
+var game_over := false
+var attack_button_down := false
+var attack_trail: Node2D
+var old_y := 0.0
+var touch_owner := {}
+
+func _ready() -> void:
+    y_sort_enabled = true
+    room_size = get_viewport_rect().size
+    _build_world()
+    _build_player()
+    _build_hud()
+    _show_main_menu()
+    get_viewport().size_changed.connect(_on_viewport_resized)
+    _layout_for_viewport()
+
+func _build_world() -> void:
+    var bg := Sprite2D.new()
+    bg.texture = BG_TEXTURE
+    bg.centered = true
+    bg.position = room_size * 0.5
+    bg.scale = room_size / Vector2(BG_TEXTURE.get_width(), BG_TEXTURE.get_height())
+    bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    bg.z_index = -10
+    add_child(bg)
+    var shade := ColorRect.new()
+    shade.color = Color(0.015,0.025,0.05,0.14)
+    shade.position = Vector2.ZERO
+    shade.size = room_size
+    shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var overlay := CanvasLayer.new()
+    add_child(overlay)
+    overlay.add_child(shade)
+
+func _build_player() -> void:
+    player = Node2D.new()
+    player.position = _hero_home()
+    player.z_index = 0
+    add_child(player)
+    hero_sprite = Sprite2D.new()
+    hero_sprite.texture = HERO_TEXTURE
+    hero_sprite.scale = Vector2(0.46,0.46)
+    hero_sprite.centered = true
+    hero_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    player.add_child(hero_sprite)
+    player.set_script(preload("res://scripts/player_runtime.gd"))
+    player.health_changed.connect(_on_health_changed)
+    attack_trail = Node2D.new()
+    attack_trail.set_script(preload("res://scripts/attack_trail.gd"))
+    attack_trail.z_index = 10
+    player.add_child(attack_trail)
+
+func _build_hud() -> void:
+    hud = Control.new()
+    hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var layer := CanvasLayer.new()
+    layer.layer = 2
+    add_child(layer)
+    layer.add_child(hud)
+    var top := PanelContainer.new()
+    top.position = Vector2(14,18)
+    top.size = Vector2(room_size.x - 28,76)
+    top.add_theme_stylebox_override("panel", _panel_style(Color(0.018,0.03,0.055,0.92), Color(0.36,0.55,0.62,0.6)))
+    hud.add_child(top)
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 10)
+    top.add_child(row)
+    var portrait := TextureRect.new()
+    portrait.texture = HERO_TEXTURE
+    portrait.custom_minimum_size = Vector2(50,62)
+    portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    row.add_child(portrait)
+    var bars := VBoxContainer.new()
+    bars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    bars.add_child(_small_label("YOLCU  ·  SEV. 1", 12, Color(0.81,0.86,0.85)))
+    health_bar = _make_bar(Color(0.76,0.23,0.27))
+    mana_bar = _make_bar(Color(0.22,0.72,0.81))
+    bars.add_child(health_bar)
+    bars.add_child(mana_bar)
+    row.add_child(bars)
+    floor_label = _small_label("KAT 01  ·  01 / 05", 13, Color(0.86,0.75,0.52))
+    floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    row.add_child(floor_label)
+    var pause := _make_button("Ⅱ", Vector2(38,44), 19)
+    pause.pressed.connect(_toggle_pause)
+    row.add_child(pause)
+    var lower := HBoxContainer.new()
+    lower.position = Vector2(18,room_size.y - 134)
+    lower.size = Vector2(444,120)
+    lower.alignment = BoxContainer.ALIGNMENT_END
+    lower.add_theme_constant_override("separation", 7)
+    hud.add_child(lower)
+    joystick = JOYSTICK_SCRIPT.new()
+    joystick.position = Vector2(20,room_size.y - 164)
+    joystick.custom_minimum_size = Vector2(150,150)
+    joystick.direction_changed.connect(_on_joystick)
+    hud.add_child(joystick)
+    var spacer := Control.new()
+    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    lower.add_child(spacer)
+    var skill1 := _make_button("GÖLGE
+R", Vector2(62,62), 10)
+    skill1.pressed.connect(_cast_shadow)
+    lower.add_child(skill1)
+    var skill2 := _make_button("BUZ
+E", Vector2(62,62), 10)
+    skill2.pressed.connect(_cast_frost)
+    lower.add_child(skill2)
+    var skill3 := _make_button("ALEV
+Q", Vector2(62,62), 10)
+    skill3.pressed.connect(_cast_fire)
+    lower.add_child(skill3)
+    var atk := _make_button("VURUŞ", Vector2(82,82), 13)
+    atk.add_theme_stylebox_override("normal", _panel_style(Color(0.35,0.16,0.17,0.94), Color(0.86,0.42,0.35,0.9)))
+    atk.button_down.connect(func(): attack_button_down = true; _attack())
+    atk.button_up.connect(func(): attack_button_down = false)
+    lower.add_child(atk)
+    status_label = _small_label("", 16, Color(0.86,0.92,0.88))
+    status_label.position = Vector2(30,112)
+    status_label.size = Vector2(420,32)
+    status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hud.add_child(status_label)
+    hud.hide()
+
+func _show_main_menu() -> void:
+    menu_layer = _modal_base()
+    var box := _modal_box(Vector2(365,410), Vector2((room_size.x-365)*0.5, (room_size.y-410)*0.5))
+    menu_layer.add_child(box)
+    var col := VBoxContainer.new()
+    col.alignment = BoxContainer.ALIGNMENT_CENTER
+    col.add_theme_constant_override("separation", 17)
+    box.add_child(col)
+    col.add_child(_small_label("L . A . G .", 34, Color(0.65,0.88,0.88)))
+    col.add_child(_small_label("UNUTULMUŞ DERİNLİKLER", 12, Color(0.78,0.72,0.57)))
+    col.add_child(_small_label("Otuz katın gölgesi seni çağırıyor.", 12, Color(0.64,0.7,0.73)))
+    var start := _make_button("YOLCULUĞA BAŞLA", Vector2(280,54), 16)
+    start.pressed.connect(_start_run)
+    col.add_child(start)
+    col.add_child(_small_label("WASD / YÖN TUŞLARI  ·  SPACE VURUŞ", 10, Color(0.55,0.65,0.69)))
+    col.add_child(_small_label("SHIFT KAÇIN  ·  Q / E / R BECERİ", 10, Color(0.55,0.65,0.69)))
+
+func _show_pause() -> void:
+    _clear_modal()
+    menu_layer = _modal_base()
+    var box := _modal_box(Vector2(340,290), Vector2((room_size.x-340)*0.5, (room_size.y-290)*0.5))
+    menu_layer.add_child(box)
+    var col := VBoxContainer.new()
+    col.alignment = BoxContainer.ALIGNMENT_CENTER
+    col.add_theme_constant_override("separation", 16)
+    box.add_child(col)
+    col.add_child(_small_label("DİNLEN", 26, Color(0.68,0.86,0.86)))
+    var resume := _make_button("DEVAM ET", Vector2(260,52), 15)
+    resume.pressed.connect(_toggle_pause)
+    col.add_child(resume)
+    var exit := _make_button("ANA MENÜ", Vector2(260,48), 14)
+    exit.pressed.connect(_return_to_menu)
+    col.add_child(exit)
+
+func _show_death() -> void:
+    _clear_modal()
+    menu_layer = _modal_base()
+    var box := _modal_box(Vector2(350,320), Vector2((room_size.x-350)*0.5, (room_size.y-320)*0.5))
+    menu_layer.add_child(box)
+    var col := VBoxContainer.new()
+    col.alignment = BoxContainer.ALIGNMENT_CENTER
+    col.add_theme_constant_override("separation", 15)
+    box.add_child(col)
+    col.add_child(_small_label("IŞIK SÖNDÜ", 27, Color(0.79,0.43,0.4)))
+    col.add_child(_small_label("Yok edilen düşman: %d" % kills, 14, Color(0.75,0.8,0.78)))
+    var restart := _make_button("YENİDEN DENE", Vector2(260,52), 15)
+    restart.pressed.connect(_start_run)
+    col.add_child(restart)
+    var back := _make_button("ANA MENÜ", Vector2(260,46), 13)
+    back.pressed.connect(_return_to_menu)
+    col.add_child(back)
+
+func _process(delta: float) -> void:
+    if not running or paused or game_over: return
+    attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    combo_window = maxf(0.0, combo_window - delta)
+    dash_cooldown = maxf(0.0, dash_cooldown - delta)
+    skill_cooldown = maxf(0.0, skill_cooldown - delta)
+    invulnerable = maxf(0.0, invulnerable - delta)
+    if attack_duration > 0.0:
+        attack_duration -= delta
+        if hit_time >= 0.0:
+            hit_time -= delta
+            if hit_time <= 0.0: _resolve_attack()
+        if attack_duration <= 0.0:
+            attack_trail.hide()
+            combo_window = 0.32
+            if attack_buffered and attack_cooldown <= 0.0:
+                attack_buffered = false
+                _attack()
+    var keyboard := Input.get_vector("move_left","move_right","move_up","move_down")
+    move_dir = (keyboard + mobile_dir).limit_length(1.0)
+    if move_dir.length() > 0.12:
+        facing = move_dir.normalized()
+        if not _is_attacking():
+            player.position += move_dir.normalized() * 165.0 * delta
+    if dash_time > 0.0:
+        dash_time -= delta
+        player.position += facing * 475.0 * delta
+        invulnerable = maxf(invulnerable, 0.05)
+        if randf() < 0.8: _spawn_afterimage()
+    player.position.x = clampf(player.position.x, 82, room_size.x - 82)
+    player.position.y = clampf(player.position.y, room_size.y * 0.25, room_size.y - 154)
+    if Input.is_action_just_pressed("attack"): _attack()
+    if Input.is_action_just_pressed("dash"): _dash()
+    if Input.is_action_just_pressed("skill_shadow"): _cast_shadow()
+    if Input.is_action_just_pressed("skill_frost"): _cast_frost()
+    if Input.is_action_just_pressed("skill_fire"): _cast_fire()
+    if attack_button_down and attack_cooldown <= 0.0: _attack()
+    health_bar.value = hp
+    mana_bar.value = mana
+    if hp <= 0.0: _end_run()
+    queue_redraw()
+
+func _draw() -> void:
+    if running and not paused and not game_over:
+        var p := player.position
+        draw_circle(p + Vector2(0,39), 25, Color(0.012,0.02,0.036,0.34))
+
+func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("pause") and running:
+        _toggle_pause()
+    if event is InputEventScreenTouch and running:
+        if event.pressed:
+            touch_owner[event.index] = event.position
+        else:
+            touch_owner.erase(event.index)
+
+func _attack() -> void:
+    if not running or paused or game_over: return
+    if attack_duration > 0.0 or attack_cooldown > 0.0:
+        attack_buffered = true
+        return
+    if combo_window <= 0.0: combo_stage = 1
+    else: combo_stage = mini(3, combo_stage + 1)
+    attack_cooldown = 0.22 if combo_stage < 3 else 0.42
+    attack_duration = 0.25 if combo_stage < 3 else 0.42
+    hit_time = 0.105 if combo_stage < 3 else 0.19
+    attack_trail.show()
+    attack_trail.rotation = facing.angle() + PI * 0.5
+    attack_trail.scale = Vector2.ONE * (1.0 + combo_stage * 0.12)
+    attack_trail.set("strength", combo_stage)
+
+func _resolve_attack() -> void:
+    var radius := 78.0 if combo_stage < 3 else 106.0
+    for enemy in enemy_nodes.duplicate():
+        if not is_instance_valid(enemy): continue
+        var offset: Vector2 = enemy.global_position - player.global_position
+        if offset.length() <= radius and facing.dot(offset.normalized()) > -0.15:
+            var damage := 24.0 if combo_stage < 3 else 46.0
+            enemy.take_damage(damage, facing * (14.0 if combo_stage < 3 else 35.0))
+            _impact(enemy.global_position, combo_stage == 3)
+    combo_window = 0.32
+
+func _dash() -> void:
+    if dash_cooldown > 0.0 or not running or paused: return
+    if move_dir.length() > 0.1: facing = move_dir.normalized()
+    dash_time = 0.19
+    dash_cooldown = 0.8
+    invulnerable = 0.22
+    _show_status("GÖLGE ADIMI", Color(0.38,0.85,0.9))
+
+func _cast_shadow() -> void:
+    if skill_cooldown > 0.0 or mana < 16 or not running: return
+    mana -= 16
+    _dash()
+    skill_cooldown = 0.55
+
+func _cast_frost() -> void:
+    if skill_cooldown > 0.0 or mana < 22 or not running: return
+    mana -= 22
+    skill_cooldown = 0.8
+    var hit := false
+    for enemy in enemy_nodes.duplicate():
+        if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 218.0 and facing.dot((enemy.global_position-player.global_position).normalized()) > 0.2:
+            enemy.take_damage(28.0, facing * 8.0)
+            enemy.speed *= 0.45
+            _impact(enemy.global_position, true)
+            hit = true
+    _show_status("BUZ MIZRAĞI" if hit else "BUZ MIZRAĞI  ·  22 MANA", Color(0.48,0.83,0.96))
+
+func _cast_fire() -> void:
+    if skill_cooldown > 0.0 or mana < 28 or not running: return
+    mana -= 28
+    skill_cooldown = 0.95
+    for enemy in enemy_nodes.duplicate():
+        if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 112.0:
+            enemy.take_damage(38.0, (enemy.global_position-player.global_position).normalized()*26.0)
+            _impact(enemy.global_position, true)
+    _show_status("ALEV HALKASI", Color(1.0,0.59,0.31))
+
+func _spawn_wave() -> void:
+    for e in enemy_nodes:
+        if is_instance_valid(e): e.queue_free()
+    enemy_nodes.clear()
+    var kinds := ["rat","guard","wraith","crawler","cultist"]
+    var positions := [Vector2(room_size.x*0.29,room_size.y*0.38),Vector2(room_size.x*0.71,room_size.y*0.39),Vector2(room_size.x*0.26,room_size.y*0.49),Vector2(room_size.x*0.74,room_size.y*0.51),Vector2(room_size.x*0.5,room_size.y*0.33)]
+    for i in range(kinds.size()):
+        var enemy := ENEMY_SCRIPT.new() as DungeonEnemy
+        enemy.archetype = kinds[i]
+        enemy.position = positions[i]
+        enemy.target = player
+        enemy.defeated.connect(_on_enemy_defeated)
+        add_child(enemy)
+        enemy_nodes.append(enemy)
+
+func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
+    if is_instance_valid(enemy):
+        kills += 1
+        mana = minf(100.0, mana + 6.0)
+    if enemy_nodes.all(func(e): return not is_instance_valid(e) or e.dead):
+        floor_label.text = "KAT 01  ·  ODA TEMİZLENDİ"
+        _show_status("MÜHÜR ÇÖZÜLDÜ  ·  YAKINDA YENİ BİR DALGA", Color(0.8,0.78,0.57))
+        get_tree().create_timer(2.5).timeout.connect(_next_wave)
+
+func _next_wave() -> void:
+    if running and not paused and not game_over:
+        _spawn_wave()
+        floor_label.text = "KAT 01  ·  YENİ DALGA"
+
+func _start_run() -> void:
+    _clear_modal()
+    running = true
+    paused = false
+    game_over = false
+    hp = 100
+    mana = 100
+    kills = 0
+    combo_stage = 0
+    attack_buffered = false
+    player.position = _hero_home()
+    hud.show()
+    _spawn_wave()
+
+func _toggle_pause() -> void:
+    if not running or game_over: return
+    paused = not paused
+    if paused: _show_pause()
+    else: _clear_modal()
+
+func _end_run() -> void:
+    game_over = true
+    running = false
+    hud.hide()
+    for enemy in enemy_nodes:
+        if is_instance_valid(enemy): enemy.queue_free()
+    enemy_nodes.clear()
+    _show_death()
+
+func _return_to_menu() -> void:
+    running = false
+    paused = false
+    game_over = false
+    hud.hide()
+    for enemy in enemy_nodes:
+        if is_instance_valid(enemy): enemy.queue_free()
+    enemy_nodes.clear()
+    _clear_modal()
+    _show_main_menu()
+
+func _on_health_changed(value: float) -> void:
+    hp = clampf(value, 0.0, 100.0)
+    health_bar.value = hp
+
+func _on_joystick(value: Vector2) -> void:
+    mobile_dir = value
+
+func _on_viewport_resized() -> void:
+    room_size = get_viewport_rect().size
+    var bg: Sprite2D = get_child(0) as Sprite2D
+    if is_instance_valid(bg):
+        bg.position = room_size * 0.5
+        bg.scale = room_size / Vector2(BG_TEXTURE.get_width(), BG_TEXTURE.get_height())
+    var overlay: CanvasLayer = get_child(1) as CanvasLayer
+    if is_instance_valid(overlay):
+        var shade: ColorRect = overlay.get_child(0) as ColorRect
+        if is_instance_valid(shade): shade.size = room_size
+    if is_instance_valid(hud):
+        var top: PanelContainer = hud.get_child(0) as PanelContainer
+        if is_instance_valid(top): top.size.x = room_size.x - 28
+        if is_instance_valid(joystick): joystick.position.y = room_size.y - 164
+        var lower: HBoxContainer = hud.get_child(1) as HBoxContainer
+        if is_instance_valid(lower): lower.position.y = room_size.y - 134
+    if is_instance_valid(player) and not running: player.position = _hero_home()
+    _layout_modal()
+
+func _layout_for_viewport() -> void:
+    _on_viewport_resized()
+
+func _layout_modal() -> void:
+    if not is_instance_valid(menu_layer): return
+    if menu_layer.get_child_count() < 2: return
+    var box := menu_layer.get_child(1) as PanelContainer
+    if not is_instance_valid(box): return
+    if game_over: box.position = Vector2((room_size.x-350)*0.5,(room_size.y-320)*0.5)
+    elif paused: box.position = Vector2((room_size.x-340)*0.5,(room_size.y-290)*0.5)
+    else: box.position = Vector2((room_size.x-365)*0.5,(room_size.y-410)*0.5)
+
+func _impact(position: Vector2, heavy: bool) -> void:
+    var flash := Node2D.new()
+    flash.position = position
+    flash.set_script(preload("res://scripts/impact_fx.gd"))
+    flash.heavy = heavy
+    add_child(flash)
+
+func _spawn_afterimage() -> void:
+    var ghost := Sprite2D.new()
+    ghost.texture = HERO_TEXTURE
+    ghost.position = player.position
+    ghost.scale = hero_sprite.scale
+    ghost.modulate = Color(0.24,0.83,0.91,0.38)
+    ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    ghost.z_index = 7
+    add_child(ghost)
+    var tw := create_tween()
+    tw.tween_property(ghost,"modulate:a",0.0,0.22)
+    tw.tween_callback(ghost.queue_free)
+
+func _show_status(text: String, color: Color) -> void:
+    status_label.text = text
+    status_label.add_theme_color_override("font_color", color)
+    status_label.modulate.a = 1.0
+    var tw := create_tween()
+    tw.tween_interval(1.1)
+    tw.tween_property(status_label,"modulate:a",0.0,0.4)
+
+func _make_bar(color: Color) -> ProgressBar:
+    var bar := ProgressBar.new()
+    bar.custom_minimum_size = Vector2(165,12)
+    bar.max_value = 100
+    bar.value = 100
+    bar.show_percentage = false
+    bar.add_theme_stylebox_override("background", _panel_style(Color(0.05,0.07,0.1),Color(0.2,0.24,0.27,0.5)))
+    bar.add_theme_stylebox_override("fill", _panel_style(color,color))
+    return bar
+
+func _small_label(text: String, size: int, color: Color) -> Label:
+    var label := Label.new()
+    label.text = text
+    label.add_theme_font_size_override("font_size", size)
+    label.add_theme_color_override("font_color", color)
+    label.add_theme_color_override("font_shadow_color", Color(0,0,0,0.9))
+    label.add_theme_constant_override("shadow_offset_x",1)
+    label.add_theme_constant_override("shadow_offset_y",2)
+    return label
+
+func _make_button(text: String, dimensions: Vector2, size: int) -> Button:
+    var button := Button.new()
+    button.text = text
+    button.custom_minimum_size = dimensions
+    button.add_theme_font_size_override("font_size", size)
+    button.add_theme_color_override("font_color", Color(0.86,0.89,0.85))
+    button.add_theme_color_override("font_hover_color", Color(0.97,0.93,0.79))
+    button.add_theme_stylebox_override("normal", _panel_style(Color(0.07,0.11,0.15,0.96),Color(0.39,0.59,0.63,0.72)))
+    button.add_theme_stylebox_override("hover", _panel_style(Color(0.12,0.22,0.26,0.98),Color(0.58,0.82,0.84,0.96)))
+    button.add_theme_stylebox_override("pressed", _panel_style(Color(0.15,0.28,0.29,1),Color(0.69,0.9,0.84,1)))
+    button.add_theme_stylebox_override("focus", _panel_style(Color(0.09,0.17,0.2,0.98),Color(0.48,0.74,0.79,1)))
+    return button
+
+func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = fill
+    style.border_color = border
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(5)
+    style.content_margin_left = 10
+    style.content_margin_right = 10
+    style.content_margin_top = 7
+    style.content_margin_bottom = 7
+    return style
+
+func _modal_base() -> Control:
+    var layer := Control.new()
+    layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    layer.mouse_filter = Control.MOUSE_FILTER_STOP
+    var veil := ColorRect.new()
+    veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    veil.color = Color(0.012,0.018,0.034,0.76)
+    veil.mouse_filter = Control.MOUSE_FILTER_STOP
+    layer.add_child(veil)
+    var canvas := CanvasLayer.new()
+    canvas.layer = 5
+    add_child(canvas)
+    canvas.add_child(layer)
+    layer.set_meta("canvas_layer",canvas)
+    return layer
+
+func _modal_box(dimensions: Vector2, position: Vector2) -> PanelContainer:
+    var box := PanelContainer.new()
+    box.position = position
+    box.size = dimensions
+    box.add_theme_stylebox_override("panel", _panel_style(Color(0.025,0.041,0.067,0.97),Color(0.42,0.66,0.7,0.85)))
+    return box
+
+func _clear_modal() -> void:
+    if is_instance_valid(menu_layer):
+        var canvas: CanvasLayer = menu_layer.get_meta("canvas_layer")
+        if is_instance_valid(canvas): canvas.queue_free()
+    menu_layer = null
+
+func _is_attacking() -> bool:
+    return attack_duration > 0.05

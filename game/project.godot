@@ -1,0 +1,42 @@
+config_version=5
+
+[application]
+config/name="L.A.G."
+config/icon="res://assets/ui/app_icon.png"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/description="L.A.G. — Unutulmuş Derinlikler"
+
+[display]
+window/size/viewport_width=480
+window/size/viewport_height=854
+window/size/window_width_override=480
+window/size/window_height_override=854
+window/size/resizable=false
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+environment/defaults/default_clear_color=Color(0.016, 0.024, 0.047, 1)
+
+[audio]
+
+[input]
+move_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65),Object(InputEventKey,"physical_keycode":4194311)]}
+move_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68),Object(InputEventKey,"physical_keycode":4194313)]}
+move_up={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":87),Object(InputEventKey,"physical_keycode":4194312)]}
+move_down={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83),Object(InputEventKey,"physical_keycode":4194314)]}
+attack={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":32)]}
+dash={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194325)]}
+skill_fire={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":81)]}
+skill_frost={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69)]}
+skill_shadow={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":82)]}
+pause={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194305)]}

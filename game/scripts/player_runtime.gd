@@ -1,0 +1,11 @@
+extends Node2D
+signal health_changed(value: float)
+func take_damage(amount: float) -> void:
+    var controller := get_parent()
+    if controller.invulnerable > 0.0 or controller.game_over: return
+    controller.hp -= amount
+    controller.invulnerable = 0.36
+    controller.hero_sprite.modulate = Color(1,0.37,0.4)
+    var tw := create_tween()
+    tw.tween_property(controller.hero_sprite,"modulate",Color.WHITE,0.22)
+    health_changed.emit(controller.hp)

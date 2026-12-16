@@ -2,13 +2,22 @@ extends Node2D
 
 const JOYSTICK_SCRIPT := preload("res://scripts/virtual_joystick.gd")
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
-const HERO_TEXTURE := preload("res://assets/characters/player/wanderer_idle.png")
+const HERO_TEXTURE := preload("res://assets/characters/player/hero_v2/hero_portrait.png")
+const FLOOR_SCRIPT := preload("res://scripts/dungeon_floor.gd")
 const BG_TEXTURE := preload("res://assets/environments/dungeon/forgotten_dungeon_bg.png")
+const FLOOR_ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
+const WORLD_LIMIT := Vector2(3200.0, 3200.0)
 var room_size := Vector2(480.0, 854.0)
-func _hero_home() -> Vector2: return Vector2(room_size.x * 0.5, room_size.y * 0.59)
+func _hero_home() -> Vector2:
+    return dungeon.nearest_room_center(0) if is_instance_valid(dungeon) and not dungeon.room_centers.is_empty() else Vector2(384.0,384.0)
 
 var player: Node2D
-var hero_sprite: Sprite2D
+var hero_sprite: AnimatedSprite2D
+var dungeon: LAGDungeonFloor
+var fog_overlay: ColorRect
+var menu_backdrop: TextureRect
+var torch_lights: Array[PointLight2D] = []
+var ambient_player: AudioStreamPlayer
 var enemy_nodes: Array[DungeonEnemy] = []
 var hud: Control
 var menu_layer: Control
@@ -22,6 +31,8 @@ var mobile_dir := Vector2.ZERO
 var move_dir := Vector2.ZERO
 var facing := Vector2.UP
 var tap_target := Vector2.ZERO
+var tap_path := PackedVector2Array()
+var tap_path_index := 0
 var tap_move_active := false
 var hp := 100.0
 var mana := 100.0
@@ -56,40 +67,127 @@ func _ready() -> void:
     _layout_for_viewport()
 
 func _build_world() -> void:
-    var bg := Sprite2D.new()
-    bg.texture = BG_TEXTURE
-    bg.centered = true
-    bg.position = room_size * 0.5
-    bg.scale = room_size / Vector2(BG_TEXTURE.get_width(), BG_TEXTURE.get_height())
-    bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-    bg.z_index = -10
-    add_child(bg)
-    var shade := ColorRect.new()
-    shade.color = Color(0.015,0.025,0.05,0.14)
-    shade.position = Vector2.ZERO
-    shade.size = room_size
-    shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    var overlay := CanvasLayer.new()
-    add_child(overlay)
-    overlay.add_child(shade)
+    var backdrop_layer := CanvasLayer.new()
+    backdrop_layer.layer = -1
+    add_child(backdrop_layer)
+    menu_backdrop = TextureRect.new()
+    menu_backdrop.texture = BG_TEXTURE
+    menu_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    menu_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    menu_backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+    menu_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    menu_backdrop.modulate = Color(0.65,0.7,0.75,1)
+    backdrop_layer.add_child(menu_backdrop)
+    dungeon = FLOOR_SCRIPT.new() as LAGDungeonFloor
+    dungeon.generate(19001)
+    dungeon.z_index = -10
+    add_child(dungeon)
+    _build_dungeon_lights()
+    var atmosphere := CanvasLayer.new()
+    atmosphere.layer = 1
+    add_child(atmosphere)
+    fog_overlay = ColorRect.new()
+    fog_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    fog_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    fog_overlay.color = Color.WHITE
+    var fog_shader := Shader.new()
+    fog_shader.code = "shader_type canvas_item; void fragment(){ vec2 p=UV*vec2(3.2,5.4); float n=sin(p.x*2.1+TIME*0.18)*sin(p.y*1.7-TIME*0.12)+sin(p.x*0.8-TIME*0.08)*0.3; float bands=smoothstep(-0.6,0.65,n); float near_hero=smoothstep(0.08,0.30,distance(UV,vec2(0.5,0.46))); float a=(0.11+bands*0.07)*mix(0.52,1.0,near_hero); COLOR=vec4(0.24,0.37,0.46,a); }"
+    var fog_material := ShaderMaterial.new()
+    fog_material.shader = fog_shader
+    fog_overlay.material = fog_material
+    atmosphere.add_child(fog_overlay)
+    ambient_player = AudioStreamPlayer.new()
+    var ambience := load("res://assets/audio/ambience/forgotten_dungeon_loop.wav") as AudioStreamWAV
+    ambience.loop_mode = AudioStreamWAV.LOOP_FORWARD
+    ambience.loop_begin = 0
+    ambience.loop_end = ambience.data.size() / 2
+    ambient_player.stream = ambience
+    ambient_player.volume_db = -20.0
+    add_child(ambient_player)
+    ambient_player.play()
 
 func _build_player() -> void:
     player = Node2D.new()
     player.position = _hero_home()
     player.z_index = 0
     add_child(player)
-    hero_sprite = Sprite2D.new()
-    hero_sprite.texture = HERO_TEXTURE
-    hero_sprite.scale = Vector2(0.46,0.46)
-    hero_sprite.centered = true
+    hero_sprite = AnimatedSprite2D.new()
+    hero_sprite.sprite_frames = _make_hero_frames()
+    hero_sprite.scale = Vector2(0.68,0.68)
+    hero_sprite.centered = false
+    hero_sprite.position = Vector2(-64,-144)
     hero_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     player.add_child(hero_sprite)
+    var camera := Camera2D.new()
+    camera.position_smoothing_enabled = true
+    camera.position_smoothing_speed = 7.0
+    camera.limit_left = 0
+    camera.limit_top = 0
+    camera.limit_right = int(WORLD_LIMIT.x)
+    camera.limit_bottom = int(WORLD_LIMIT.y)
+    player.add_child(camera)
+    camera.enabled = true
+    camera.make_current()
+    camera.call_deferred("make_current")
     player.set_script(preload("res://scripts/player_runtime.gd"))
     player.health_changed.connect(_on_health_changed)
     attack_trail = Node2D.new()
     attack_trail.set_script(preload("res://scripts/attack_trail.gd"))
     attack_trail.z_index = 10
     player.add_child(attack_trail)
+    attack_trail.hide()
+
+func _build_dungeon_lights() -> void:
+    var gradient := Image.create(128,128,false,Image.FORMAT_RGBA8)
+    for y in range(128):
+        for x in range(128):
+            var distance := Vector2(x-63.5,y-63.5).length()/63.5
+            var alpha := pow(maxf(0.0,1.0-distance),2.2)
+            gradient.set_pixel(x,y,Color(1,1,1,alpha))
+    var light_texture := ImageTexture.create_from_image(gradient)
+    for room_index in range(0, dungeon.room_centers.size(), 2):
+        var torch := Sprite2D.new()
+        var atlas := AtlasTexture.new()
+        atlas.atlas = FLOOR_ATLAS
+        var cell := 1254.0 / 8.0
+        atlas.region = Rect2(5,6*cell+5,cell-10,cell-10)
+        torch.texture = atlas
+        torch.position = dungeon.room_centers[room_index] + Vector2(62,-62)
+        torch.scale = Vector2(0.72,0.72)
+        torch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+        torch.z_index = -1
+        dungeon.add_child(torch)
+        var light := PointLight2D.new()
+        light.texture = light_texture
+        light.texture_scale = 2.5
+        light.color = Color(1.0,0.61,0.31,1.0)
+        light.energy = 0.42
+        light.position = torch.position + Vector2(0,-18)
+        light.shadow_enabled = false
+        light.set_meta("flicker_phase", float(room_index)*1.17)
+        dungeon.add_child(light)
+        torch_lights.append(light)
+
+func _make_hero_frames() -> SpriteFrames:
+    var frames := SpriteFrames.new()
+    frames.remove_animation("default")
+    var directional := {"walk_s": [0,0], "walk_sw": [1,0], "walk_w": [2,0], "walk_n": [3,0], "walk_nw": [0,1], "walk_ne": [1,1]}
+    for animation: String in directional:
+        frames.add_animation(animation)
+        frames.set_animation_speed(animation, 8.0)
+        frames.set_animation_loop(animation, true)
+        var row: int = directional[animation][0]
+        var sheet: int = directional[animation][1]
+        for column in range(4):
+            var path := "res://assets/characters/player/hero_v2/locomotion/%s_%d_%d.png" % ["back" if sheet == 1 else "walk", row if sheet == 0 else row, column]
+            frames.add_frame(animation, load(path))
+    for index in range(1,4):
+        var animation := "attack_%d" % index
+        frames.add_animation(animation)
+        frames.set_animation_speed(animation, 15.0 if index < 3 else 11.0)
+        frames.set_animation_loop(animation, false)
+        for column in range(4): frames.add_frame(animation, load("res://assets/characters/player/hero_v2/attacks/combo_%d_%d.png" % [index-1,column]))
+    return frames
 
 func _build_hud() -> void:
     hud = Control.new()
@@ -223,6 +321,12 @@ func _show_death() -> void:
     col.add_child(back)
 
 func _process(delta: float) -> void:
+    if is_instance_valid(menu_backdrop): menu_backdrop.visible = not running
+    if is_instance_valid(dungeon): dungeon.visible = running
+    if is_instance_valid(player): player.visible = running
+    for light in torch_lights:
+        var phase := float(light.get_meta("flicker_phase"))
+        light.energy = 0.38 + 0.08 * sin(Time.get_ticks_msec()*0.006 + phase)
     if not running or paused or game_over: return
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     combo_window = maxf(0.0, combo_window - delta)
@@ -245,20 +349,31 @@ func _process(delta: float) -> void:
     var keyboard := Input.get_vector("move_left","move_right","move_up","move_down")
     var tap_dir := Vector2.ZERO
     if tap_move_active:
-        tap_dir = tap_target - player.position
-        if tap_dir.length() < 12.0: tap_move_active = false; tap_dir = Vector2.ZERO
+        if tap_path_index < tap_path.size():
+            tap_target = tap_path[tap_path_index]
+            tap_dir = tap_target - player.position
+            if tap_dir.length() < 10.0:
+                tap_path_index += 1
+                if tap_path_index >= tap_path.size(): tap_move_active = false; tap_dir = Vector2.ZERO
+        else:
+            tap_move_active = false
     move_dir = (keyboard + mobile_dir).limit_length(1.0) if keyboard.length() > 0.1 or mobile_dir.length() > 0.1 else tap_dir.normalized()
     if move_dir.length() > 0.12:
         facing = move_dir.normalized()
         if not _is_attacking():
-            player.position += move_dir.normalized() * 165.0 * delta
+            var movement := move_dir.normalized() * 165.0 * delta
+            var next_x := player.position + Vector2(movement.x, 0)
+            var next_y := player.position + Vector2(0, movement.y)
+            if dungeon.is_world_walkable(next_x): player.position.x = next_x.x
+            if dungeon.is_world_walkable(next_y): player.position.y = next_y.y
     if dash_time > 0.0:
         dash_time -= delta
-        player.position += facing * 475.0 * delta
+        var dash_position := player.position + facing * 475.0 * delta
+        if dungeon.is_world_walkable(dash_position): player.position = dash_position
         invulnerable = maxf(invulnerable, 0.05)
         if randf() < 0.8: _spawn_afterimage()
-    player.position.x = clampf(player.position.x, 82, room_size.x - 82)
-    player.position.y = clampf(player.position.y, room_size.y * 0.25, room_size.y - 154)
+    player.position = player.position.clamp(Vector2(8,8), WORLD_LIMIT - Vector2(8,8))
+    _update_hero_animation()
     if Input.is_action_just_pressed("attack"): _attack()
     if Input.is_action_just_pressed("dash"): _dash()
     if Input.is_action_just_pressed("skill_shadow"): _activate_assigned_slot(0)
@@ -269,6 +384,30 @@ func _process(delta: float) -> void:
     if GameState.has_active_run(): GameState.run_data["player"] = {"health": hp, "mana": mana}
     if hp <= 0.0: _end_run()
     queue_redraw()
+
+func _update_hero_animation() -> void:
+    if attack_duration > 0.0: return
+    var direction := "s"
+    var angle := wrapf(facing.angle(), -PI, PI)
+    if angle >= -PI/8 and angle < PI/8: direction = "e"
+    elif angle >= PI/8 and angle < 3*PI/8: direction = "se"
+    elif angle >= 3*PI/8 and angle < 5*PI/8: direction = "s"
+    elif angle >= 5*PI/8 and angle < 7*PI/8: direction = "sw"
+    elif angle >= 7*PI/8 or angle < -7*PI/8: direction = "w"
+    elif angle >= -7*PI/8 and angle < -5*PI/8: direction = "nw"
+    elif angle >= -5*PI/8 and angle < -3*PI/8: direction = "n"
+    else: direction = "ne"
+    var animation := "walk_" + direction
+    hero_sprite.flip_h = direction in ["e", "se"]
+    if move_dir.length() > 0.12:
+        if hero_sprite.animation != animation: hero_sprite.play(animation)
+        hero_sprite.speed_scale = clampf(move_dir.length(), 0.7, 1.25)
+    else:
+        if hero_sprite.animation != animation or hero_sprite.is_playing():
+            hero_sprite.stop()
+            hero_sprite.play(animation)
+            hero_sprite.pause()
+        hero_sprite.speed_scale = 1.0
 
 func _draw() -> void:
     if running and not paused and not game_over:
@@ -282,8 +421,9 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.pressed:
             touch_owner[event.index] = event.position
             if event.position.y > 120 and event.position.y < room_size.y - 180 and event.position.x > 165:
-                tap_target = event.position
-                tap_move_active = true
+                tap_path = dungeon.get_world_path(player.position, get_global_mouse_position())
+                tap_path_index = 0
+                tap_move_active = not tap_path.is_empty()
         else:
             touch_owner.erase(event.index)
 
@@ -297,9 +437,11 @@ func _attack() -> void:
     attack_cooldown = 0.22 if combo_stage < 3 else 0.42
     attack_duration = 0.25 if combo_stage < 3 else 0.42
     hit_time = 0.105 if combo_stage < 3 else 0.19
+    hero_sprite.flip_h = facing.x > 0.28
+    hero_sprite.play("attack_%d" % combo_stage)
     attack_trail.show()
-    attack_trail.rotation = facing.angle() + PI * 0.5
-    attack_trail.scale = Vector2.ONE * (1.0 + combo_stage * 0.12)
+    attack_trail.rotation = facing.angle()
+    attack_trail.scale = Vector2.ONE * (1.0 + combo_stage * 0.06)
     attack_trail.set("strength", combo_stage)
 
 func _resolve_attack() -> void:
@@ -402,11 +544,12 @@ func _spawn_wave() -> void:
         if is_instance_valid(e): e.queue_free()
     enemy_nodes.clear()
     var kinds := ["rat","guard","wraith","crawler","cultist"]
-    var positions := [Vector2(room_size.x*0.29,room_size.y*0.38),Vector2(room_size.x*0.71,room_size.y*0.39),Vector2(room_size.x*0.26,room_size.y*0.49),Vector2(room_size.x*0.74,room_size.y*0.51),Vector2(room_size.x*0.5,room_size.y*0.33)]
+    var positions := [player.position+Vector2(-118,-76),player.position+Vector2(122,-68),player.position+Vector2(-112,94),player.position+Vector2(118,102),player.position+Vector2(0,-136)]
     for i in range(kinds.size()):
         var enemy := ENEMY_SCRIPT.new() as DungeonEnemy
         enemy.archetype = kinds[i]
         enemy.position = positions[i]
+        enemy.cooldown = 2.5
         enemy.target = player
         enemy.defeated.connect(_on_enemy_defeated)
         add_child(enemy)
@@ -443,6 +586,7 @@ func _start_run() -> void:
     game_over = false
     hp = 100
     mana = 100
+    invulnerable = 2.2
     kills = 0
     ability_cooldowns.clear()
     combo_stage = 0
@@ -502,14 +646,7 @@ func _on_joystick(value: Vector2) -> void:
 
 func _on_viewport_resized() -> void:
     room_size = get_viewport_rect().size
-    var bg: Sprite2D = get_child(0) as Sprite2D
-    if is_instance_valid(bg):
-        bg.position = room_size * 0.5
-        bg.scale = room_size / Vector2(BG_TEXTURE.get_width(), BG_TEXTURE.get_height())
-    var overlay: CanvasLayer = get_child(1) as CanvasLayer
-    if is_instance_valid(overlay):
-        var shade: ColorRect = overlay.get_child(0) as ColorRect
-        if is_instance_valid(shade): shade.size = room_size
+    # Fog is anchored to its CanvasLayer viewport and resizes with the viewport.
     if is_instance_valid(hud):
         var top: PanelContainer = hud.get_child(0) as PanelContainer
         if is_instance_valid(top): top.size.x = room_size.x - 28
@@ -540,9 +677,11 @@ func _impact(position: Vector2, heavy: bool) -> void:
 
 func _spawn_afterimage() -> void:
     var ghost := Sprite2D.new()
-    ghost.texture = HERO_TEXTURE
+    ghost.texture = hero_sprite.sprite_frames.get_frame_texture(hero_sprite.animation, hero_sprite.frame)
     ghost.position = player.position
     ghost.scale = hero_sprite.scale
+    ghost.centered = false
+    ghost.position += hero_sprite.position
     ghost.modulate = Color(0.24,0.83,0.91,0.38)
     ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     ghost.z_index = 7

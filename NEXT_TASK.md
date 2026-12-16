@@ -1,8 +1,9 @@
 # Sonraki çalıştırılabilir görev
 
-1. `progression_test.gd` ve mevcut smoke testini çalıştır; oyun sahnesinde envanter açma/kapama ve HUD yuvalarını emülatörde incele.
-2. RNG/loot servisini sahada dünya eşyası spawn/pickup ve her kaynak için ayrı ganimet tablolarına bağla; inventory full davranışını test et.
-3. 80 pasifin her biri için özgün efekt/veri, ekipman state ve stat recalculation uygula.
-4. Envanterde eşya karşılaştırması, satış, sorting, consumable ve duplicate transactional tests ekle.
-5. Kalan ekipmanlar için 188+ özgün ikon/lore/localization üret; category contact sheet ve near-duplicate raporu oluştur.
-6. Android build al ve inventory/unarmed/equipment unlock akışını gerçek emulator gameplay kaydıyla doğrula.
+1. Dungeon generator'ı run seed'e bağla; trap rune'ları telegraph/active/recovery damage state ve güvenli A* rota ile gerçek gameplay'e dönüştür.
+2. Room graph'e secret/treasure/event/rest/merchant/exit odaları ve kat geçişini 30-floor progression'a ekle.
+3. Hero locomotion'u 12 anlamlı frame ve 8 yöne tamamla; idle/run/start/stop/turn/hit/death animasyonlarını bağla.
+4. Dungeon'a fog-of-war/LoS/minimap ekle; çevresel hareketi biyom profillerine ve surface/object SFX katmanlarına ayır.
+5. Inventory compare/sort/sell/favorite/instance akışını tamamla; hero preview'de ekipman katmanlarını göster.
+6. 40/80/200 tanımlarını çalışan özgün içerikle doldur; 6 biyom, 6 boss, tam progression ve ending üret.
+7. Her aşamada Android build + gerçek emülatör kaydı; ardından fiziksel cihaz FPS/memory/audio/lifecycle kontrolü.

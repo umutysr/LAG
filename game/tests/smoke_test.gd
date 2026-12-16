@@ -25,6 +25,7 @@ func run() -> void:
     var initial_mana: float = game.mana
     game._cast_frost()
     if not _check(game.mana < initial_mana, "Buz becerisi mana harcamadı"): return
+    game.invulnerable = 0.0
     game.player.take_damage(11.0)
     if not _check(game.hp < 100.0, "Oyuncu hasarı işlenmedi"): return
     game._toggle_pause()
@@ -32,6 +33,13 @@ func run() -> void:
     game._toggle_pause()
     if not _check(not game.paused, "Devam et çalışmadı"): return
     print("SMOKE_TEST_PASS: run, five enemy types, melee hit frame, combo buffer, frost mana, player damage, pause/resume")
+    # Stop the generated ambience playback before the SceneTree is destroyed.
+    if is_instance_valid(game.ambient_player):
+        game.ambient_player.stop()
+        game.ambient_player.stream = null
+    game.queue_free()
+    await process_frame
+    await process_frame
     quit(0)
 
 func _check(condition: bool, message: String) -> bool:

@@ -13,3 +13,6 @@
 - Başlangıç ekipmanı yoktur; temel yakın dövüş silahsız çalışır. Ekipman bağımlılıklarını `EquipmentRules` üzerinden doğrula.
 - Eşya tanımı ile eşya instance kimliğini ayır; tekil ikon/lore tamamlanmadan üretim kataloğu sayma.
 - Onaylı zindan arka planına dokunma.
+- Son görsel revizyonda yeni hero karelerinin çalışan sahne tarafından gerçekten kullanıldığını ve Android APK'da göründüğünü doğrula; görsel dosyası üretmek tek başına tamamlanma değildir.
+- Normal bir kat tek odalı test alanına düşemez. Harita üretiminde deterministik seed, bağlı odalar ve doğrulanmış yürüme rotaları zorunludur.
+- Görsel/oynanış kapsamı kısmi ise APK'yı tam oyun veya release adayı diye adlandırma; raporlarda emülatör, donanım ve gerçek test kapsamını açıkça yaz.

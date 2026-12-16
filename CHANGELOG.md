@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## 2026-12-16 — Final revision (kısmi)
+- Yeni hero sprite kareleri runtime'a bağlandı; kamera takipli seeded çok odalı dungeon, A* dokunarak yürüme eklendi.
+- Inventory koyu taş/altın görseli, dungeon fog/light ve ambience eklendi.
+- 1000 seed harita testi ve temel combat smoke testi başarılı.
+- Tam 30 floor/boss/biome oyunu veya release APK değildir; kapsam `NEXT_TASK.md` içindedir.
+
 - 2026-12-16: Proje iskeleti, art direction konseptleri ve ilk Forgotten Dungeon oynanabilir oda başlatıldı.
 
 ## Ekipman ve rastgele ilerleme temeli

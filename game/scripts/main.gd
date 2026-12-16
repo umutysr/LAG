@@ -16,10 +16,13 @@ var health_bar: ProgressBar
 var mana_bar: ProgressBar
 var floor_label: Label
 var status_label: Label
+var ability_buttons: Array[Button] = []
 var joystick: LAGJoystick
 var mobile_dir := Vector2.ZERO
 var move_dir := Vector2.ZERO
 var facing := Vector2.UP
+var tap_target := Vector2.ZERO
+var tap_move_active := false
 var hp := 100.0
 var mana := 100.0
 var kills := 0
@@ -33,6 +36,7 @@ var dash_time := 0.0
 var dash_cooldown := 0.0
 var invulnerable := 0.0
 var skill_cooldown := 0.0
+var ability_cooldowns: Dictionary = {}
 var running := false
 var paused := false
 var game_over := false
@@ -121,6 +125,9 @@ func _build_hud() -> void:
     floor_label = _small_label("KAT 01  ·  01 / 05", 13, Color(0.86,0.75,0.52))
     floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     row.add_child(floor_label)
+    var bag := _make_button("◇", Vector2(38,44), 18)
+    bag.pressed.connect(_open_inventory)
+    row.add_child(bag)
     var pause := _make_button("Ⅱ", Vector2(38,44), 19)
     pause.pressed.connect(_toggle_pause)
     row.add_child(pause)
@@ -138,18 +145,14 @@ func _build_hud() -> void:
     var spacer := Control.new()
     spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     lower.add_child(spacer)
-    var skill1 := _make_button("GÖLGE
-R", Vector2(62,62), 10)
-    skill1.pressed.connect(_cast_shadow)
+    var skill1 := _make_button("BECERİ 1", Vector2(62,62), 9)
+    skill1.pressed.connect(_activate_assigned_slot.bind(0))
     lower.add_child(skill1)
-    var skill2 := _make_button("BUZ
-E", Vector2(62,62), 10)
-    skill2.pressed.connect(_cast_frost)
+    ability_buttons.append(skill1)
+    var skill2 := _make_button("BECERİ 2", Vector2(62,62), 9)
+    skill2.pressed.connect(_activate_assigned_slot.bind(1))
     lower.add_child(skill2)
-    var skill3 := _make_button("ALEV
-Q", Vector2(62,62), 10)
-    skill3.pressed.connect(_cast_fire)
-    lower.add_child(skill3)
+    ability_buttons.append(skill2)
     var atk := _make_button("VURUŞ", Vector2(82,82), 13)
     atk.add_theme_stylebox_override("normal", _panel_style(Color(0.35,0.16,0.17,0.94), Color(0.86,0.42,0.35,0.9)))
     atk.button_down.connect(func(): attack_button_down = true; _attack())
@@ -173,9 +176,14 @@ func _show_main_menu() -> void:
     col.add_child(_small_label("L . A . G .", 34, Color(0.65,0.88,0.88)))
     col.add_child(_small_label("UNUTULMUŞ DERİNLİKLER", 12, Color(0.78,0.72,0.57)))
     col.add_child(_small_label("Otuz katın gölgesi seni çağırıyor.", 12, Color(0.64,0.7,0.73)))
-    var start := _make_button("YOLCULUĞA BAŞLA", Vector2(280,54), 16)
-    start.pressed.connect(_start_run)
-    col.add_child(start)
+    if GameState.has_active_run():
+        var resume := _make_button("YOLCULUĞA DEVAM ET", Vector2(280,54), 16)
+        resume.pressed.connect(_continue_run)
+        col.add_child(resume)
+    if not GameState.has_active_run():
+        var start := _make_button("YENİ YOLCULUK", Vector2(280,54), 15)
+        start.pressed.connect(_start_run)
+        col.add_child(start)
     col.add_child(_small_label("WASD / YÖN TUŞLARI  ·  SPACE VURUŞ", 10, Color(0.55,0.65,0.69)))
     col.add_child(_small_label("SHIFT KAÇIN  ·  Q / E / R BECERİ", 10, Color(0.55,0.65,0.69)))
 
@@ -220,6 +228,8 @@ func _process(delta: float) -> void:
     combo_window = maxf(0.0, combo_window - delta)
     dash_cooldown = maxf(0.0, dash_cooldown - delta)
     skill_cooldown = maxf(0.0, skill_cooldown - delta)
+    for ability_key: String in ability_cooldowns.keys():
+        ability_cooldowns[ability_key] = maxf(0.0,float(ability_cooldowns[ability_key])-delta)
     invulnerable = maxf(0.0, invulnerable - delta)
     if attack_duration > 0.0:
         attack_duration -= delta
@@ -233,7 +243,11 @@ func _process(delta: float) -> void:
                 attack_buffered = false
                 _attack()
     var keyboard := Input.get_vector("move_left","move_right","move_up","move_down")
-    move_dir = (keyboard + mobile_dir).limit_length(1.0)
+    var tap_dir := Vector2.ZERO
+    if tap_move_active:
+        tap_dir = tap_target - player.position
+        if tap_dir.length() < 12.0: tap_move_active = false; tap_dir = Vector2.ZERO
+    move_dir = (keyboard + mobile_dir).limit_length(1.0) if keyboard.length() > 0.1 or mobile_dir.length() > 0.1 else tap_dir.normalized()
     if move_dir.length() > 0.12:
         facing = move_dir.normalized()
         if not _is_attacking():
@@ -247,12 +261,12 @@ func _process(delta: float) -> void:
     player.position.y = clampf(player.position.y, room_size.y * 0.25, room_size.y - 154)
     if Input.is_action_just_pressed("attack"): _attack()
     if Input.is_action_just_pressed("dash"): _dash()
-    if Input.is_action_just_pressed("skill_shadow"): _cast_shadow()
-    if Input.is_action_just_pressed("skill_frost"): _cast_frost()
-    if Input.is_action_just_pressed("skill_fire"): _cast_fire()
+    if Input.is_action_just_pressed("skill_shadow"): _activate_assigned_slot(0)
+    if Input.is_action_just_pressed("skill_frost"): _activate_assigned_slot(1)
     if attack_button_down and attack_cooldown <= 0.0: _attack()
     health_bar.value = hp
     mana_bar.value = mana
+    if GameState.has_active_run(): GameState.run_data["player"] = {"health": hp, "mana": mana}
     if hp <= 0.0: _end_run()
     queue_redraw()
 
@@ -267,6 +281,9 @@ func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch and running:
         if event.pressed:
             touch_owner[event.index] = event.position
+            if event.position.y > 120 and event.position.y < room_size.y - 180 and event.position.x > 165:
+                tap_target = event.position
+                tap_move_active = true
         else:
             touch_owner.erase(event.index)
 
@@ -303,6 +320,53 @@ func _dash() -> void:
     dash_cooldown = 0.8
     invulnerable = 0.22
     _show_status("GÖLGE ADIMI", Color(0.38,0.85,0.9))
+
+func _open_inventory() -> void:
+    if not running or paused: return
+    paused = true
+    var screen := Control.new()
+    screen.set_script(preload("res://scripts/core/inventory_screen.gd"))
+    screen.closed.connect(func(): screen.queue_free(); paused = false; _refresh_ability_buttons())
+    hud.add_child(screen)
+
+func _refresh_ability_buttons() -> void:
+    if not GameState.has_active_run(): return
+    var slots: Array = GameState.run_data.get("active_slots", [])
+    for i in range(ability_buttons.size()):
+        var id := str(slots[i]) if i < slots.size() else ""
+        if id.is_empty():
+            ability_buttons[i].text = "BOŞ
+YUVA"
+            continue
+        var ability := EquipmentRules.get_ability(id)
+        var name: String = ability.get("name", {}).get("tr", id)
+        var locked := not EquipmentRules.requirement_met(ability, GameState._equipment_catalog, GameState.equipped_definition_ids())
+        ability_buttons[i].text = ("🔒 " if locked else "") + name
+
+func _activate_assigned_slot(slot_index: int) -> void:
+    if not running or paused or not GameState.has_active_run(): return
+    var slots: Array = GameState.run_data.get("active_slots", [])
+    if slot_index >= slots.size() or str(slots[slot_index]).is_empty():
+        _show_status("BECERİ YUVASI BOŞ", Color(0.75,0.78,0.72)); return
+    var ability_id := str(slots[slot_index])
+    var check := EquipmentRules.can_activate(ability_id, GameState._equipment_catalog, GameState.equipped_definition_ids())
+    if not check.get("ok", false):
+        var req: Array = check.get("required", [])
+        var reason := "Bu yeteneği kullanmak için bir yay kuşanmalısın." if req.has("bow") else "Bu yeteneği kullanmak için uygun ekipman kuşanmalısın."
+        _show_status(reason, Color(0.94,0.66,0.42)); return
+    var ability: Dictionary = check.get("ability", {})
+    var cost := float(ability.get("resource_cost", 12))
+    if float(ability_cooldowns.get(ability_id, 0.0)) > 0.0 or mana < cost: return
+    mana -= cost
+    ability_cooldowns[ability_id] = float(ability.get("cooldown", 4.0))
+    var affected := 0
+    for enemy in enemy_nodes.duplicate():
+        if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 145.0:
+            enemy.take_damage(30.0, (enemy.global_position-player.global_position).normalized()*22.0)
+            _impact(enemy.global_position, true)
+            affected += 1
+    var display_name: String = ability.get("name", {}).get("tr", ability_id)
+    _show_status("%s  ·  %s" % [display_name, "ETKİLENDİ: %d" % affected], Color(0.56,0.85,0.88))
 
 func _cast_shadow() -> void:
     if skill_cooldown > 0.0 or mana < 16 or not running: return
@@ -351,11 +415,20 @@ func _spawn_wave() -> void:
 func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
     if is_instance_valid(enemy):
         kills += 1
+        if GameState.has_active_run(): GameState.run_data["kills"] = kills
         mana = minf(100.0, mana + 6.0)
+        if GameState.has_active_run():
+            var rng := RandomNumberGenerator.new(); rng.randomize()
+            var loot := LootService.roll_equipment(rng, "normal", GameState._equipment_catalog)
+            if loot.get("dropped", false):
+                var pickup := Node2D.new(); pickup.set_script(preload("res://scripts/core/loot_pickup.gd")); pickup.definition=loot.definition; pickup.player=player; pickup.position=enemy.global_position; pickup.collected.connect(_on_loot_collected); add_child(pickup)
     if enemy_nodes.all(func(e): return not is_instance_valid(e) or e.dead):
         floor_label.text = "KAT 01  ·  ODA TEMİZLENDİ"
         _show_status("MÜHÜR ÇÖZÜLDÜ  ·  YAKINDA YENİ BİR DALGA", Color(0.8,0.78,0.57))
         get_tree().create_timer(2.5).timeout.connect(_next_wave)
+
+func _on_loot_collected(definition: Dictionary) -> void:
+    _show_status("EŞYA BULUNDU  ·  %s" % str(definition.get("name", {}).get("tr", "Eşya")), Color(0.92,0.77,0.43))
 
 func _next_wave() -> void:
     if running and not paused and not game_over:
@@ -364,16 +437,33 @@ func _next_wave() -> void:
 
 func _start_run() -> void:
     _clear_modal()
+    GameState.begin_new_run()
     running = true
     paused = false
     game_over = false
     hp = 100
     mana = 100
     kills = 0
+    ability_cooldowns.clear()
     combo_stage = 0
     attack_buffered = false
     player.position = _hero_home()
     hud.show()
+    _refresh_ability_buttons()
+    _spawn_wave()
+
+func _continue_run() -> void:
+    if not GameState.has_active_run(): return
+    _clear_modal()
+    running = true
+    paused = false
+    game_over = false
+    hp = float(GameState.run_data.get("player", {}).get("health", 100.0))
+    mana = float(GameState.run_data.get("player", {}).get("mana", 100.0))
+    kills = int(GameState.run_data.get("kills", 0))
+    player.position = _hero_home()
+    hud.show()
+    _refresh_ability_buttons()
     _spawn_wave()
 
 func _toggle_pause() -> void:
@@ -383,6 +473,7 @@ func _toggle_pause() -> void:
     else: _clear_modal()
 
 func _end_run() -> void:
+    GameState.finish_run()
     game_over = true
     running = false
     hud.hide()

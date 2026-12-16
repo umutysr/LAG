@@ -1,0 +1,35 @@
+extends Node2D
+
+signal collected(definition: Dictionary)
+var definition: Dictionary = {}
+var player: Node2D
+var elapsed := 0.0
+var label: Label
+var icon: Sprite2D
+
+func _ready() -> void:
+    z_index=5
+    icon=Sprite2D.new(); icon.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST; icon.scale=Vector2(0.55,0.55); add_child(icon)
+    var path:=str(definition.get("icon_path", ""))
+    if not path.is_empty() and ResourceLoader.exists(path):
+        icon.texture=load(path)
+    else:
+        icon.hide()
+    label=Label.new(); label.text=str(definition.get("name",{}).get("tr","Eşya")); label.position=Vector2(-70,-58); label.size=Vector2(140,22); label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; label.add_theme_font_size_override("font_size",9); label.add_theme_color_override("font_color",Color(0.9,0.77,0.49)); add_child(label)
+
+func _draw() -> void:
+    if not is_instance_valid(icon) or not icon.visible:
+        draw_circle(Vector2.ZERO,11.0,Color(0.68,0.56,0.27,0.20))
+        draw_circle(Vector2.ZERO,5.0,Color(0.88,0.75,0.4,0.82))
+
+func _process(delta: float) -> void:
+    elapsed+=delta
+    icon.position.y=sin(elapsed*3.0)*3.0
+    if not is_instance_valid(player): return
+    if global_position.distance_to(player.global_position)<38.0:
+        var instance_id:=GameState.add_item(str(definition.get("id", "")))
+        if instance_id.is_empty():
+            label.text="ENVANTER DOLU"
+            return
+        collected.emit(definition)
+        queue_free()

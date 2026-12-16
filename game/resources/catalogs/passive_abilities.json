@@ -1,0 +1,1798 @@
+[
+  {
+    "id": "AP01",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 01",
+      "en": "Okçu Passive 01"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP02",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 02",
+      "en": "Okçu Passive 02"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP03",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 03",
+      "en": "Okçu Passive 03"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP04",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 04",
+      "en": "Okçu Passive 04"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP05",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 05",
+      "en": "Okçu Passive 05"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP06",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 06",
+      "en": "Okçu Passive 06"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP07",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 07",
+      "en": "Okçu Passive 07"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP08",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 08",
+      "en": "Okçu Passive 08"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP09",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 09",
+      "en": "Okçu Passive 09"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP10",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 10",
+      "en": "Okçu Passive 10"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP11",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 11",
+      "en": "Okçu Passive 11"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP12",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 12",
+      "en": "Okçu Passive 12"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP13",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 13",
+      "en": "Okçu Passive 13"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP14",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 14",
+      "en": "Okçu Passive 14"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP15",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 15",
+      "en": "Okçu Passive 15"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP16",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 16",
+      "en": "Okçu Passive 16"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP17",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 17",
+      "en": "Okçu Passive 17"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP18",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 18",
+      "en": "Okçu Passive 18"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP19",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 19",
+      "en": "Okçu Passive 19"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "AP20",
+    "type": "passive",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Okçu Yeteneği 20",
+      "en": "Okçu Passive 20"
+    },
+    "description": {
+      "tr": "Okçu uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Okçu mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "ap"
+    ]
+  },
+  {
+    "id": "WP01",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 01",
+      "en": "Savaşçı Passive 01"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP02",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 02",
+      "en": "Savaşçı Passive 02"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "melee"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP03",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 03",
+      "en": "Savaşçı Passive 03"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP04",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 04",
+      "en": "Savaşçı Passive 04"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP05",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 05",
+      "en": "Savaşçı Passive 05"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP06",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 06",
+      "en": "Savaşçı Passive 06"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "melee"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP07",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 07",
+      "en": "Savaşçı Passive 07"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP08",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 08",
+      "en": "Savaşçı Passive 08"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP09",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 09",
+      "en": "Savaşçı Passive 09"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "melee"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP10",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 10",
+      "en": "Savaşçı Passive 10"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP11",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 11",
+      "en": "Savaşçı Passive 11"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP12",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 12",
+      "en": "Savaşçı Passive 12"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP13",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 13",
+      "en": "Savaşçı Passive 13"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP14",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 14",
+      "en": "Savaşçı Passive 14"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "melee"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP15",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 15",
+      "en": "Savaşçı Passive 15"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP16",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 16",
+      "en": "Savaşçı Passive 16"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP17",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 17",
+      "en": "Savaşçı Passive 17"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP18",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 18",
+      "en": "Savaşçı Passive 18"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP19",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 19",
+      "en": "Savaşçı Passive 19"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "WP20",
+    "type": "passive",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaşçı Yeteneği 20",
+      "en": "Savaşçı Passive 20"
+    },
+    "description": {
+      "tr": "Savaşçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Savaşçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "wp"
+    ]
+  },
+  {
+    "id": "SP01",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 01",
+      "en": "Suikastçı Passive 01"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP02",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 02",
+      "en": "Suikastçı Passive 02"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP03",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 03",
+      "en": "Suikastçı Passive 03"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "assassin_weapon"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP04",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 04",
+      "en": "Suikastçı Passive 04"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP05",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 05",
+      "en": "Suikastçı Passive 05"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP06",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 06",
+      "en": "Suikastçı Passive 06"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP07",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 07",
+      "en": "Suikastçı Passive 07"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "assassin_weapon"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP08",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 08",
+      "en": "Suikastçı Passive 08"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP09",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 09",
+      "en": "Suikastçı Passive 09"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP10",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 10",
+      "en": "Suikastçı Passive 10"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP11",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 11",
+      "en": "Suikastçı Passive 11"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "assassin_weapon"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP12",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 12",
+      "en": "Suikastçı Passive 12"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP13",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 13",
+      "en": "Suikastçı Passive 13"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP14",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 14",
+      "en": "Suikastçı Passive 14"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP15",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 15",
+      "en": "Suikastçı Passive 15"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "assassin_weapon"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP16",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 16",
+      "en": "Suikastçı Passive 16"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP17",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 17",
+      "en": "Suikastçı Passive 17"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP18",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 18",
+      "en": "Suikastçı Passive 18"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP19",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 19",
+      "en": "Suikastçı Passive 19"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "SP20",
+    "type": "passive",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Suikastçı Yeteneği 20",
+      "en": "Suikastçı Passive 20"
+    },
+    "description": {
+      "tr": "Suikastçı uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Suikastçı mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "sp"
+    ]
+  },
+  {
+    "id": "MP01",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 01",
+      "en": "Büyücü Passive 01"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "magical_focus"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP02",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 02",
+      "en": "Büyücü Passive 02"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP03",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 03",
+      "en": "Büyücü Passive 03"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP04",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 04",
+      "en": "Büyücü Passive 04"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "magical_focus"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP05",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 05",
+      "en": "Büyücü Passive 05"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP06",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 06",
+      "en": "Büyücü Passive 06"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP07",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 07",
+      "en": "Büyücü Passive 07"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP08",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 08",
+      "en": "Büyücü Passive 08"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "magical_focus"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP09",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 09",
+      "en": "Büyücü Passive 09"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP10",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 10",
+      "en": "Büyücü Passive 10"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP11",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 11",
+      "en": "Büyücü Passive 11"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP12",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 12",
+      "en": "Büyücü Passive 12"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP13",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 13",
+      "en": "Büyücü Passive 13"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [
+      "magical_focus"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP14",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 14",
+      "en": "Büyücü Passive 14"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP15",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 15",
+      "en": "Büyücü Passive 15"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP16",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 16",
+      "en": "Büyücü Passive 16"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP17",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 17",
+      "en": "Büyücü Passive 17"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP18",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 18",
+      "en": "Büyücü Passive 18"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP19",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 19",
+      "en": "Büyücü Passive 19"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  },
+  {
+    "id": "MP20",
+    "type": "passive",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Büyücü Yeteneği 20",
+      "en": "Büyücü Passive 20"
+    },
+    "description": {
+      "tr": "Büyücü uzmanlığını geliştirir; koşullar sağlandığında etkisini gösterir.",
+      "en": "Enhances Büyücü mastery when its conditions are met."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "condition_tags": [],
+    "synergy_tags": [
+      "mp"
+    ]
+  }
+]

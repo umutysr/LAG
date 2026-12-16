@@ -11,3 +11,8 @@
 | `app_icon.png` | Özgün Gezgin konsepti | Yüz/üst gövde kırpımı, özgün çerçeve ve uygulama simgesi |
 
 Konseptler elle katmanlanmış animasyon dosyaları değildir; üretilen görsellerin oyunda kullanımı ve türetimleri kaydedilmiştir.
+| `rare_sword_benchmark.png` | OpenAI image generation, özgün 3 silah konsept sayfası | Üç ayrı hücre kırpımı, şeffaf 64×64 nearest icon; küçük ölçekte görsel incelendi |
+| `equipment_archetype_sheet.png` | OpenAI image generation, 9 özgün ekipman ızgarası | 3 yay, 3 büyü odağı, 3 suikastçı silahı ayrı hücrelere kırpıldı; 64×64 nearest icon ve temas sayfası |
+| `previews/inventory/main_inventory.png` | Pixel_10_Pro_XL API 37 Android emülatör ekran yakalaması | Gerçek APK arayüzü; boş ekipman/25 boş slot durumu |
+| `previews/gameplay/equipment_revision_run.png` | Pixel_10_Pro_XL API 37 Android emülatör ekran yakalaması | Gerçek oynanış karesi |
+| `previews/gameplay/LAG_Equipment_Revision.mp4` | Pixel_10_Pro_XL API 37 Android `screenrecord` | 6,08 saniyelik gerçek oyun ekranı; kodlanmış 720×1280 yedek çözünürlük |

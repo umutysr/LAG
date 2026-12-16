@@ -1,0 +1,1262 @@
+[
+  {
+    "id": "A01",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Çoklu Ok",
+      "en": "Arrow Volley"
+    },
+    "description": {
+      "tr": "Çoklu Ok: Okçu yeteneği.",
+      "en": "Arrow Volley: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 12,
+    "cooldown": 4.0,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "A02",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Ok Yağmuru",
+      "en": "Arrow Rain"
+    },
+    "description": {
+      "tr": "Ok Yağmuru: Okçu yeteneği.",
+      "en": "Arrow Rain: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 14,
+    "cooldown": 4.35,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "A03",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Hayalet Ok",
+      "en": "Phantom Arrow"
+    },
+    "description": {
+      "tr": "Hayalet Ok: Okçu yeteneği.",
+      "en": "Phantom Arrow: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 16,
+    "cooldown": 4.7,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "A04",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Avcı İşareti",
+      "en": "Hunter’s Mark"
+    },
+    "description": {
+      "tr": "Avcı İşareti: Okçu yeteneği.",
+      "en": "Hunter’s Mark: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 18,
+    "cooldown": 5.05,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "A05",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Patlayıcı Ok",
+      "en": "Explosive Arrow"
+    },
+    "description": {
+      "tr": "Patlayıcı Ok: Okçu yeteneği.",
+      "en": "Explosive Arrow: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 20,
+    "cooldown": 5.4,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "A06",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Rüzgâr Adımı",
+      "en": "Windstep"
+    },
+    "description": {
+      "tr": "Rüzgâr Adımı: Okçu yeteneği.",
+      "en": "Windstep: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 22,
+    "cooldown": 5.75,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "A07",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Sekme Oku",
+      "en": "Ricochet Arrow"
+    },
+    "description": {
+      "tr": "Sekme Oku: Okçu yeteneği.",
+      "en": "Ricochet Arrow: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 24,
+    "cooldown": 6.1,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "A08",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Kartal Gözü",
+      "en": "Eagle Eye"
+    },
+    "description": {
+      "tr": "Kartal Gözü: Okçu yeteneği.",
+      "en": "Eagle Eye: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 26,
+    "cooldown": 6.449999999999999,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "A09",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Ruh Oku",
+      "en": "Spirit Arrow"
+    },
+    "description": {
+      "tr": "Ruh Oku: Okçu yeteneği.",
+      "en": "Spirit Arrow: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 28,
+    "cooldown": 6.8,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "A10",
+    "type": "active",
+    "archetype": "Okçu",
+    "name": {
+      "tr": "Göksel Yay",
+      "en": "Celestial Bow"
+    },
+    "description": {
+      "tr": "Göksel Yay: Okçu yeteneği.",
+      "en": "Celestial Bow: Okçu ability."
+    },
+    "required_equipment_tags": [
+      "bow"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 30,
+    "cooldown": 7.15,
+    "synergy_tags": [
+      "a"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W01",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Deprem Darbesi",
+      "en": "Earthquake Strike"
+    },
+    "description": {
+      "tr": "Deprem Darbesi: Savaşçı yeteneği.",
+      "en": "Earthquake Strike: Savaşçı ability."
+    },
+    "required_equipment_tags": [
+      "heavy_melee"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 12,
+    "cooldown": 4.0,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W02",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Çelik Kasırga",
+      "en": "Steel Tempest"
+    },
+    "description": {
+      "tr": "Çelik Kasırga: Savaşçı yeteneği.",
+      "en": "Steel Tempest: Savaşçı ability."
+    },
+    "required_equipment_tags": [
+      "melee"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 14,
+    "cooldown": 4.35,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W03",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Öfke Patlaması",
+      "en": "Rage Burst"
+    },
+    "description": {
+      "tr": "Öfke Patlaması: Savaşçı yeteneği.",
+      "en": "Rage Burst: Savaşçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 16,
+    "cooldown": 4.7,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W04",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Titan Sıçrayışı",
+      "en": "Titan Leap"
+    },
+    "description": {
+      "tr": "Titan Sıçrayışı: Savaşçı yeteneği.",
+      "en": "Titan Leap: Savaşçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 18,
+    "cooldown": 5.05,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W05",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Sarsılmaz Duruş",
+      "en": "Unyielding Stance"
+    },
+    "description": {
+      "tr": "Sarsılmaz Duruş: Savaşçı yeteneği.",
+      "en": "Unyielding Stance: Savaşçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 20,
+    "cooldown": 5.4,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W06",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Hilal Darbesi",
+      "en": "Crescent Strike"
+    },
+    "description": {
+      "tr": "Hilal Darbesi: Savaşçı yeteneği.",
+      "en": "Crescent Strike: Savaşçı ability."
+    },
+    "required_equipment_tags": [
+      "melee"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 22,
+    "cooldown": 5.75,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W07",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Savaş Çığlığı",
+      "en": "War Cry"
+    },
+    "description": {
+      "tr": "Savaş Çığlığı: Savaşçı yeteneği.",
+      "en": "War Cry: Savaşçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 24,
+    "cooldown": 6.1,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W08",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Kızıl Fırtına",
+      "en": "Crimson Storm"
+    },
+    "description": {
+      "tr": "Kızıl Fırtına: Savaşçı yeteneği.",
+      "en": "Crimson Storm: Savaşçı ability."
+    },
+    "required_equipment_tags": [
+      "melee"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 26,
+    "cooldown": 6.449999999999999,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W09",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Demir Duvar",
+      "en": "Iron Wall"
+    },
+    "description": {
+      "tr": "Demir Duvar: Savaşçı yeteneği.",
+      "en": "Iron Wall: Savaşçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 28,
+    "cooldown": 6.8,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "W10",
+    "type": "active",
+    "archetype": "Savaşçı",
+    "name": {
+      "tr": "Son Hüküm",
+      "en": "Final Judgment"
+    },
+    "description": {
+      "tr": "Son Hüküm: Savaşçı yeteneği.",
+      "en": "Final Judgment: Savaşçı ability."
+    },
+    "required_equipment_tags": [
+      "melee"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 30,
+    "cooldown": 7.15,
+    "synergy_tags": [
+      "w"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S01",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Gölge Geçişi",
+      "en": "Shadow Passage"
+    },
+    "description": {
+      "tr": "Gölge Geçişi: Suikastçı yeteneği.",
+      "en": "Shadow Passage: Suikastçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 12,
+    "cooldown": 4.0,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S02",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Hayalet Dansı",
+      "en": "Phantom Dance"
+    },
+    "description": {
+      "tr": "Hayalet Dansı: Suikastçı yeteneği.",
+      "en": "Phantom Dance: Suikastçı ability."
+    },
+    "required_equipment_tags": [
+      "assassin_weapon"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 14,
+    "cooldown": 4.35,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S03",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Görünmezlik",
+      "en": "Invisibility"
+    },
+    "description": {
+      "tr": "Görünmezlik: Suikastçı yeteneği.",
+      "en": "Invisibility: Suikastçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 16,
+    "cooldown": 4.7,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S04",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Ölüm İşareti",
+      "en": "Death Mark"
+    },
+    "description": {
+      "tr": "Ölüm İşareti: Suikastçı yeteneği.",
+      "en": "Death Mark: Suikastçı ability."
+    },
+    "required_equipment_tags": [
+      "assassin_weapon"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 18,
+    "cooldown": 5.05,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S05",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Gölge Klonu",
+      "en": "Shadow Clone"
+    },
+    "description": {
+      "tr": "Gölge Klonu: Suikastçı yeteneği.",
+      "en": "Shadow Clone: Suikastçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 20,
+    "cooldown": 5.4,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S06",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Karanlık Sis",
+      "en": "Dark Mist"
+    },
+    "description": {
+      "tr": "Karanlık Sis: Suikastçı yeteneği.",
+      "en": "Dark Mist: Suikastçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 22,
+    "cooldown": 5.75,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S07",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Zehirli Dokunuş",
+      "en": "Poison Touch"
+    },
+    "description": {
+      "tr": "Zehirli Dokunuş: Suikastçı yeteneği.",
+      "en": "Poison Touch: Suikastçı ability."
+    },
+    "required_equipment_tags": [
+      "assassin_weapon"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 24,
+    "cooldown": 6.1,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S08",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Gece Yarısı",
+      "en": "Midnight"
+    },
+    "description": {
+      "tr": "Gece Yarısı: Suikastçı yeteneği.",
+      "en": "Midnight: Suikastçı ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 26,
+    "cooldown": 6.449999999999999,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S09",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Sonsuz Kombinasyon",
+      "en": "Infinite Combo"
+    },
+    "description": {
+      "tr": "Sonsuz Kombinasyon: Suikastçı yeteneği.",
+      "en": "Infinite Combo: Suikastçı ability."
+    },
+    "required_equipment_tags": [
+      "assassin_weapon"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 28,
+    "cooldown": 6.8,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "S10",
+    "type": "active",
+    "archetype": "Suikastçı",
+    "name": {
+      "tr": "Sessiz Hüküm",
+      "en": "Silent Judgment"
+    },
+    "description": {
+      "tr": "Sessiz Hüküm: Suikastçı yeteneği.",
+      "en": "Silent Judgment: Suikastçı ability."
+    },
+    "required_equipment_tags": [
+      "assassin_weapon"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 30,
+    "cooldown": 7.15,
+    "synergy_tags": [
+      "s"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M01",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Ateş Topu",
+      "en": "Fireball"
+    },
+    "description": {
+      "tr": "Ateş Topu: Büyücü yeteneği.",
+      "en": "Fireball: Büyücü ability."
+    },
+    "required_equipment_tags": [
+      "staff",
+      "grimoire",
+      "magical_focus"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 12,
+    "cooldown": 4.0,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M02",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Alev Halkası",
+      "en": "Flame Ring"
+    },
+    "description": {
+      "tr": "Alev Halkası: Büyücü yeteneği.",
+      "en": "Flame Ring: Büyücü ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 14,
+    "cooldown": 4.35,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M03",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Buz Mızrağı",
+      "en": "Ice Spear"
+    },
+    "description": {
+      "tr": "Buz Mızrağı: Büyücü yeteneği.",
+      "en": "Ice Spear: Büyücü ability."
+    },
+    "required_equipment_tags": [
+      "staff",
+      "grimoire",
+      "magical_focus"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 16,
+    "cooldown": 4.7,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M04",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Zincir Yıldırım",
+      "en": "Chain Lightning"
+    },
+    "description": {
+      "tr": "Zincir Yıldırım: Büyücü yeteneği.",
+      "en": "Chain Lightning: Büyücü ability."
+    },
+    "required_equipment_tags": [
+      "staff",
+      "grimoire",
+      "magical_focus"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 18,
+    "cooldown": 5.05,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M05",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Ruh Kasırgası",
+      "en": "Spirit Tempest"
+    },
+    "description": {
+      "tr": "Ruh Kasırgası: Büyücü yeteneği.",
+      "en": "Spirit Tempest: Büyücü ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 20,
+    "cooldown": 5.4,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M06",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Ruh Kalkanı",
+      "en": "Spirit Shield"
+    },
+    "description": {
+      "tr": "Ruh Kalkanı: Büyücü yeteneği.",
+      "en": "Spirit Shield: Büyücü ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 22,
+    "cooldown": 5.75,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M07",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Zehir Bulutu",
+      "en": "Poison Cloud"
+    },
+    "description": {
+      "tr": "Zehir Bulutu: Büyücü yeteneği.",
+      "en": "Poison Cloud: Büyücü ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 24,
+    "cooldown": 6.1,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M08",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Meteor Yağmuru",
+      "en": "Meteor Shower"
+    },
+    "description": {
+      "tr": "Meteor Yağmuru: Büyücü yeteneği.",
+      "en": "Meteor Shower: Büyücü ability."
+    },
+    "required_equipment_tags": [
+      "staff",
+      "grimoire",
+      "magical_focus"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 26,
+    "cooldown": 6.449999999999999,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M09",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Kara Delik",
+      "en": "Black Hole"
+    },
+    "description": {
+      "tr": "Kara Delik: Büyücü yeteneği.",
+      "en": "Black Hole: Büyücü ability."
+    },
+    "required_equipment_tags": [
+      "staff",
+      "grimoire",
+      "magical_focus"
+    ],
+    "required_equipment_slot": "weapon",
+    "requirement_mode": "ANY_OF",
+    "requires_equipped_item": true,
+    "allow_unarmed": false,
+    "resource_cost": 28,
+    "cooldown": 6.8,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "M10",
+    "type": "active",
+    "archetype": "Büyücü",
+    "name": {
+      "tr": "Zaman Kırılması",
+      "en": "Time Fracture"
+    },
+    "description": {
+      "tr": "Zaman Kırılması: Büyücü yeteneği.",
+      "en": "Time Fracture: Büyücü ability."
+    },
+    "required_equipment_tags": [],
+    "required_equipment_slot": "",
+    "requirement_mode": "NONE",
+    "requires_equipped_item": false,
+    "allow_unarmed": true,
+    "resource_cost": 30,
+    "cooldown": 7.15,
+    "synergy_tags": [
+      "m"
+    ],
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  }
+]

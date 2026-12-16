@@ -1,6 +1,9 @@
-# Android derleme raporu
+# Android build raporu
 
-- Godot 4.7.2 stable, 64-bit ARM Android debug APK dışa aktardı ve imzalama doğrulaması geçti.
-- Paket: `com.umutyasar.lag`; uygulama adı: `L.A.G.`; sürüm 0.1.0; dikey; hedef ABI arm64-v8a; dışa aktarılan manifest targetSdk 36.
-- `builds/android/LAG_Debug.apk` ve `builds/android/LAG_Vertical_Slice.apk` üretildi. Debug imzası makinedeki Godot test anahtarını kullanır.
-- Pixel_10_Pro_XL API 37 Android emülatöründe kurulum ve açılış geçti. Fiziksel cihaz yok. Release keystore bulunmadığından release APK/AAB üretilmedi.
+- Godot 4.7.2, Android Debug preset, arm64-v8a.
+- APK: `builds/android/LAG_Equipment_Revision.apk`.
+- APK dışa aktarımı başarılı.
+- Pixel_10_Pro_XL API 37 Android emülatöründe kuruldu ve başlatıldı.
+- Gerçek emülatör ekran görüntüsü: `previews/gameplay/equipment_revision_run.png`; envanter: `previews/inventory/main_inventory.png`.
+- Logcat: Godot GLES başlangıcı görüldü; süreç açıldı. Shader cache uyarısı ilk açılışta beklenen yeniden derleme bildirimi.
+- Fiziksel Android cihaz testi yapılmadı. Tam eşya edinme/kuşanma görsel akışı ayrıca doğrulanmadı.

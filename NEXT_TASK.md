@@ -1,7 +1,8 @@
 # Sonraki çalıştırılabilir görev
 
-1. Gezgin için 8 yön idle/walk/run karelerini, sabit ayak pivotu ve pelerin takibiyle üret; animation preview ve temas sayfasını oluşturup gerçek oyun ölçeğinde gözden geçir.
-2. Kare bazlı combo state/time kaynaklarını kur ve her atak için doğru temas karesine hitbox bağla; saldırı efektini karakter yönü ve combo aşamasına göre düzelt.
-3. Beş düşmanın AI telegraph/atak/hasar/ölüm animasyonlarını, ses kimliğini ve duvar sınırlarını üret.
-4. Zincir Muhafızı boss arenası ve iki fazı ekle.
-5. Bir sonraki Android APK’dan önce emülatörde görsel inceleme ve çoklu dokunma regresyonu çalıştır.
+1. `progression_test.gd` ve mevcut smoke testini çalıştır; oyun sahnesinde envanter açma/kapama ve HUD yuvalarını emülatörde incele.
+2. RNG/loot servisini sahada dünya eşyası spawn/pickup ve her kaynak için ayrı ganimet tablolarına bağla; inventory full davranışını test et.
+3. 80 pasifin her biri için özgün efekt/veri, ekipman state ve stat recalculation uygula.
+4. Envanterde eşya karşılaştırması, satış, sorting, consumable ve duplicate transactional tests ekle.
+5. Kalan ekipmanlar için 188+ özgün ikon/lore/localization üret; category contact sheet ve near-duplicate raporu oluştur.
+6. Android build al ve inventory/unarmed/equipment unlock akışını gerçek emulator gameplay kaydıyla doğrula.

@@ -1,8 +1,9 @@
-# Bilinen sorunlar
+# Bilinen sorunlar — ekipman revizyonu
 
-- Kahraman ve düşmanlar hâlâ tek kare görsel; tam 8 yön, hareket/atak/ölüm animasyonları yok.
-- Saldırı yay çizimi animasyon temasına göre ayarlanmalı; efektler daha farklılaştırılmalı ve hasar telegraph’ı parlatılmalı.
-- Oda geçişi ve dalga akışı, boss, seviye atlama, loot, inventory/equipment, save, localization, müzik/SFX ve gerçek roguelike ilerleme yok.
-- İlk düşmanlar temel takip/telegraph AI kullanıyor; duvar çarpışma ve zengin durum makinesi tamamlanmadı.
-- APK debug yapısıdır ve 31 MB; release imzası yok.
-- 30 FPS/60 FPS ölçümü yapılmadı; emülatördeki yazılımsal çizim performans göstergesi sayılmaz.
+- 200 tanım sayısı içerik üretiminin tamamlandığını göstermez. 188 eşyanın özgün sanat üretimi bekliyor; metinlerin bir bölümü yer tutucu.
+- Ganimet servis oranları uygulanmış ve düşen item yakın mesafede otomatik çantaya alınır; yerde seçme/inceleme/tam çanta halinde bırakma kararı, rarity beam ve özel sandık kaynakları tamamlanmadı.
+- Yetenek gereksinimleri kontrol ediliyor; gerçek 40 farklı aktif etki/animasyon ve 80 pasif runtime stat etkisi yok.
+- Envanter işlev prototipi; compare/sort/satış/tüketilebilir kullanımı/confirmation henüz yok. Ekran 4 sütunlu ve hero preview statik.
+- Kalıcı kayıt temel run seed/equipment/inventory durumunu yazar; uygulama devamı yeni oda dalgası kurar, düşman/oda state'i tam geri yüklenmez. Önceki kayıt şema migrasyonu yok.
+- 30 kat, 6 biyom ve boss içeriği bu revizyonda uygulanmadı.
+- Emülatör GLES yazılım renderer kullandı; performans sonucu hedef cihazlara genellenemez.

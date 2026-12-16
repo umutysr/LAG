@@ -1,0 +1,14 @@
+category,source,rolls,observed,observed_probability,configured_probability
+rarity,common,100000,60093,0.60093,0.60000
+rarity,uncommon,100000,25017,0.25017,0.25000
+rarity,rare,100000,9941,0.09941,0.10000
+rarity,epic,100000,3971,0.03971,0.04000
+rarity,legendary,100000,871,0.00871,0.00900
+rarity,mythic,100000,107,0.00107,0.00100
+equipment_drop,normal,100000,3078,0.03078,0.03000
+equipment_drop,strong,100000,5133,0.05133,0.05000
+equipment_drop,elite,100000,18082,0.18082,0.18000
+equipment_drop,mini_boss,100000,35091,0.35091,0.35000
+equipment_drop,chest,100000,29658,0.29658,0.30000
+equipment_drop,hidden_chest,100000,55170,0.55170,0.55000
+equipment_drop,major_boss,100000,100000,1.00000,1.00000

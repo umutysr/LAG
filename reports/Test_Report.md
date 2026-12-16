@@ -14,3 +14,9 @@
 
 ## Sınırlar
 Bu testler 30 kat, boss döngüsü, bütün 120 ability efekti, pasif runtime statları, tam loot/drop pickup-ekonomi simülasyonu, save migration ve ekipman görsel katmanlarını kapsamaz.
+
+## Final revision ek doğrulamaları — 2026-12-16
+- `./test.sh`: smoke gameplay PASS; dungeon generator PASS — 1000 deterministik seed, her katta 14 oda, 2+ corridor loop, tuzak başlangıç mesafesi ve connected A* walkability.
+- Smoke testi başarılı çıkış koduyla tamamlanıyor ancak headless kapanışta ambiyans `AudioStreamWAV/PlaybackWAV` için 2 ObjectDB ve 1 resource kullanım uyarısı görülüyor. Uyarı başarı sonucu olarak gizlenmedi.
+- Son debug APK `apksigner verify` v2/v3 PASS; Pixel_10_Pro_XL API 37 emülatörde kuruldu/açıldı. 10,65 saniyelik emülatör gameplay kaydı alındı. Emülatör `-no-audio` yapılandırmasında olduğundan ses işitme kontrolü yapılamadı.
+- Fiziksel cihaz/FPS/memory ölçümü, tüm 30 kat ve boss traversal'ı yapılmadı.

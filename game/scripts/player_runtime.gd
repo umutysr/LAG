@@ -8,7 +8,7 @@ func take_damage(amount: float) -> void:
         controller._emit_passive_event("damage_reduced")
         return
     controller.hp -= amount
-    controller.invulnerable = 0.36
+    controller.invulnerable = 1.0
     controller.hero_sprite.modulate = Color(1,0.37,0.4)
     var tw := create_tween()
     tw.tween_property(controller.hero_sprite,"modulate",Color.WHITE,0.22)

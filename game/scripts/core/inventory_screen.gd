@@ -2,6 +2,7 @@ extends Control
 
 signal closed
 signal equipment_changed
+signal equipment_action_requested(action: String, value: String)
 const DEFINITIONS_PATH := "res://resources/catalogs/equipment_definitions.json"
 const HERO_TEXTURE := preload("res://assets/characters/player/hero_v2/hero_portrait.png")
 var selected_instance := ""
@@ -97,7 +98,7 @@ func _render_detail() -> void:
     var rarity:=Label.new(); rarity.text="%s  ·  %s" % [str(def.get("rarity","common")).to_upper(),_slot_name(str(def.get("slot","weapon")))]; rarity.add_theme_font_size_override("font_size",8); rarity.add_theme_color_override("font_color",Color(0.69,0.71,0.7)); text_column.add_child(rarity)
     var text:=Label.new(); text.text="%s\n%s\n%s" % [str(def.get("description",{}).get("tr","")),str(def.get("lore",{}).get("tr","")),str(def.get("stats",{}))]; text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; text.add_theme_font_size_override("font_size",9); text.add_theme_color_override("font_color",Color(0.83,0.84,0.8)); text_column.add_child(text)
     var actions:=HBoxContainer.new(); detail.add_child(actions)
-    var equip:=Button.new(); equip.text="KUŞAN"; equip.pressed.connect(func(): GameState.equip_item(selected_instance); equipment_changed.emit(); _refresh_grid()); actions.add_child(equip)
+    var equip:=Button.new(); equip.text="KUŞAN"; equip.pressed.connect(func(): equipment_action_requested.emit("equip", selected_instance)); actions.add_child(equip)
     var fav:=Button.new(); fav.text="FAVORİ" if not instance.get("favorite",false) else "★ FAVORİ"; fav.pressed.connect(func(): instance.favorite=not instance.get("favorite",false); GameState.save_run(); _refresh_grid()); actions.add_child(fav)
     var discard:=Button.new(); discard.text="BIRAK"; discard.pressed.connect(func(): _discard(selected_instance)); actions.add_child(discard)
 
@@ -109,7 +110,7 @@ func _discard(id: String) -> void:
     GameState.run_data.inventory.erase(instance); GameState.save_run(); selected_instance=""; _refresh_grid()
 
 func _unequip(slot: String) -> void:
-    GameState.unequip_slot(slot); equipment_changed.emit(); _refresh_grid()
+    equipment_action_requested.emit("unequip", slot)
 func _set_filter(category: String) -> void:
     filter_category=category; _refresh_grid()
 func _equipped_name(slot: String) -> String:

@@ -1,0 +1,10 @@
+case,player_speed,enemy_speed,player_actions,enemy_actions,expected,actual,status
+idle_60_seconds,100,100,0,0,no_simulation,no_simulation,PASS
+standard_actor,100,100,1,1,1 enemy action per player action,1 enemy action,PASS
+player_speed_150,150,100,3,2,2 enemy actions per 3 player actions,2 enemy actions,PASS
+enemy_speed_150,100,150,2,3,3 enemy actions per 2 player actions,3 enemy actions,PASS
+enemy_speed_50,100,50,2,1,1 enemy action per 2 player actions,1 enemy action,PASS
+movement_10_tiles,100,100,10,10,10 separate move actions,10 actions,PASS
+single_attack_command,100,100,1,1,one attack then wait,one attack then wait,PASS
+invalid_locked_ability,100,100,0,0,zero turns consumed,zero turns consumed,PASS
+ability_cooldown_wall_time,100,100,0,0,5 turns unchanged during 60s,5 turns unchanged,PASS

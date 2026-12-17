@@ -1,9 +1,13 @@
 extends SceneTree
 
+const STATE_GUARD := preload("res://tests/state_guard.gd")
+
 func _initialize() -> void:
     call_deferred("run")
 
 func run() -> void:
+    var guard: LAGTestStateGuard = STATE_GUARD.new()
+    guard.capture(root.get_node("GameState"))
     var game: Node2D = load("res://scenes/main.tscn").instantiate()
     root.add_child(game)
     await process_frame
@@ -35,6 +39,9 @@ func run() -> void:
             game._activate_assigned_slot(0)
             if game.ability_animation_id != ability_id or game.mana >= 100.0 or float(game.ability_cooldowns.get(ability_id, 0.0)) <= 0.0:
                 _fail("Actual activation failed for %s L%d" % [ability_id, level]); return
+            await process_frame
+            game.ability_animation_elapsed = 0.0
+            game._tick_active_ability_animation(0.0)
             if game.hero_sprite.frame != 0:
                 _fail("Active anticipation frame missing: %s L%d" % [ability_id, level]); return
             active_frames_tested += 1
@@ -64,9 +71,11 @@ func run() -> void:
             if game.hero_sprite.frame != 4:
                 _fail("Active recovery frame missing: %s L%d" % [ability_id, level]); return
             active_frames_tested += 1
-            await process_frame
-            game.ability_animation_id = ""
-            game.ability_animation_elapsed = 0.0
+            game.ability_animation_elapsed = game.ability_animation_end_time
+            game._tick_active_ability_animation(0.0)
+            for _frame in range(60):
+                if game.turn_manager.is_waiting(): break
+                await process_frame
     var passive_frames_tested := 0
     for ability_id in passive_ids:
         state.run_data["ability_levels"][ability_id] = 5
@@ -99,6 +108,7 @@ func run() -> void:
     game.queue_free()
     await process_frame
     await process_frame
+    guard.restore()
     quit(0)
 
 func _fail(message: String) -> void:

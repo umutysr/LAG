@@ -60,15 +60,15 @@ func _test_live_floor(state_node: Node) -> bool:
 	paused_enemy.windup = 0.18
 	var frozen_windup := paused_enemy.windup
 	var frozen_hp: float = game.hp
+	var frozen_position: Vector2 = paused_enemy.global_position
 	game._open_inventory()
-	if not _check(game.paused,"Opening inventory did not pause combat"): return false
+	if not _check(not game.paused,"Inventory UI incorrectly froze a turn-based world"): return false
 	await create_timer(0.25).timeout
-	if not _check(is_equal_approx(paused_enemy.windup,frozen_windup) and is_equal_approx(game.hp,frozen_hp),"Enemy windup or damage advanced while inventory was open"): return false
+	if not _check(is_equal_approx(paused_enemy.windup,frozen_windup) and is_equal_approx(game.hp,frozen_hp) and paused_enemy.global_position.is_equal_approx(frozen_position),"Enemy advanced while inventory was inspected without an action"): return false
 	for child in game.hud.get_children():
 		if child.has_signal("closed"): child.emit_signal("closed")
 	await process_frame
 	paused_enemy.windup = 0.0
-	paused_enemy.cooldown = 10.0
 	paused_enemy.global_position = paused_enemy.home_position
 	for enemy: DungeonEnemy in game.enemy_nodes: enemy.detection_range = 0.0
 	# Advance a scaled minute through Godot's normal process and physics loops.

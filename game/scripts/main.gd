@@ -14,6 +14,8 @@ const COMBAT_SCRIPT := preload("res://scripts/core/combat_controller.gd")
 const TARGET_SELECTOR := preload("res://scripts/core/target_selector.gd")
 const WEAPON_PROFILE := preload("res://scripts/core/weapon_profile.gd")
 const PROJECTILE_SCRIPT := preload("res://scripts/core/projectile.gd")
+const TURN_MANAGER_SCRIPT := preload("res://scripts/core/turn_manager.gd")
+const TURN_EFFECTS_SCRIPT := preload("res://scripts/core/turn_effect_manager.gd")
 const BG_TEXTURE := preload("res://assets/environments/dungeon/forgotten_dungeon_bg.png")
 const FLOOR_ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
 const WORLD_LIMIT := Vector2(3200.0, 3200.0)
@@ -27,6 +29,8 @@ var hero_animation_controller: LAGHeroAnimationController
 var equipment_attachment: LAGEquipmentAttachment
 var navigation: LAGPlayerNavigation
 var combat_controller: LAGCombatController
+var turn_manager: LAGTurnManager
+var turn_effects: LAGTurnEffectManager = TURN_EFFECTS_SCRIPT.new()
 var dungeon: LAGDungeonFloor
 var fog_overlay: ColorRect
 var menu_backdrop: TextureRect
@@ -62,7 +66,6 @@ var attack_duration := 0.0
 var dash_time := 0.0
 var dash_cooldown := 0.0
 var invulnerable := 0.0
-var skill_cooldown := 0.0
 var ability_cooldowns: Dictionary = {}
 var running := false
 var paused := false
@@ -84,6 +87,18 @@ var passive_event_last_time: Dictionary = {}
 var passive_move_event_time := 0
 var damage_number_counter := 0
 var hit_reaction_time := 0.0
+signal player_action_animation_finished
+var pending_attack_enemy: DungeonEnemy
+var pending_attack_profile: Dictionary = {}
+var attack_contact_time := 0.0
+var attack_animation_time := 0.0
+var attack_contact_done := false
+var attack_waiting_projectile := false
+var attack_action_active := false
+var auto_walk := false
+var attack_after_approach := false
+var ability_cooldown_started_id := ""
+var dash_used_this_action := false
 
 func _ready() -> void:
     y_sort_enabled = true
@@ -192,6 +207,10 @@ func _build_player() -> void:
     navigation.configure(player, dungeon)
     combat_controller = COMBAT_SCRIPT.new() as LAGCombatController
     combat_controller.configure(self)
+    turn_manager = TURN_MANAGER_SCRIPT.new() as LAGTurnManager
+    turn_manager.name = "TurnManager"
+    add_child(turn_manager)
+    turn_manager.turn_finished.connect(_on_turn_finished)
     navigation.destination_rejected.connect(func(_position: Vector2):
         if is_instance_valid(status_label): _show_status("BU NOKTAYA YÜRÜNEMİYOR", Color(0.91,0.55,0.43))
     )
@@ -303,6 +322,9 @@ func _build_hud() -> void:
     skill2.pressed.connect(_activate_assigned_slot.bind(1))
     lower.add_child(skill2)
     ability_buttons.append(skill2)
+    var wait_button := _make_button("⌛\nBEKLE", Vector2(62,62), 9)
+    wait_button.pressed.connect(_wait_turn)
+    lower.add_child(wait_button)
     status_label = _small_label("", 16, Color(0.86,0.92,0.88))
     status_label.position = Vector2(30,112)
     status_label.size = Vector2(420,32)
@@ -329,8 +351,8 @@ func _show_main_menu() -> void:
         var start := _make_button("YENİ YOLCULUK", Vector2(280,54), 15)
         start.pressed.connect(_start_run)
         col.add_child(start)
-    col.add_child(_small_label("WASD / YÖN TUŞLARI  ·  SPACE VURUŞ", 10, Color(0.55,0.65,0.69)))
-    col.add_child(_small_label("SHIFT KAÇIN  ·  Q / E / R BECERİ", 10, Color(0.55,0.65,0.69)))
+    col.add_child(_small_label("ZEMİNE DOKUN: YÜRÜ  ·  DÜŞMANA DOKUN: SALDIR", 10, Color(0.55,0.65,0.69)))
+    col.add_child(_small_label("BEKLE: DÜŞMAN TURUNU İLERLET  ·  Q / E / R BECERİ", 10, Color(0.55,0.65,0.69)))
 
 func _show_pause() -> void:
     _clear_modal()
@@ -381,24 +403,15 @@ func _process(delta: float) -> void:
         spatial_timer = 0.35
         _rebuild_enemy_spatial_index()
         _record_discovered_area()
-    combo_window = maxf(0.0, combo_window - delta)
-    dash_cooldown = maxf(0.0, dash_cooldown - delta)
-    skill_cooldown = maxf(0.0, skill_cooldown - delta)
-    for ability_key: String in ability_cooldowns.keys():
-        ability_cooldowns[ability_key] = maxf(0.0,float(ability_cooldowns[ability_key])-delta)
     _tick_active_ability_animation(delta)
     _tick_passive_animation(delta)
-    invulnerable = maxf(0.0, invulnerable - delta)
+    _tick_basic_attack_visual(delta)
     hit_reaction_time = maxf(0.0, hit_reaction_time - delta)
-    combat_controller.tick(delta)
     if attack_duration > 0.0:
         attack_duration = maxf(0.0, attack_duration - delta)
         if attack_duration <= 0.0: attack_trail.hide()
+    dash_time = maxf(0.0, dash_time - delta)
     _update_hero_animation()
-    if Input.is_action_just_pressed("attack"): _attack()
-    if Input.is_action_just_pressed("dash"): _dash()
-    if Input.is_action_just_pressed("skill_shadow"): _activate_assigned_slot(0)
-    if Input.is_action_just_pressed("skill_frost"): _activate_assigned_slot(1)
     health_bar.value = hp
     mana_bar.value = mana
     if GameState.has_active_run():
@@ -411,35 +424,29 @@ func _process(delta: float) -> void:
     _check_stairs_arrival()
     queue_redraw()
 
+func _tick_basic_attack_visual(delta: float) -> void:
+    if not attack_action_active: return
+    attack_contact_time -= delta
+    attack_animation_time -= delta
+    if not attack_contact_done and attack_contact_time <= 0.0:
+        attack_contact_done = true
+        if pending_attack_profile.get("projectile", "").is_empty():
+            _apply_basic_damage(pending_attack_enemy, pending_attack_profile)
+        else:
+            attack_waiting_projectile = _spawn_combat_projectile(pending_attack_enemy, pending_attack_profile)
+    if attack_animation_time <= 0.0 and not attack_waiting_projectile:
+        _complete_basic_attack_action()
+
+func _complete_basic_attack_action() -> void:
+    if not attack_action_active: return
+    attack_action_active = false
+    pending_attack_enemy = null
+    pending_attack_profile.clear()
+    player_action_animation_finished.emit()
+
 func _physics_process(delta: float) -> void:
-    if not running or paused or game_over or not is_instance_valid(player) or not is_instance_valid(navigation):
-        move_dir = Vector2.ZERO
-        return
-    var keyboard := Input.get_vector("move_left","move_right","move_up","move_down")
-    if keyboard.length() > 0.1:
-        navigation.cancel_movement()
-        move_dir = keyboard.normalized()
-    else:
-        move_dir = navigation.update_navigation(delta)
-    var before_move := player.global_position
-    if move_dir.length() > 0.12:
-        facing = move_dir.normalized()
-        if Time.get_ticks_msec() - passive_move_event_time >= 750:
-            passive_move_event_time = Time.get_ticks_msec()
-            _emit_passive_event("moved")
-        if not _is_attacking():
-            _move_player_safely(move_dir * 165.0 * delta)
-            if navigation.active:
-                navigation.detect_stuck_state(delta, before_move.distance_to(player.global_position))
-    if dash_time > 0.0:
-        var dash_start := player.global_position
-        _move_player_safely(facing * 475.0 * delta)
-        dash_time = maxf(0.0, dash_time - delta)
-        if player.global_position.distance_to(dash_start) > 0.0:
-            invulnerable = maxf(invulnerable, 0.05)
-            if randf() < 0.8: _spawn_afterimage()
-    player.global_position = player.global_position.clamp(Vector2(8,8), WORLD_LIMIT - Vector2(8,8))
-    _check_stairs_arrival()
+    # All world movement is resolved as one grid step per player action.
+    if not running or paused or game_over or not is_instance_valid(player): move_dir = Vector2.ZERO
 
 func _move_player_safely(movement: Vector2) -> void:
     var next_x := player.global_position + Vector2(movement.x, 0.0)
@@ -490,6 +497,19 @@ func _unhandled_input(event: InputEvent) -> void:
         _toggle_pause()
         return
     if not running or paused or game_over: return
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode == KEY_SPACE: _attack(); return
+        if event.keycode == KEY_SHIFT: _dash(); return
+        if event.keycode == KEY_Q: _activate_assigned_slot(0); return
+        if event.keycode == KEY_E: _activate_assigned_slot(1); return
+        var direction := Vector2.ZERO
+        if event.keycode in [KEY_W, KEY_UP]: direction = Vector2.UP
+        elif event.keycode in [KEY_S, KEY_DOWN]: direction = Vector2.DOWN
+        elif event.keycode in [KEY_A, KEY_LEFT]: direction = Vector2.LEFT
+        elif event.keycode in [KEY_D, KEY_RIGHT]: direction = Vector2.RIGHT
+        if direction != Vector2.ZERO:
+            _request_manual_step(direction)
+            return
     var viewport_position := Vector2.ZERO
     var move_tap := false
     if event is InputEventScreenTouch and event.pressed:
@@ -502,11 +522,21 @@ func _unhandled_input(event: InputEvent) -> void:
         _handle_world_tap(_viewport_to_world(viewport_position))
 
 func _handle_world_tap(world_position: Vector2) -> void:
-    if not running or paused or game_over: return
+    if not running or paused or game_over or not turn_manager.is_waiting(): return
     var selected := TARGET_SELECTOR.select_at(world_position, player, enemy_nodes, dungeon)
     if is_instance_valid(selected):
         stairs_requested = false
+        auto_walk = false
+        navigation.cancel_movement()
         combat_controller.select_target(selected)
+        if combat_controller.in_attack_range():
+            turn_manager.submit("attack", Callable(self, "_perform_target_attack"))
+        else:
+            var attack_position := combat_controller.best_approach_position()
+            if attack_position != Vector2.ZERO and navigation.request_move_to(attack_position):
+                attack_after_approach = true
+                auto_walk = true
+                _continue_auto_walk()
         return
     combat_controller.clear_target()
     var tapped_pickup: Node2D
@@ -518,20 +548,185 @@ func _handle_world_tap(world_position: Vector2) -> void:
             tapped_pickup = pickup; pickup_distance = distance
     if is_instance_valid(tapped_pickup):
         stairs_requested = false
-        navigation.request_move_to(tapped_pickup.global_position)
+        if tapped_pickup.global_position.distance_to(player.global_position) < 38.0:
+            turn_manager.submit("pickup", func(): return bool(tapped_pickup.call("collect_now")))
+        else:
+            auto_walk = navigation.request_move_to(tapped_pickup.global_position)
+            _continue_auto_walk()
     elif world_position.distance_to(dungeon.to_global(dungeon.stairs_position)) <= 40.0:
         stairs_requested = true
-        navigation.request_move_to(dungeon.to_global(dungeon.stairs_position))
+        auto_walk = navigation.request_move_to(dungeon.to_global(dungeon.stairs_position))
+        _continue_auto_walk()
     else:
         stairs_requested = false
-        navigation.request_move_to(world_position)
+        attack_after_approach = false
+        auto_walk = navigation.request_move_to(world_position)
+        _continue_auto_walk()
 
 func _viewport_to_world(viewport_position: Vector2) -> Vector2:
     return get_viewport().get_canvas_transform().affine_inverse() * viewport_position
 
 func _attack() -> void:
-    if not is_instance_valid(combat_controller): return
-    combat_controller.request_manual_attack()
+    if not is_instance_valid(combat_controller) or not combat_controller.target_is_valid(): return
+    if combat_controller.in_attack_range(): turn_manager.submit("attack", Callable(self, "_perform_target_attack"))
+
+func _perform_target_attack() -> Variant:
+    if not combat_controller.target_is_valid() or not combat_controller.in_attack_range(): return false
+    if not combat_controller.attack_once(): return false
+    pending_attack_enemy = combat_controller.target
+    pending_attack_profile = combat_controller.current_profile()
+    var timing := _begin_combat_visual(str(pending_attack_profile.get("animation", "unarmed")))
+    attack_contact_time = float(timing.get("event_time", 0.22))
+    attack_animation_time = attack_contact_time + float(timing.get("recovery", 0.2))
+    attack_contact_done = false
+    attack_waiting_projectile = false
+    attack_action_active = true
+    return player_action_animation_finished
+
+func _request_manual_step(direction: Vector2) -> void:
+    auto_walk = false
+    navigation.cancel_movement()
+    combat_controller.clear_target()
+    var tile := float(dungeon.TILE)
+    var cell := Vector2(roundf(player.global_position.x / tile), roundf(player.global_position.y / tile))
+    var destination := (cell + direction) * tile + Vector2.ONE * tile * 0.5
+    if _is_player_position_walkable(destination):
+        navigation.request_move_to(destination)
+        turn_manager.submit("move", Callable(self, "_perform_navigation_step"))
+
+func _perform_navigation_step() -> Variant:
+    if not is_instance_valid(navigation) or not navigation.active: return false
+    navigation.advance_waypoint()
+    while navigation.active and navigation.waypoint_index < navigation.route.size() and player.global_position.distance_to(navigation.route[navigation.waypoint_index]) <= 5.0:
+        navigation.advance_waypoint()
+    if not navigation.active or navigation.waypoint_index >= navigation.route.size(): return false
+    var destination: Vector2 = navigation.route[navigation.waypoint_index]
+    if player.global_position.distance_to(destination) > float(dungeon.TILE) * 1.5: return false
+    if not _is_player_position_walkable(destination): navigation.cancel_movement(); return false
+    move_dir = player.global_position.direction_to(destination)
+    facing = move_dir
+    var tween := player.create_tween()
+    tween.tween_property(player, "global_position", destination, 0.13).set_trans(Tween.TRANS_SINE)
+    tween.finished.connect(func():
+        navigation.advance_waypoint()
+        _emit_passive_event("moved")
+        if not navigation.active:
+            move_dir = Vector2.ZERO
+            _update_hero_animation()
+    )
+    return tween.finished
+
+func _continue_auto_walk() -> void:
+    if not auto_walk or not turn_manager.is_waiting(): return
+    if attack_after_approach and not combat_controller.target_is_valid():
+        auto_walk = false
+        attack_after_approach = false
+        navigation.cancel_movement()
+        return
+    if _visible_threat_nearby(): auto_walk = false; return
+    if attack_after_approach and combat_controller.target_is_valid() and combat_controller.in_attack_range():
+        auto_walk = false
+        attack_after_approach = false
+        turn_manager.submit("attack", Callable(self, "_perform_target_attack"))
+        return
+    if not navigation.active:
+        auto_walk = false
+        if attack_after_approach and combat_controller.target_is_valid():
+            var pos := combat_controller.best_approach_position()
+            if pos != Vector2.ZERO and navigation.request_move_to(pos): auto_walk = true; _continue_auto_walk()
+        return
+    turn_manager.submit("move", Callable(self, "_perform_navigation_step"))
+
+func _on_turn_finished(_number: int) -> void:
+    if _collect_adjacent_pickup(): return
+    if auto_walk: _continue_auto_walk()
+    _check_stairs_arrival()
+
+func _collect_adjacent_pickup() -> bool:
+    for pickup in loot_nodes:
+        if is_instance_valid(pickup) and pickup.global_position.distance_to(player.global_position) < 36.0:
+            turn_manager.submit("pickup", func(): return bool(pickup.call("collect_now")))
+            return true
+    return false
+
+func _visible_threat_nearby() -> bool:
+    for enemy in enemy_nodes:
+        if not is_instance_valid(enemy) or enemy.dead: continue
+        if attack_after_approach and enemy == combat_controller.target: continue
+        if player.global_position.distance_to(enemy.global_position) <= enemy.detection_range and dungeon.has_line_of_sight(dungeon.to_local(player.global_position), dungeon.to_local(enemy.global_position)): return true
+    return false
+
+func _wait_turn() -> void:
+    turn_manager.submit("wait", Callable(self, "_do_wait"))
+
+func _do_wait() -> bool:
+    auto_walk = false
+    navigation.cancel_movement()
+    combat_controller.clear_target()
+    return true
+
+func get_enemy_by_id(enemy_id: String) -> DungeonEnemy:
+    for enemy in enemy_nodes:
+        if is_instance_valid(enemy) and str(enemy.record.get("enemy_id", "")) == enemy_id: return enemy
+    return null
+
+func perform_enemy_turn(enemy: DungeonEnemy) -> Variant:
+    if not is_instance_valid(enemy) or enemy.dead: return null
+    _effect_actor_id = str(enemy.record.get("enemy_id", ""))
+    turn_effects.advance(_effect_actor_id, Callable(self, "_apply_enemy_turn_effect"))
+    return enemy.perform_turn_action()
+
+var _effect_actor_id := ""
+
+func _apply_enemy_turn_effect(effect_id: String, magnitude: float) -> void:
+    if effect_id == "poison":
+        var enemy := get_enemy_by_id(_effect_actor_id)
+        if is_instance_valid(enemy): enemy.take_damage(magnitude)
+    elif effect_id in ["freeze", "stun"]:
+        var slowed := get_enemy_by_id(_effect_actor_id)
+        if is_instance_valid(slowed): slowed.skip_next_action = true
+
+func apply_turn_effect(actor_id: String, effect_id: String, turns: int, magnitude: float, trigger: String = "turn") -> void:
+    turn_effects.apply(actor_id, effect_id, turns, magnitude, trigger)
+
+func _sync_action_speed() -> void:
+    if not is_instance_valid(turn_manager): return
+    turn_manager.scheduler.player_speed = maxf(25.0, 100.0 + float(GameState.stat_totals().get("attack_speed", 0.0)))
+
+func _apply_player_turn_effect(effect_id: String, magnitude: float) -> void:
+    if effect_id == "poison": _on_health_changed(hp - magnitude)
+    elif effect_id == "health_regen": _on_health_changed(hp + magnitude)
+    elif effect_id == "mana_regen": mana = minf(100.0, mana + magnitude)
+
+func is_enemy_near_camera(enemy: DungeonEnemy) -> bool:
+    return is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 540.0
+
+func on_turn_effects_advanced(action_kind: String) -> void:
+    for ability_id: String in ability_cooldowns.keys():
+        if ability_id != ability_cooldown_started_id: ability_cooldowns[ability_id] = maxi(0, int(ability_cooldowns[ability_id]) - 1)
+    if dash_cooldown > 0.0 and not dash_used_this_action: dash_cooldown = maxf(0.0, dash_cooldown - 1.0)
+    if invulnerable > 0.0: invulnerable = maxf(0.0, invulnerable - 1.0)
+    turn_effects.advance("player", Callable(self, "_apply_player_turn_effect"))
+    ability_cooldown_started_id = ""
+    dash_used_this_action = false
+    combo_window = 0.0
+    if action_kind == "move" and is_instance_valid(player): _record_discovered_area()
+
+func save_turn_state() -> void:
+    if not GameState.has_active_run(): return
+    for enemy in enemy_nodes:
+        if not is_instance_valid(enemy): continue
+        var enemy_id := str(enemy.record.get("enemy_id", ""))
+        enemy.record["action_energy"] = float(turn_manager.scheduler.actor_energy.get(enemy_id, 0.0))
+        enemy.record["action_speed"] = float(turn_manager.scheduler.actor_speeds.get(enemy_id, 100.0))
+        enemy._sync_record()
+    GameState.run_data["turn_state"] = turn_manager.save_state()
+    GameState.run_data["turn_effects"] = turn_effects.snapshot()
+    GameState.run_data["ability_cooldowns_turns"] = ability_cooldowns.duplicate(true)
+    GameState.run_data["dash_cooldown_turns"] = int(dash_cooldown)
+    GameState.run_data["player"] = {"health":hp,"mana":mana,"position":[player.global_position.x,player.global_position.y]}
+    GameState.store_floor_state(floor_state)
+    GameState.save_run()
 
 func _begin_combat_visual(animation_type: String) -> Dictionary:
     if not ability_animation_id.is_empty(): return {}
@@ -562,7 +757,7 @@ func _hero_direction() -> String:
     return "nw"
 
 func _resolve_attack() -> void:
-    if is_instance_valid(combat_controller): combat_controller.request_manual_attack()
+    _attack()
 
 func _equipped_weapon_definition() -> Dictionary:
     if not GameState.has_active_run(): return {}
@@ -589,16 +784,22 @@ func _apply_basic_damage(enemy: DungeonEnemy, profile: Dictionary) -> void:
     _show_damage_number(enemy.global_position, amount, bool(rolled[1]))
     _emit_combat_hit_events(profile)
 
-func _spawn_combat_projectile(enemy: DungeonEnemy, profile: Dictionary) -> void:
-    if not is_instance_valid(enemy) or enemy.dead: return
+func _spawn_combat_projectile(enemy: DungeonEnemy, profile: Dictionary) -> bool:
+    if not is_instance_valid(enemy) or enemy.dead: return false
+    if not dungeon.has_line_of_sight(dungeon.to_local(player.global_position), dungeon.to_local(enemy.global_position)):
+        _impact((player.global_position + enemy.global_position) * 0.5, false)
+        return false
     var rolled := _roll_basic_damage(profile)
     var projectile := PROJECTILE_SCRIPT.new() as LAGCombatProjectile
-    projectile.position = player.global_position + facing * 17.0 + Vector2(0,-18)
+    var anchors := HERO_VISUAL_PROFILE.attachments_for(hero_animation_controller.active_direction)
+    var hand_name := "LeftHand" if facing.x < 0.0 else "RightHand"
+    projectile.position = player.global_position + HERO_VISUAL_PROFILE.ROOT_OFFSET + Vector2(anchors.get(hand_name, HERO_VISUAL_PROFILE.RIGHT_HAND_ANCHOR))
     projectile.setup(self, enemy, profile, maxf(1.0,float(rolled[0])-float(enemy.defense)), bool(rolled[1]))
     projectile.finished.connect(_on_combat_projectile_finished)
     add_child(projectile)
     projectile_nodes.append(projectile)
     _play_combat_sfx("arrow_release" if str(profile.get("projectile", "")) == "arrow" else "arcane_release")
+    return true
 
 func _apply_projectile_damage(enemy: DungeonEnemy, damage: float, critical: bool, projectile_type: String) -> void:
     if not is_instance_valid(enemy) or enemy.dead: return
@@ -619,6 +820,9 @@ func _projectile_contact(enemy: DungeonEnemy, _point: Vector2, _type: String) ->
 
 func _on_combat_projectile_finished(projectile: LAGCombatProjectile) -> void:
     projectile_nodes.erase(projectile)
+    if attack_waiting_projectile and projectile_nodes.is_empty():
+        attack_waiting_projectile = false
+        if attack_animation_time <= 0.0: _complete_basic_attack_action()
 
 func _emit_combat_hit_events(_profile: Dictionary) -> void:
     _emit_passive_event("combat_bonus")
@@ -647,20 +851,50 @@ func _show_damage_number(world_position: Vector2, amount: float, critical: bool)
 
 func _dash() -> void:
     if dash_cooldown > 0.0 or not running or paused: return
-    if move_dir.length() > 0.1: facing = move_dir.normalized()
-    dash_time = 0.19
-    dash_cooldown = 0.8
-    invulnerable = 0.22
+    turn_manager.submit("dash", Callable(self, "_perform_dash"))
+
+func _perform_dash() -> Variant:
+    var direction := facing.normalized()
+    if direction == Vector2.ZERO: direction = Vector2.UP
+    var tile := float(dungeon.TILE)
+    var current := player.global_position
+    var destination := current
+    for step in range(2):
+        var candidate := destination + direction * tile
+        if not _is_player_position_walkable(candidate): break
+        destination = candidate
+    if destination == current: return false
+    dash_cooldown = 2.0
+    dash_used_this_action = true
+    dash_time = 0.16
+    invulnerable = 1.0
     _emit_passive_event("protection_started")
     _emit_passive_event("invulnerability_started")
-    _show_status("GÖLGE ADIMI", Color(0.38,0.85,0.9))
+    var tween := player.create_tween()
+    tween.tween_property(player, "global_position", destination, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    tween.finished.connect(func(): _spawn_afterimage())
+    return tween.finished
 
 func _open_inventory() -> void:
-    if not running or paused: return
-    paused = true
+    if not running or paused or not turn_manager.is_waiting(): return
     var screen := Control.new()
     screen.set_script(preload("res://scripts/core/inventory_screen.gd"))
-    screen.closed.connect(func(): screen.queue_free(); paused = false; _refresh_ability_buttons())
+    screen.closed.connect(func(): screen.queue_free(); _refresh_ability_buttons())
+    screen.equipment_action_requested.connect(func(action: String, value: String):
+        if not turn_manager.is_waiting(): return
+        var ok := turn_manager.submit("equipment", func():
+            var success: bool = GameState.equip_item(value) if action == "equip" else GameState.unequip_slot(value)
+            if not success: return false
+            _emit_passive_event("equipment_changed")
+            var totals: Dictionary = GameState.stat_totals()
+            if float(totals.get("defense", 0.0)) > 0.0: _emit_passive_event("armor_bonus")
+            if float(totals.get("max_health", 100.0)) > 100.0: _emit_passive_event("max_health_changed")
+            _sync_action_speed()
+            _refresh_ability_buttons()
+            return true
+        )
+        if ok: screen.call_deferred("_refresh_grid")
+    )
     screen.equipment_changed.connect(func():
         _emit_passive_event("equipment_changed")
         var totals: Dictionary = GameState.stat_totals()
@@ -681,7 +915,8 @@ YUVA"
         var ability := EquipmentRules.get_ability(id)
         var name: String = ability.get("name", {}).get("tr", id)
         var locked := not EquipmentRules.requirement_met(ability, GameState._equipment_catalog, GameState.equipped_definition_ids())
-        ability_buttons[i].text = ("🔒 " if locked else "") + name
+        var remaining := int(ability_cooldowns.get(id, 0))
+        ability_buttons[i].text = ("🔒 " if locked else "") + name + ("\n%d TUR" % remaining if remaining > 0 else "")
 
 func _activate_assigned_slot(slot_index: int) -> void:
     if not running or paused or not GameState.has_active_run(): return
@@ -696,12 +931,20 @@ func _activate_assigned_slot(slot_index: int) -> void:
         _show_status(reason, Color(0.94,0.66,0.42)); return
     var ability: Dictionary = check.get("ability", {})
     var cost := float(ability.get("resource_cost", 12))
-    if float(ability_cooldowns.get(ability_id, 0.0)) > 0.0 or mana < cost: return
-    if not _start_active_ability_animation(ability_id): return
+    if int(ability_cooldowns.get(ability_id, 0)) > 0 or mana < cost: return
+    turn_manager.submit("ability", Callable(self, "_perform_ability").bind(ability_id, cost))
+
+func _perform_ability(ability_id: String, cost: float) -> Variant:
+    if not running or paused or game_over or mana < cost or int(ability_cooldowns.get(ability_id, 0)) > 0: return false
+    var check := EquipmentRules.can_activate(ability_id, GameState._equipment_catalog, GameState.equipped_definition_ids())
+    if not check.get("ok", false) or not _start_active_ability_animation(ability_id): return false
     mana -= cost
-    ability_cooldowns[ability_id] = float(ability.get("cooldown", 4.0))
+    var ability: Dictionary = check.get("ability", {})
+    ability_cooldowns[ability_id] = int(ability.get("cooldown_turns", ceili(float(ability.get("cooldown", 4.0)))))
+    ability_cooldown_started_id = ability_id
     var display_name: String = ability.get("name", {}).get("tr", ability_id)
-    _show_status("%s  ·  HAZIRLANIYOR" % display_name, Color(0.56,0.85,0.88))
+    _show_status("%s  ·  %d TUR" % [display_name, int(ability_cooldowns[ability_id])], Color(0.56,0.85,0.88))
+    return player_action_animation_finished
 
 func _start_active_ability_animation(ability_id: String) -> bool:
     var profile := _profile_for_ability(ability_id)
@@ -750,6 +993,7 @@ func _tick_active_ability_animation(delta: float) -> void:
         ability_animation_id = ""
         ability_animation_elapsed = 0.0
         _update_hero_animation()
+        player_action_animation_finished.emit()
 
 func _resolve_active_ability(ability_id: String) -> void:
     if not running or paused or game_over: return
@@ -770,37 +1014,6 @@ func _resolve_active_ability(ability_id: String) -> void:
     var ability: Dictionary = check.get("ability", {})
     var display_name: String = ability.get("name", {}).get("tr", ability_id)
     _show_status("%s  ·  %s" % [display_name, "ETKİLENDİ: %d" % affected], Color(0.56,0.85,0.88))
-
-func _cast_shadow() -> void:
-    if skill_cooldown > 0.0 or mana < 16 or not running: return
-    mana -= 16
-    _dash()
-    skill_cooldown = 0.55
-
-func _cast_frost() -> void:
-    if skill_cooldown > 0.0 or mana < 22 or not running: return
-    mana -= 22
-    skill_cooldown = 0.8
-    _emit_passive_event("frost_effect")
-    var hit := false
-    for enemy in enemy_nodes.duplicate():
-        if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 218.0 and facing.dot((enemy.global_position-player.global_position).normalized()) > 0.2:
-            enemy.take_damage(28.0, facing * 8.0)
-            enemy.speed *= 0.45
-            _impact(enemy.global_position, true)
-            hit = true
-    _show_status("BUZ MIZRAĞI" if hit else "BUZ MIZRAĞI  ·  22 MANA", Color(0.48,0.83,0.96))
-
-func _cast_fire() -> void:
-    if skill_cooldown > 0.0 or mana < 28 or not running: return
-    mana -= 28
-    skill_cooldown = 0.95
-    _emit_passive_event("fire_effect")
-    for enemy in enemy_nodes.duplicate():
-        if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 112.0:
-            enemy.take_damage(38.0, (enemy.global_position-player.global_position).normalized()*26.0)
-            _impact(enemy.global_position, true)
-    _show_status("ALEV HALKASI", Color(1.0,0.59,0.31))
 
 func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> void:
     floor_number = clampi(target_floor, 1, FLOOR_MANAGER.TOTAL_FLOORS)
@@ -857,6 +1070,7 @@ func _spawn_floor_population() -> void:
         add_child(enemy)
         enemy_nodes.append(enemy)
     _rebuild_enemy_spatial_index()
+    turn_manager.register_enemies(enemy_nodes)
 
 func _spawn_floor_loot() -> void:
     for loot_record: Dictionary in floor_state.get("uncollected_loot", []):
@@ -879,6 +1093,8 @@ func _spawn_pickup(loot_record: Dictionary) -> void:
 
 func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
     if not is_instance_valid(enemy): return
+    turn_effects.remove_actor(str(enemy.record.get("enemy_id", "")))
+    if combat_controller.target == enemy: combat_controller.clear_target()
     kills += 1
     _emit_passive_event("enemy_killed")
     GameState.run_data["kills"] = kills
@@ -984,10 +1200,13 @@ func _advance_floor() -> void:
     floor_number += 1
     GameState.run_data["floor"] = floor_number
     GameState.run_data["player"] = {"health":hp,"mana":mana,"position":[0.0,0.0]}
+    turn_manager.reset_floor_queue()
+    attack_after_approach = false
+    auto_walk = false
     _create_or_load_floor(floor_number,false)
     navigation.cancel_movement()
-    invulnerable = maxf(invulnerable,1.2)
-    GameState.save_run()
+    invulnerable = 1.0
+    save_turn_state()
 
 func _tick_passive_animation(delta: float) -> void:
     if passive_animation_id.is_empty(): return
@@ -1041,14 +1260,18 @@ func _start_run(seed_value: int = -1) -> void:
     _clear_modal()
     navigation.cancel_movement()
     GameState.begin_new_run(seed_value)
+    turn_manager.configure(self)
+    turn_effects.restore({})
+    _sync_action_speed()
     running = true
     paused = false
     game_over = false
     hp = 100
     mana = 100
-    invulnerable = 2.2
+    invulnerable = 0.0
     kills = 0
     ability_cooldowns.clear()
+    dash_cooldown = 0.0
     combo_stage = 0
     player.position = _hero_home()
     hud.show()
@@ -1059,6 +1282,10 @@ func _start_run(seed_value: int = -1) -> void:
 func _continue_run() -> void:
     if not GameState.has_active_run(): return
     _clear_modal()
+    turn_manager.configure(self, GameState.run_data.get("turn_state", {}))
+    turn_manager.restore_action_number(int(GameState.run_data.get("turn_state", {}).get("action_number", 0)))
+    turn_effects.restore(GameState.run_data.get("turn_effects", {}))
+    _sync_action_speed()
     navigation.cancel_movement()
     running = true
     paused = false
@@ -1066,13 +1293,15 @@ func _continue_run() -> void:
     hp = float(GameState.run_data.get("player", {}).get("health", 100.0))
     mana = float(GameState.run_data.get("player", {}).get("mana", 100.0))
     kills = int(GameState.run_data.get("kills", 0))
+    ability_cooldowns = GameState.run_data.get("ability_cooldowns_turns", {}).duplicate(true)
+    dash_cooldown = float(GameState.run_data.get("dash_cooldown_turns", 0))
     floor_number = clampi(int(GameState.run_data.get("floor", 1)),1,FLOOR_MANAGER.TOTAL_FLOORS)
     hud.show()
     _refresh_ability_buttons()
     _create_or_load_floor(floor_number, true)
 
 func _toggle_pause() -> void:
-    if not running or game_over: return
+    if not running or game_over or not turn_manager.is_waiting(): return
     paused = not paused
     if paused:
         _show_pause()

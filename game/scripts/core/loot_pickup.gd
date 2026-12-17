@@ -26,11 +26,12 @@ func _draw() -> void:
 func _process(delta: float) -> void:
     elapsed+=delta
     icon.position.y=sin(elapsed*3.0)*3.0
-    if not is_instance_valid(player): return
-    if global_position.distance_to(player.global_position)<38.0:
-        var instance_id: String = GameState.add_item(str(definition.get("id", "")))
-        if instance_id.is_empty():
-            label.text="ENVANTER DOLU"
-            return
-        collected.emit(definition, loot_id)
-        queue_free()
+func collect_now() -> bool:
+    if not is_instance_valid(player) or global_position.distance_to(player.global_position) >= 38.0: return false
+    var instance_id: String = GameState.add_item(str(definition.get("id", "")), loot_id)
+    if instance_id.is_empty():
+        label.text="ENVANTER DOLU"
+        return false
+    collected.emit(definition, loot_id)
+    queue_free()
+    return true

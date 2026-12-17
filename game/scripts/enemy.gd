@@ -17,22 +17,17 @@ var record: Dictionary = {}
 var nearby_provider: Callable
 var state := State.IDLE
 var windup := 0.0
-var cooldown := 0.5
 var hit_flash := 0.0
 var dead := false
 var art: Sprite2D
 var home_position := Vector2.ZERO
-var route: PackedVector2Array = PackedVector2Array()
-var waypoint_index := 0
-var update_timer := 0.0
-var attack_timer := 0.0
-var lost_target_timer := 0.0
-var separation_timer := 0.0
 var detection_range := 192.0
 var last_seen_target_position := Vector2.ZERO
 var target_radius := 22.0
 var selected_for_player := false
 var target_pulse := 0.0
+var telegraph_turns := 0
+var skip_next_action := false
 
 func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D, nearby: Callable) -> void:
 	record = enemy_record
@@ -43,6 +38,8 @@ func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D,
 	position = _record_position("current_position", _record_position("initial_position", Vector2.ZERO))
 	home_position = _record_position("initial_position", position)
 	health = float(record.get("current_health", 42.0))
+	telegraph_turns = int(record.get("telegraph_turns", 0))
+	windup = 1.0 if telegraph_turns > 0 else 0.0
 	if bool(record.get("is_elite", false)): detection_range = 256.0
 
 func _ready() -> void:
@@ -70,113 +67,76 @@ func _ready() -> void:
 	_sync_record()
 
 func _process(delta: float) -> void:
-	var game := get_parent()
-	if game != null and (bool(game.get("paused")) or not bool(game.get("running")) or bool(game.get("game_over"))): return
-	if dead or not is_instance_valid(target) or not is_instance_valid(dungeon): return
+	if dead: return
+	# Wall-clock time is visual only. Logical AI advances only in perform_turn_action().
 	target_pulse += delta
-	cooldown = maxf(0.0, cooldown - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
-	if windup > 0.0:
-		windup -= delta
-		if windup <= 0.0 and global_position.distance_to(target.global_position) <= attack_range + 12.0 and dungeon.has_line_of_sight(dungeon.to_local(global_position), dungeon.to_local(target.global_position)):
-			state = State.ATTACK
-			if target.has_method("take_damage"): target.take_damage(damage)
-			cooldown = 1.1
-			attack_timer = 0.45
-		_sync_record()
-		queue_redraw()
-		return
-	if attack_timer > 0.0:
-		attack_timer -= delta
-		if attack_timer <= 0.0: state = State.CHASE
-	update_timer -= delta
-	separation_timer -= delta
-	if update_timer <= 0.0:
-		update_timer = 0.55 if global_position.distance_to(target.global_position) < 420.0 else 0.9
-		_update_ai_state()
-	var move_direction := Vector2.ZERO
-	if state == State.CHASE or state == State.RETURN or state == State.PATROL:
-		move_direction = _path_direction()
-	if move_direction.length_squared() > 0.001:
-		var before := global_position
-		var step := move_direction * speed * delta
-		if dungeon.is_world_position_walkable(dungeon.to_local(global_position + step)):
-			global_position += step
-		if separation_timer <= 0.0:
-			separation_timer = 0.28
-			_separate_from_neighbors()
-		if global_position.distance_to(before) > 0.2: _sync_record()
 	queue_redraw()
 
-func _update_ai_state() -> void:
-	var to_player := target.global_position - global_position
-	var distance := to_player.length()
-	var leash := 440.0
-	var visible_to_player := distance <= detection_range and dungeon.has_line_of_sight(dungeon.to_local(global_position), dungeon.to_local(target.global_position))
-	if visible_to_player:
-		lost_target_timer = 0.0
-		last_seen_target_position = target.global_position
-		state = State.ALERT
-		if distance <= attack_range:
+func perform_turn_action() -> Variant:
+	if dead or not is_instance_valid(target) or not is_instance_valid(dungeon): return null
+	if skip_next_action:
+		skip_next_action = false
+		return null
+	var distance := global_position.distance_to(target.global_position)
+	var has_sight := distance <= detection_range and dungeon.has_line_of_sight(dungeon.to_local(global_position), dungeon.to_local(target.global_position))
+	if telegraph_turns > 0:
+		telegraph_turns = 0
+		windup = 0.0
+		if distance <= attack_range + 12.0 and has_sight:
 			state = State.ATTACK
-			if cooldown <= 0.0 and windup <= 0.0: windup = 0.82 if archetype == "cultist" else (0.58 if archetype == "guard" else 0.34)
-		elif distance <= leash:
-			state = State.CHASE
-			_rebuild_path(last_seen_target_position)
-		else:
-			state = State.RETURN
-			_rebuild_path(home_position)
-		return
-	if state == State.CHASE or state == State.ALERT or state == State.ATTACK:
-		lost_target_timer += update_timer + 0.22
-		if distance > leash or lost_target_timer >= 1.5:
-			state = State.RETURN
-			_rebuild_path(home_position)
-		else:
-			state = State.CHASE
-			_rebuild_path(last_seen_target_position)
-	elif state == State.RETURN:
-		if global_position.distance_to(home_position) <= 12.0:
-			state = State.IDLE
-			route.clear()
-			waypoint_index = 0
+			var timer := get_tree().create_timer(0.12)
+			timer.timeout.connect(func():
+				if not dead and is_instance_valid(target) and global_position.distance_to(target.global_position) <= attack_range + 12.0 and dungeon.has_line_of_sight(dungeon.to_local(global_position), dungeon.to_local(target.global_position)):
+					target.take_damage(damage)
+				state = State.CHASE
+				_sync_record()
+			)
+			return timer.timeout
+		state = State.CHASE
+		return null
+	if not has_sight:
+		state = State.IDLE
+		return null
+	last_seen_target_position = target.global_position
+	if distance <= attack_range + 12.0:
+		state = State.ATTACK
+		telegraph_turns = 1
+		windup = 1.0
 		_sync_record()
-
-func _rebuild_path(destination: Vector2) -> void:
-	route = dungeon.get_world_path(dungeon.to_local(global_position), dungeon.to_local(destination))
-	waypoint_index = 0
-
-func _path_direction() -> Vector2:
-	if route.is_empty() or waypoint_index >= route.size(): return Vector2.ZERO
-	var waypoint := dungeon.to_global(route[waypoint_index])
-	while waypoint_index < route.size() - 1 and global_position.distance_to(waypoint) <= 18.0:
-		waypoint_index += 1
-		waypoint = dungeon.to_global(route[waypoint_index])
-	if global_position.distance_to(waypoint) <= 10.0:
-		if state == State.RETURN:
-			state = State.IDLE
-		route.clear()
-		return Vector2.ZERO
-	return global_position.direction_to(waypoint)
-
-func _separate_from_neighbors() -> void:
-	if not nearby_provider.is_valid(): return
-	var neighbors: Array = nearby_provider.call(global_position, 46.0)
-	for other in neighbors:
-		if other == self or not is_instance_valid(other) or other.dead: continue
-		var away: Vector2 = global_position - other.global_position
-		var distance := away.length()
-		if distance > 0.0 and distance < 46.0:
-			var push := away / distance * (46.0 - distance) * 0.18
-			var candidate := global_position + push
-			if dungeon.is_world_position_walkable(dungeon.to_local(candidate)): global_position = candidate
+		queue_redraw()
+		return null
+	state = State.CHASE
+	var path := dungeon.get_world_path(dungeon.to_local(global_position), dungeon.to_local(target.global_position))
+	if path.is_empty(): return null
+	var next_local: Vector2 = path[0]
+	for point: Vector2 in path:
+		if dungeon.to_global(point).distance_to(global_position) > 5.0:
+			next_local = point
+			break
+	var destination := dungeon.to_global(next_local)
+	if destination.distance_to(global_position) > 34.0: return null
+	if not dungeon.is_world_position_walkable(dungeon.to_local(destination)): return null
+	var nearby: Array = nearby_provider.call(destination, 20.0) if nearby_provider.is_valid() else []
+	for other in nearby:
+		if other != self and is_instance_valid(other) and not other.dead and other.global_position.distance_to(destination) < 20.0: return null
+	var previous_position := global_position
+	global_position = destination
+	_sync_record()
+	art.position = previous_position - destination
+	var tween := create_tween()
+	tween.tween_property(art, "position", Vector2.ZERO, 0.10).set_trans(Tween.TRANS_SINE)
+	return tween.finished
 
 func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	if dead: return
 	health -= amount
 	hit_flash = 0.14
-	var pushed := global_position + knockback
-	if dungeon.is_world_position_walkable(dungeon.to_local(pushed)): global_position = pushed
+	if is_instance_valid(art) and knockback.length_squared() > 0.01:
+		var home := art.position
+		var reaction := create_tween()
+		reaction.tween_property(art, "position", home + knockback * 0.45, 0.045)
+		reaction.tween_property(art, "position", home, 0.075)
 	_sync_record()
 	if health <= 0.0:
 		dead = true
@@ -196,6 +156,7 @@ func _sync_record(is_dead: bool = false) -> void:
 	record["current_health"] = maxf(0.0, health)
 	record["is_alive"] = not is_dead
 	record["current_state"] = _state_name()
+	record["telegraph_turns"] = telegraph_turns
 
 func _record_position(key: String, fallback: Vector2) -> Vector2:
 	var value: Variant = record.get(key, null)
@@ -216,7 +177,7 @@ func _draw() -> void:
 			var axis := Vector2.RIGHT.rotated(float(index) * TAU / 4.0)
 			draw_line(Vector2(0,38) + axis * 22.0, Vector2(0,38) + axis * 29.0, Color(0.88,0.68,0.38,0.96), 2.0, true)
 	if windup > 0.0:
-		var ratio := 1.0 - windup / 0.48
+		var ratio := 0.78
 		draw_arc(Vector2(0,-18), 30.0, -PI*0.85, -PI*0.15, 24, Color(1.0,0.25+ratio*0.4,0.18,0.85), 3.0, true)
 	var maximum := float(record.get("maximum_health", 42.0)) if not record.is_empty() else 42.0
 	var w := 42.0

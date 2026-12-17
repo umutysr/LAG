@@ -69,7 +69,6 @@ var ability_cooldowns: Dictionary = {}
 var running := false
 var paused := false
 var game_over := false
-var attack_trail: Node2D
 var old_y := 0.0
 var ability_animation_profiles: Dictionary = {}
 var ability_animation_id := ""
@@ -99,6 +98,10 @@ var attack_waiting_projectile := false
 var attack_action_active := false
 var auto_walk := false
 var attack_after_approach := false
+var pending_player_command: Dictionary = {}
+var manual_escape_step := false
+enum HeroVisualState { IDLE, MOVING, ATTACKING, CASTING, HIT_REACTION, DYING, DEAD }
+var hero_visual_state := HeroVisualState.IDLE
 var ability_cooldown_started_id := ""
 var dash_used_this_action := false
 var _light_update_elapsed := 0.0
@@ -227,11 +230,6 @@ func _build_player() -> void:
     navigation.destination_rejected.connect(func(_position: Vector2):
         if is_instance_valid(status_label): _show_status("BU NOKTAYA YÜRÜNEMİYOR", Color(0.91,0.55,0.43))
     )
-    attack_trail = Node2D.new()
-    attack_trail.set_script(preload("res://scripts/attack_trail.gd"))
-    attack_trail.z_index = 10
-    player.add_child(attack_trail)
-    attack_trail.hide()
 
 func _build_dungeon_lights() -> void:
     var gradient := Image.create(128,128,false,Image.FORMAT_RGBA8)
@@ -424,9 +422,11 @@ func _process(delta: float) -> void:
     _tick_passive_animation(delta)
     _tick_basic_attack_visual(delta)
     hit_reaction_time = maxf(0.0, hit_reaction_time - delta)
+    if hit_reaction_time <= 0.0 and hero_visual_state == HeroVisualState.HIT_REACTION:
+        hero_visual_state = HeroVisualState.IDLE
+        hero_animation_controller.finish_action()
     if attack_duration > 0.0:
         attack_duration = maxf(0.0, attack_duration - delta)
-        if attack_duration <= 0.0: attack_trail.hide()
     dash_time = maxf(0.0, dash_time - delta)
     _update_hero_animation()
     if GameState.has_active_run() and save_timer >= 4.0:
@@ -455,17 +455,33 @@ func _tick_basic_attack_visual(delta: float) -> void:
     if not attack_action_active: return
     attack_animation_time -= delta
     if not attack_contact_done and hero_sprite.animation == attack_expected_animation and hero_sprite.frame >= attack_contact_frame:
-        attack_contact_done = true
-        if pending_attack_profile.get("projectile", "").is_empty():
-            _apply_basic_damage(pending_attack_enemy, pending_attack_profile)
-        else:
-            attack_waiting_projectile = _spawn_combat_projectile(pending_attack_enemy, pending_attack_profile)
-    if ((hero_sprite.animation == attack_expected_animation and not hero_sprite.is_playing()) or attack_animation_time < -0.25) and not attack_waiting_projectile:
+        _resolve_basic_attack_contact()
+    var clip_finished := hero_sprite.animation == attack_expected_animation and not hero_sprite.is_playing()
+    var watchdog_expired := attack_animation_time < -1.0
+    if (clip_finished or watchdog_expired) and not attack_waiting_projectile:
+        # A renderer hiccup or interrupted AnimatedSprite must not silently eat
+        # an already accepted turn before its impact event has resolved.
+        if not attack_contact_done:
+            _resolve_basic_attack_contact()
+            if attack_waiting_projectile: return
         _complete_basic_attack_action()
+
+func _resolve_basic_attack_contact() -> void:
+    if attack_contact_done: return
+    attack_contact_done = true
+    if pending_attack_profile.get("projectile", "").is_empty():
+        _apply_basic_damage(pending_attack_enemy, pending_attack_profile)
+    else:
+        attack_waiting_projectile = _spawn_combat_projectile(pending_attack_enemy, pending_attack_profile)
 
 func _complete_basic_attack_action() -> void:
     if not attack_action_active: return
     attack_action_active = false
+    attack_duration = 0.0
+    hero_visual_state = HeroVisualState.IDLE
+    hero_animation_controller.finish_action()
+    if is_instance_valid(combat_controller):
+        combat_controller.state = LAGCombatController.CombatState.FACE_TARGET if combat_controller.target_is_valid() else LAGCombatController.CombatState.IDLE
     pending_attack_enemy = null
     pending_attack_profile.clear()
     player_action_animation_finished.emit()
@@ -484,7 +500,7 @@ func _is_player_position_walkable(world_position: Vector2) -> bool:
     return dungeon.is_world_position_walkable(dungeon.to_local(world_position))
 
 func _update_hero_animation() -> void:
-    if attack_action_active or attack_duration > 0.0 or hit_reaction_time > 0.0 or not ability_animation_id.is_empty():
+    if hero_visual_state in [HeroVisualState.ATTACKING, HeroVisualState.CASTING, HeroVisualState.HIT_REACTION, HeroVisualState.DYING, HeroVisualState.DEAD]:
         equipment_attachment.apply_pose(hero_animation_controller.active_clip, hero_animation_controller.active_direction, hero_sprite.frame)
         return
     var direction := "s"
@@ -498,9 +514,12 @@ func _update_hero_animation() -> void:
     elif angle >= -5*PI/8 and angle < -3*PI/8: direction = "n"
     else: direction = "ne"
     if dash_time > 0.0:
+        hero_visual_state = HeroVisualState.MOVING
         hero_animation_controller.play_run(direction)
     else:
-        hero_animation_controller.play_locomotion(direction, move_dir.length() > 0.12, 165.0 * move_dir.length())
+        var moving := move_dir.length() > 0.12
+        hero_visual_state = HeroVisualState.MOVING if moving else HeroVisualState.IDLE
+        hero_animation_controller.play_locomotion(direction, moving, 165.0 * move_dir.length())
     equipment_attachment.apply_pose(hero_animation_controller.active_clip, direction, hero_sprite.frame)
 
 func _locomotion_animation(direction: String) -> String:
@@ -551,21 +570,30 @@ func _unhandled_input(event: InputEvent) -> void:
         _handle_world_tap(_viewport_to_world(viewport_position))
 
 func _handle_world_tap(world_position: Vector2) -> void:
-    if not running or paused or game_over or not turn_manager.is_waiting(): return
+    if not running or paused or game_over: return
+    if not turn_manager.is_waiting():
+        _queue_player_command(world_position)
+        return
+    _resolve_world_tap(world_position)
+
+func _queue_player_command(world_position: Vector2) -> void:
+    var selected := TARGET_SELECTOR.select_at(world_position, player, enemy_nodes, dungeon)
+    pending_player_command = {"kind": "enemy", "enemy_id": str(selected.record.get("enemy_id", ""))} if is_instance_valid(selected) else {"kind": "world", "position": world_position}
+    # Keep the executing attack's captured target/profile intact; only cancel its
+    # follow-up intent and navigation. The last tap replaces this single slot.
+    auto_walk = false
+    attack_after_approach = false
+    manual_escape_step = false
+    stairs_requested = false
+    navigation.cancel_movement()
+    combat_controller.clear_target()
+    if not attack_action_active and ability_animation_id.is_empty():
+        move_dir = Vector2.ZERO
+
+func _resolve_world_tap(world_position: Vector2) -> void:
     var selected := TARGET_SELECTOR.select_at(world_position, player, enemy_nodes, dungeon)
     if is_instance_valid(selected):
-        stairs_requested = false
-        auto_walk = false
-        navigation.cancel_movement()
-        combat_controller.select_target(selected)
-        if combat_controller.in_attack_range():
-            turn_manager.submit("attack", Callable(self, "_perform_target_attack"))
-        else:
-            var attack_position := combat_controller.best_approach_position()
-            if attack_position != Vector2.ZERO and navigation.request_move_to(attack_position):
-                attack_after_approach = true
-                auto_walk = true
-                _continue_auto_walk()
+        _command_attack_target(selected)
         return
     combat_controller.clear_target()
     var tapped_pickup: Node2D
@@ -580,16 +608,39 @@ func _handle_world_tap(world_position: Vector2) -> void:
         if tapped_pickup.global_position.distance_to(player.global_position) < 38.0:
             turn_manager.submit("pickup", func(): return bool(tapped_pickup.call("collect_now")))
         else:
+            manual_escape_step = _visible_threat_nearby()
             auto_walk = navigation.request_move_to(tapped_pickup.global_position)
             _continue_auto_walk()
     elif world_position.distance_to(dungeon.to_global(dungeon.stairs_position)) <= 40.0:
         stairs_requested = true
+        manual_escape_step = _visible_threat_nearby()
         auto_walk = navigation.request_move_to(dungeon.to_global(dungeon.stairs_position))
         _continue_auto_walk()
     else:
         stairs_requested = false
         attack_after_approach = false
+        manual_escape_step = _visible_threat_nearby()
         auto_walk = navigation.request_move_to(world_position)
+        _continue_auto_walk()
+
+func _command_attack_target(selected: DungeonEnemy) -> void:
+    if not is_instance_valid(selected) or selected.dead: return
+    stairs_requested = false
+    manual_escape_step = false
+    auto_walk = false
+    attack_after_approach = false
+    navigation.cancel_movement()
+    move_dir = Vector2.ZERO
+    combat_controller.select_target(selected)
+    if combat_controller.in_attack_range():
+        facing = player.global_position.direction_to(selected.global_position)
+        _update_hero_animation()
+        turn_manager.submit("attack", Callable(self, "_perform_target_attack"))
+        return
+    var attack_position := combat_controller.best_approach_position()
+    if attack_position != Vector2.ZERO and navigation.request_move_to(attack_position):
+        attack_after_approach = true
+        auto_walk = true
         _continue_auto_walk()
 
 func _viewport_to_world(viewport_position: Vector2) -> Vector2:
@@ -601,11 +652,29 @@ func _attack() -> void:
 
 func _perform_target_attack() -> Variant:
     if not combat_controller.target_is_valid() or not combat_controller.in_attack_range(): return false
-    if not combat_controller.attack_once(): return false
     pending_attack_enemy = combat_controller.target
     pending_attack_profile = combat_controller.current_profile()
     facing = player.global_position.direction_to(pending_attack_enemy.global_position)
-    var timing := _begin_combat_visual(str(pending_attack_profile.get("animation", "unarmed")))
+    var direction := _hero_direction()
+    var animation_type := str(pending_attack_profile.get("animation", "unarmed"))
+    var next_combo := mini(3, combo_stage + 1) if combo_window > 0.0 else 1
+    if not hero_animation_controller.can_play_attack(animation_type, next_combo, direction):
+        pending_attack_enemy = null
+        pending_attack_profile.clear()
+        combat_controller.state = LAGCombatController.CombatState.FACE_TARGET
+        return false
+    if not combat_controller.attack_once(): return false
+    navigation.cancel_movement()
+    auto_walk = false
+    attack_after_approach = false
+    manual_escape_step = false
+    move_dir = Vector2.ZERO
+    var timing := _begin_combat_visual(animation_type)
+    if timing.is_empty():
+        pending_attack_enemy = null
+        pending_attack_profile.clear()
+        combat_controller.state = LAGCombatController.CombatState.FACE_TARGET
+        return false
     attack_contact_frame = int(timing.get("event_frame", 6))
     attack_expected_animation = str(timing.get("animation", "")) + "_" + _hero_direction()
     attack_animation_time = float(timing.get("duration", 0.8))
@@ -622,6 +691,9 @@ func _request_manual_step(direction: Vector2) -> void:
     var cell := Vector2(roundf(player.global_position.x / tile), roundf(player.global_position.y / tile))
     var destination := (cell + direction) * tile + Vector2.ONE * tile * 0.5
     if _is_player_position_walkable(destination):
+        if not turn_manager.is_waiting():
+            _queue_player_command(destination)
+            return
         navigation.request_move_to(destination)
         turn_manager.submit("move", Callable(self, "_perform_navigation_step"))
 
@@ -635,6 +707,7 @@ func _perform_navigation_step() -> Variant:
     if player.global_position.distance_to(destination) > float(dungeon.TILE) * 1.5: return false
     if not _is_player_position_walkable(destination): navigation.cancel_movement(); return false
     move_dir = player.global_position.direction_to(destination)
+    hero_visual_state = HeroVisualState.MOVING
     facing = move_dir
     var tween := player.create_tween()
     tween.tween_property(player, "global_position", destination, 0.13).set_trans(Tween.TRANS_SINE)
@@ -653,22 +726,49 @@ func _continue_auto_walk() -> void:
         auto_walk = false
         attack_after_approach = false
         navigation.cancel_movement()
+        move_dir = Vector2.ZERO
+        _update_hero_animation()
         return
-    if _visible_threat_nearby(): auto_walk = false; return
+    var threat_nearby := _visible_threat_nearby()
+    if threat_nearby and not manual_escape_step:
+        auto_walk = false
+        navigation.cancel_movement()
+        move_dir = Vector2.ZERO
+        _update_hero_animation()
+        return
+    if not threat_nearby: manual_escape_step = false
     if attack_after_approach and combat_controller.target_is_valid() and combat_controller.in_attack_range():
         auto_walk = false
         attack_after_approach = false
+        navigation.cancel_movement()
+        move_dir = Vector2.ZERO
+        facing = player.global_position.direction_to(combat_controller.target.global_position)
+        _update_hero_animation()
         turn_manager.submit("attack", Callable(self, "_perform_target_attack"))
         return
     if not navigation.active:
         auto_walk = false
+        move_dir = Vector2.ZERO
+        _update_hero_animation()
         if attack_after_approach and combat_controller.target_is_valid():
             var pos := combat_controller.best_approach_position()
             if pos != Vector2.ZERO and navigation.request_move_to(pos): auto_walk = true; _continue_auto_walk()
         return
-    turn_manager.submit("move", Callable(self, "_perform_navigation_step"))
+    var escape_step := manual_escape_step and threat_nearby
+    var accepted := turn_manager.submit("move", Callable(self, "_perform_navigation_step"))
+    if accepted and escape_step: manual_escape_step = false
 
 func _on_turn_finished(_number: int) -> void:
+    if not pending_player_command.is_empty():
+        var command := pending_player_command
+        pending_player_command = {}
+        if str(command.get("kind", "")) == "enemy":
+            var target := get_enemy_by_id(str(command.get("enemy_id", "")))
+            if is_instance_valid(target) and TARGET_SELECTOR.is_visible_target(target, player, dungeon):
+                _command_attack_target(target)
+        else:
+            _resolve_world_tap(command.get("position", Vector2.ZERO))
+        return
     if _collect_adjacent_pickup(): return
     if auto_walk: _continue_auto_walk()
     _check_stairs_arrival()
@@ -764,15 +864,10 @@ func _begin_combat_visual(animation_type: String) -> Dictionary:
     if combo_window <= 0.0: combo_stage = 1
     else: combo_stage = mini(3, combo_stage + 1)
     var attack_timing := hero_animation_controller.begin_attack(animation_type, combo_stage, _hero_direction())
-    attack_duration = float(attack_timing.get("event_time", 0.30)) + float(attack_timing.get("recovery", 0.25))
+    if attack_timing.is_empty(): return {}
+    hero_visual_state = HeroVisualState.ATTACKING
+    attack_duration = float(attack_timing.get("duration", 0.8))
     equipment_attachment.apply_pose(hero_animation_controller.active_clip, _hero_direction(), hero_sprite.frame)
-    if animation_type == "archer" or animation_type == "mage":
-        attack_trail.hide()
-    else:
-        attack_trail.show()
-        attack_trail.rotation = facing.angle()
-        attack_trail.scale = Vector2.ONE * (1.0 + combo_stage * 0.06)
-        attack_trail.set("strength", combo_stage)
     combo_window = 0.85
     return attack_timing
 
@@ -811,7 +906,7 @@ func _apply_basic_damage(enemy: DungeonEnemy, profile: Dictionary) -> void:
     var amount := maxf(1.0, float(rolled[0]) - float(enemy.defense))
     var knockback := player.global_position.direction_to(enemy.global_position) * (9.0 if not bool(rolled[1]) else 15.0)
     enemy.take_damage(amount, knockback)
-    _impact(enemy.global_position, bool(rolled[1]))
+    _impact(enemy.global_position, str(profile.get("kind", "unarmed")) == "great_sword", bool(rolled[1]))
     _show_damage_number(enemy.global_position, amount, bool(rolled[1]))
     _emit_combat_hit_events(profile)
 
@@ -835,7 +930,7 @@ func _spawn_combat_projectile(enemy: DungeonEnemy, profile: Dictionary) -> bool:
 func _apply_projectile_damage(enemy: DungeonEnemy, damage: float, critical: bool, projectile_type: String) -> void:
     if not is_instance_valid(enemy) or enemy.dead: return
     enemy.take_damage(damage, player.global_position.direction_to(enemy.global_position) * 5.0)
-    _impact(enemy.global_position, critical)
+    _impact(enemy.global_position, false, critical)
     _show_damage_number(enemy.global_position, damage, critical)
     var profile := _equipped_weapon_definition()
     _emit_combat_hit_events(WEAPON_PROFILE.from_equipment(profile, GameState.stat_totals()))
@@ -989,6 +1084,7 @@ func _start_active_ability_animation(ability_id: String) -> bool:
     var hero_timing: Dictionary = hero_animation_controller.begin_ability(ability_id, _hero_direction(), str(weapon_profile.get("animation", "unarmed")))
     if hero_timing.is_empty(): return false
     ability_animation_id = ability_id
+    hero_visual_state = HeroVisualState.CASTING
     ability_animation_elapsed = 0.0
     ability_animation_event_time = float(timing.get("event_ms", 220)) / 1000.0
     ability_animation_end_time = float(hero_timing.get("duration", 0.8))
@@ -1005,6 +1101,8 @@ func _tick_active_ability_animation(delta: float) -> void:
     if ability_animation_elapsed >= ability_animation_end_time + 0.25 or (hero_sprite.animation == hero_animation_controller.active_clip and not hero_sprite.is_playing()):
         ability_animation_id = ""
         ability_animation_elapsed = 0.0
+        hero_visual_state = HeroVisualState.IDLE
+        hero_animation_controller.finish_action()
         _update_hero_animation()
         player_action_animation_finished.emit()
 
@@ -1222,6 +1320,9 @@ func _advance_floor() -> void:
     turn_manager.reset_floor_queue()
     attack_after_approach = false
     auto_walk = false
+    pending_player_command.clear()
+    manual_escape_step = false
+    move_dir = Vector2.ZERO
     _create_or_load_floor(floor_number,false)
     navigation.cancel_movement()
     invulnerable = 1.0
@@ -1280,6 +1381,12 @@ func _emit_passive_event(event_id: String) -> void:
 func _start_run(seed_value: int = -1) -> void:
     _clear_modal()
     navigation.cancel_movement()
+    pending_player_command.clear()
+    manual_escape_step = false
+    attack_after_approach = false
+    auto_walk = false
+    hero_visual_state = HeroVisualState.IDLE
+    hero_animation_controller.finish_action()
     GameState.begin_new_run(seed_value)
     turn_manager.configure(self)
     turn_effects.restore({})
@@ -1303,6 +1410,13 @@ func _start_run(seed_value: int = -1) -> void:
 func _continue_run() -> void:
     if not GameState.has_active_run(): return
     _clear_modal()
+    pending_player_command.clear()
+    manual_escape_step = false
+    attack_after_approach = false
+    auto_walk = false
+    hero_visual_state = HeroVisualState.IDLE
+    hero_animation_controller.finish_action()
+    move_dir = Vector2.ZERO
     turn_manager.configure(self, GameState.run_data.get("turn_state", {}))
     turn_manager.restore_action_number(int(GameState.run_data.get("turn_state", {}).get("action_number", 0)))
     turn_effects.restore(GameState.run_data.get("turn_effects", {}))
@@ -1333,7 +1447,10 @@ func _toggle_pause() -> void:
 
 func _end_run() -> void:
     _drop_equipped_weapon_visual()
+    pending_player_command.clear()
+    manual_escape_step = false
     if is_instance_valid(hero_animation_controller): hero_animation_controller.set_death(_hero_direction())
+    hero_visual_state = HeroVisualState.DYING
     if is_instance_valid(player): player.visible = true
     if is_instance_valid(combat_controller): combat_controller.clear_target()
     navigation.cancel_movement()
@@ -1377,6 +1494,10 @@ func _drop_equipped_weapon_visual() -> void:
     tween.parallel().tween_property(dropped, "rotation", 0.35, 0.18)
 
 func _return_to_menu() -> void:
+    pending_player_command.clear()
+    manual_escape_step = false
+    attack_after_approach = false
+    auto_walk = false
     if is_instance_valid(combat_controller): combat_controller.clear_target()
     navigation.cancel_movement()
     running = false
@@ -1401,6 +1522,7 @@ func _on_health_changed(value: float, source_direction: Vector2 = Vector2.ZERO) 
     health_bar.value = hp
     if hp < previous_hp and hp > 0.0 and running and not paused:
         hit_reaction_time = 0.58
+        hero_visual_state = HeroVisualState.HIT_REACTION
         hero_animation_controller.set_hit(_direction_for_vector(source_direction) if source_direction.length_squared() > 0.01 else _hero_direction())
     if hp <= 30.0: _emit_passive_event("low_health")
 
@@ -1439,11 +1561,12 @@ func _layout_modal() -> void:
     elif paused: box.position = Vector2((room_size.x-340)*0.5,(room_size.y-290)*0.5)
     else: box.position = Vector2((room_size.x-365)*0.5,(room_size.y-410)*0.5)
 
-func _impact(position: Vector2, heavy: bool) -> void:
+func _impact(position: Vector2, heavy: bool, critical: bool = false) -> void:
     var flash := Node2D.new()
     flash.position = position
     flash.set_script(preload("res://scripts/impact_fx.gd"))
     flash.heavy = heavy
+    flash.critical = critical
     add_child(flash)
 
 func _spawn_afterimage() -> void:

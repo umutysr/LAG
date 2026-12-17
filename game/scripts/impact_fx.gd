@@ -1,16 +1,23 @@
 extends Node2D
 var heavy := false
-var life := 0.17
-func _ready() -> void: queue_redraw()
+var critical := false
+var life := 0.12
+func _ready() -> void:
+    z_index = 12
+    queue_redraw()
 func _process(delta: float) -> void:
     life -= delta
     if life <= 0.0: queue_free()
     queue_redraw()
 func _draw() -> void:
-    var t := 1.0 - life/0.17
-    var radius := (8.0 if heavy else 5.0) + t*(22.0 if heavy else 13.0)
-    var c := Color(1.0,0.76,0.42,1.0-t) if heavy else Color(0.64,0.91,0.94,1.0-t)
-    draw_arc(Vector2.ZERO,radius,0,TAU,18,c,2.0,true)
-    for i in range(5):
-        var a := float(i)*TAU/5.0 + t
-        draw_line(Vector2(cos(a),sin(a))*radius*0.55,Vector2(cos(a),sin(a))*radius*1.25,c,1.5)
+    var t := 1.0 - life / 0.12
+    var color := Color(0.96, 0.78, 0.49, 1.0 - t) if critical else Color(0.80, 0.72, 0.61, 0.92 - t)
+    var reach := (7.0 if heavy else 4.0) * t
+    var count := 5 if heavy else 3
+    for index in range(count):
+        var angle := TAU * float(index) / float(count) + 0.31
+        var axis := Vector2.RIGHT.rotated(angle)
+        var origin := axis * reach * 0.35
+        draw_line(origin, origin + axis * (3.0 if heavy else 2.0), color, 1.2, true)
+        if heavy:
+            draw_line(origin + axis.rotated(0.55) * 1.5, origin + axis * 4.0, Color(0.60, 0.53, 0.44, 0.85 - t), 1.0, true)

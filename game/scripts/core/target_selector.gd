@@ -2,7 +2,6 @@ extends RefCounted
 class_name LAGTargetSelector
 
 const TILE_SIZE := 32.0
-const TAP_TOLERANCE := 58.0
 const MAX_TARGET_DISTANCE := 18.0 * TILE_SIZE
 
 static func select_at(point: Vector2, player: Node2D, enemies: Array, dungeon: LAGDungeonFloor) -> DungeonEnemy:
@@ -14,7 +13,10 @@ static func select_at(point: Vector2, player: Node2D, enemies: Array, dungeon: L
 		if not is_visible_target(enemy, player, dungeon): continue
 		if player.global_position.distance_to(enemy.global_position) > MAX_TARGET_DISTANCE: continue
 		var tap_distance := point.distance_to(enemy.global_position)
-		if tap_distance > TAP_TOLERANCE: continue
+		# Keep touch forgiving while staying within the rendered creature silhouette;
+		# the old fixed 58 px radius made nearby empty floor taps select enemies.
+		var tap_tolerance := maxf(18.0, enemy.target_radius + 8.0)
+		if tap_distance > tap_tolerance: continue
 		if tap_distance < best_distance:
 			best = enemy
 			best_distance = tap_distance

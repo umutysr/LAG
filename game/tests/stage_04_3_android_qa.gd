@@ -8,10 +8,12 @@ const WEAPONS := {
 }
 var game: Node
 var target: DungeonEnemy
+var secondary_target: DungeonEnemy
 var status: Label
 var perf_status: Label
 var perf_elapsed := 0.0
 var metrics_elapsed := 0.0
+var combat_trace_elapsed := 0.0
 var metrics_file: FileAccess
 
 func _exit_tree() -> void:
@@ -31,6 +33,12 @@ func _ready() -> void:
 	_build_controls()
 
 func _process(delta: float) -> void:
+	combat_trace_elapsed += delta
+	if combat_trace_elapsed >= 0.5 and OS.is_debug_build() and is_instance_valid(game):
+		combat_trace_elapsed = 0.0
+		var target_id := str(game.combat_controller.selected_enemy_id) if is_instance_valid(game.combat_controller) else ""
+		var pending := str(game.pending_player_command.get("kind", ""))
+		print("STAGE45_TRACE anim=%s move=(%.2f,%.2f) nav=%s target=%s turn=%s pending=%s" % [game.hero_sprite.animation, game.move_dir.x, game.move_dir.y, str(game.navigation.active), target_id, str(game.turn_manager.state), pending])
 	perf_elapsed += delta
 	metrics_elapsed += delta
 	if perf_elapsed < 0.5 or not is_instance_valid(perf_status):
@@ -72,32 +80,38 @@ func _prepare_target() -> void:
 		push_error("No real dungeon enemy available for QA")
 		return
 	target = game.enemy_nodes[0] as DungeonEnemy
+	secondary_target = game.enemy_nodes[1] as DungeonEnemy if game.enemy_nodes.size() > 1 else null
 	for enemy: DungeonEnemy in game.enemy_nodes:
-		if enemy == target: continue
+		if enemy == target or enemy == secondary_target: continue
 		enemy.queue_free()
 	game.enemy_nodes.clear()
 	game.enemy_nodes.append(target)
+	if is_instance_valid(secondary_target): game.enemy_nodes.append(secondary_target)
 	var directions: Array[Vector2] = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2(1,1), Vector2(-1,1), Vector2(1,-1), Vector2(-1,-1)]
-	var found := false
+	var positions: Array[Vector2] = []
 	for radius in range(2, 8):
 		for direction: Vector2 in directions:
 			var destination: Vector2 = game.player.global_position + direction.normalized() * float(game.dungeon.TILE * radius)
-			if game.dungeon.is_world_position_walkable(game.dungeon.to_local(destination)):
-				target.global_position = destination
-				target.home_position = destination
-				target.visible = true
-				target.health = 1000.0
-				target.record["maximum_health"] = 1000.0
-				target.record["current_health"] = 1000.0
-				target.detection_range = 300.0
-				target.attack_range = 62.0
-				target.damage = 18.0
-				target._sync_record()
-				found = true
-				break
-		if found: break
-	if not found:
-		push_error("Could not locate an accessible walkable QA enemy tile")
+			if not game.dungeon.is_world_position_walkable(game.dungeon.to_local(destination)): continue
+			var separated := true
+			for placed: Vector2 in positions:
+				if placed.distance_to(destination) < 80.0: separated = false
+			if separated: positions.append(destination)
+			if positions.size() >= game.enemy_nodes.size(): break
+		if positions.size() >= game.enemy_nodes.size(): break
+	for index in range(mini(positions.size(), game.enemy_nodes.size())):
+		var fixture: DungeonEnemy = game.enemy_nodes[index]
+		fixture.global_position = positions[index]
+		fixture.home_position = positions[index]
+		fixture.visible = true
+		fixture.health = 1000.0
+		fixture.record["maximum_health"] = 1000.0
+		fixture.record["current_health"] = 1000.0
+		fixture.detection_range = 0.0
+		fixture.attack_range = 62.0
+		fixture.damage = 18.0
+		fixture._sync_record()
+	if positions.size() < game.enemy_nodes.size(): push_error("Could not locate two accessible separated QA enemies")
 	game.call("_rebuild_enemy_spatial_index")
 	game.turn_manager.register_enemies([target])
 	# QA fixture marks the benchmark blade as a one-handed sword only in this

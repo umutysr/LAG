@@ -18,7 +18,12 @@ static func is_boss_floor(floor_number: int) -> bool:
 static func create_floor_state(floor_number: int, floor_seed: int, dungeon: LAGDungeonFloor) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("POPULATION:%d" % floor_seed)
-	var start := dungeon.nearest_room_center(0)
+	var room_start := dungeon.nearest_room_center(0)
+	# Room centers are authored on tile boundaries. Actor movement and AStar
+	# waypoints use tile centers, so spawn the player on the center of the same
+	# walkable cell to avoid a misleading half-tile diagonal before a tap route.
+	var start_cell := Vector2i(floori(room_start.x / dungeon.TILE), floori(room_start.y / dungeon.TILE))
+	var start := Vector2(start_cell * dungeon.TILE) + Vector2.ONE * float(dungeon.TILE) * 0.5
 	var stairs := dungeon.stairs_position
 	var eligible_rooms: Array[int] = []
 	for room_index in range(1, dungeon.rooms.size()):

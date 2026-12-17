@@ -13,6 +13,7 @@ var clip_metadata: Dictionary = {}
 var active_clip := ""
 var active_direction := "s"
 var current_event_frame := -1
+var action_locked := false
 
 func configure(target_sprite: AnimatedSprite2D) -> void:
 	sprite = target_sprite
@@ -63,7 +64,7 @@ func _add_clip(frames: SpriteFrames, clip: String, direction: String, fps: float
 			frames.add_frame(animation_name, load(path) as Texture2D)
 
 func play_locomotion(direction: String, moving: bool, move_speed: float) -> void:
-	if not is_instance_valid(sprite): return
+	if action_locked or not is_instance_valid(sprite): return
 	active_direction = direction if direction in DIRECTIONS else "s"
 	var animation := ("walk_" if moving else "idle_") + active_direction
 	if not sprite.sprite_frames.has_animation(animation): animation = "idle_s"
@@ -72,7 +73,7 @@ func play_locomotion(direction: String, moving: bool, move_speed: float) -> void
 	active_clip = animation
 
 func play_run(direction: String) -> void:
-	if not is_instance_valid(sprite): return
+	if action_locked or not is_instance_valid(sprite): return
 	active_direction = direction if direction in DIRECTIONS else "s"
 	var animation := "run_" + active_direction
 	if not sprite.sprite_frames.has_animation(animation):
@@ -91,6 +92,18 @@ func begin_attack(animation_type: String, combo_stage: int, direction: String) -
 		"archer": clip = "bow_attack"
 		"mage": clip = "staff_attack"
 	return _play_action_clip(clip, direction)
+
+func can_play_attack(animation_type: String, combo_stage: int, direction: String) -> bool:
+	var clip := "unarmed_attack_%d" % clampi(combo_stage, 1, 3)
+	match animation_type:
+		"warrior": clip = "sword_attack_1"
+		"heavy_melee": clip = "heavy_attack_1"
+		"assassin": clip = "dagger_attack_1"
+		"archer": clip = "bow_attack"
+		"mage": clip = "staff_attack"
+	var dir := direction if direction in DIRECTIONS else "s"
+	var animation := clip + "_" + dir
+	return is_instance_valid(sprite) and sprite.sprite_frames.has_animation(animation) and sprite.sprite_frames.get_frame_count(animation) > 0
 
 func begin_ability(ability_id: String, direction: String, animation_type: String) -> Dictionary:
 	var clip := "unarmed_attack_1"
@@ -111,9 +124,13 @@ func _play_action_clip(clip: String, direction: String) -> Dictionary:
 	if not sprite.sprite_frames.has_animation(animation):
 		push_warning("Directional hero clip missing: " + animation)
 		return {}
+	if sprite.sprite_frames.get_frame_count(animation) <= 0:
+		push_warning("Directional hero clip is empty: " + animation)
+		return {}
 	sprite.speed_scale = 1.0
 	sprite.play(animation)
 	active_clip = animation
+	action_locked = true
 	current_event_frame = int(clip_metadata.get(clip + "_*direction", {}).get("release_frame" if clip in ["bow_attack", "staff_attack", "spell_cast"] else "contact_frame", 6))
 	return _timing_for_clip(clip)
 
@@ -143,6 +160,10 @@ func _play_reaction(name: String, direction: String, fps: float) -> void:
 	sprite.speed_scale = fps / sprite.sprite_frames.get_animation_speed(animation)
 	sprite.play(animation)
 	active_clip = animation
+	action_locked = true
+
+func finish_action() -> void:
+	action_locked = false
 
 func current_attachments() -> Dictionary:
 	return LAGHeroVisualProfile.attachments_for(active_direction)

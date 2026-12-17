@@ -19,7 +19,7 @@ static func from_equipment(weapon: Dictionary, totals: Dictionary) -> Dictionary
 	elif tags.has("heavy_melee") or tags.has("sword"):
 		kind = "great_sword" if tags.has("heavy_melee") else "sword"
 		reach_tiles = 2.3 if tags.has("heavy_melee") else 1.8
-		animation_type = "warrior"
+		animation_type = "heavy_melee" if tags.has("heavy_melee") else "warrior"
 	var custom_reach := float(weapon.get("attack_range_tiles", weapon.get("attack_range", 0.0)))
 	if custom_reach > 0.0: reach_tiles = custom_reach
 	if not weapon.is_empty(): damage_scale = float(weapon.get("damage_multiplier", 1.0))

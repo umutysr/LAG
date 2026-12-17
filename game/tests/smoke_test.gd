@@ -19,7 +19,8 @@ func run() -> void:
     target.position = game.player.position + Vector2(16, 0)
     var initial_hp: float = target.health
     game._attack()
-    await create_timer(0.20).timeout
+    # L1 unarmed contact is authored at frame 7 of an 18 fps clip (~0.39 s).
+    await create_timer(0.43).timeout
     if not _check(target.health < initial_hp, "Temas karesi hasar vermedi"): return
     game._attack()
     await create_timer(0.65).timeout

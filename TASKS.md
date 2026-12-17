@@ -30,3 +30,12 @@
 | In progress | Connect passive events to actual gameplay mechanics; synthetic dispatcher coverage passes but some natural trigger producers do not exist yet |
 | Pending | Record and review each ability animation sequence on Android, including audible sound verification |
 | Blocked | Publish REVIEW folder to GitHub; no remote or gh CLI configured in checkout |
+
+
+## Aşama 04 — kısmi
+- [x] Resmi hero referansını projeye al; 8 yön locomotion ve silah stil kliplerini runtime'a bağla.
+- [x] FeetAnchor, gölge hizası, event-time attack clip ve otomatik test ekle.
+- [x] Android production APK build/install/start ve emulator ekranını doğrula.
+- [ ] Android'de gerçek combat test (QA sahnesi beyaz ekran verdi).
+- [ ] 8 yön saldırı/hit/death ve yetenek başına authored body animation.
+- [ ] Tüm kuşanılabilir ekipman katmanlarını animasyonlara entegre et.

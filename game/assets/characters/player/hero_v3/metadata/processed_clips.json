@@ -1,0 +1,233 @@
+{
+  "walk_s": {
+    "source": "art_source/hero/generated/walk_south_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 24,
+    "loop": true,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": true
+  },
+  "walk_n": {
+    "source": "art_source/hero/generated/walk_north_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 24,
+    "loop": true,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": true
+  },
+  "walk_e": {
+    "source": "art_source/hero/generated/walk_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 24,
+    "loop": true,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": true
+  },
+  "walk_se": {
+    "source": "art_source/hero/generated/walk_southeast_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 24,
+    "loop": true,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": true
+  },
+  "walk_ne": {
+    "source": "art_source/hero/generated/walk_northeast_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 24,
+    "loop": true,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": true
+  },
+  "run_s": {
+    "source": "art_source/hero/generated/run_south_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 18,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "run_n": {
+    "source": "art_source/hero/generated/run_north_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 18,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "run_e": {
+    "source": "art_source/hero/generated/run_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 18,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": true
+  },
+  "run_se": {
+    "source": "art_source/hero/generated/run_southeast_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 18,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": true
+  },
+  "run_ne": {
+    "source": "art_source/hero/generated/run_northeast_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 18,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": true
+  },
+  "idle_s": {
+    "source": "art_source/hero/generated/idle_south_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": true,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": true
+  },
+  "unarmed_attack_1_e": {
+    "source": "art_source/hero/generated/unarmed_combo_1_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "unarmed_attack_2_e": {
+    "source": "art_source/hero/generated/unarmed_combo_2_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "unarmed_attack_3_e": {
+    "source": "art_source/hero/generated/unarmed_combo_3_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "sword_attack_1_e": {
+    "source": "art_source/hero/generated/sword_form_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "heavy_attack_1_e": {
+    "source": "art_source/hero/generated/heavy_melee_form_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "dagger_attack_1_e": {
+    "source": "art_source/hero/generated/dagger_form_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "bow_attack_e": {
+    "source": "art_source/hero/generated/bow_cast_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "staff_attack_e": {
+    "source": "art_source/hero/generated/staff_cast_east_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "hit_reaction_s": {
+    "source": "art_source/hero/generated/hit_south_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  },
+  "death_s": {
+    "source": "art_source/hero/generated/death_south_12_pose_sheet.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "mirror_source_for_unarmed_symmetric_direction": false
+  }
+}

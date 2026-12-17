@@ -21,7 +21,7 @@ func run() -> void:
 	if not _check(game.navigation.active, "Left-screen touch did not create a route"): return
 	if not await _wait_for_arrival(game, 180): return
 	if not _check(game.player.global_position.distance_to(left_target) <= 10.0, "Left destination was overshot"): return
-	if not _check(not game.hero_sprite.is_playing(), "Hero did not return to idle after arrival"): return
+	if not _check(game.hero_sprite.animation.begins_with("idle_") and game.hero_sprite.is_playing(), "Hero did not return to the breathing idle loop after arrival"): return
 	_send_touch(game, right_target)
 	if not await _wait_for_arrival(game, 180): return
 	if not _check(game.player.global_position.distance_to(right_target) <= 10.0, "Right destination was overshot"): return

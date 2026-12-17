@@ -42,3 +42,11 @@
 - This test exposed two runtime timing defects: the windup frame was unreachable due to overlapping frame conditions, and short attacks could end before recovery. Phase boundaries now use a non-overlapping windup/contact window and the remaining authored recovery duration.
 - The Android first-floor screenshot was visually inspected at `previews/animation_bible/android/final_build_first_floor.png`. Android audio was not acoustically verified (emulator launched without audio).
 - Still incomplete: shared active prep/follow/recovery body poses; distinct hit geometry/trajectory/environment response for 40 active skills; actual gameplay producers for multiple passive trigger types; complete per-skill Android capture/review. Thus, despite 1000 passing phase checks, the Animation Bible is not fully implemented.
+
+
+## 2026-12-17 — Görev 04 karakter/animasyon üretimi (kısmi)
+- Resmi kullanıcı karakter referansı `art_source/hero/reference/hero_master.png` olarak arşivlendi. Yeni poz üretimi image generation + Pillow sprite processing hattıyla yapıldı; gerçek runtime hero texture/frames `hero_v3` oldu.
+- 12 karelik 8 yön idle/walk/run; 12 ayrı kareli unarmed combo 1–3 ve sword/heavy/dagger/bow/staff/hit/death klipleri eklendi. Saldırı frame olayları weapon profile/combat controller zamanlamasına bağlandı. Ayak pivotu (48,92), 96×96 kanvas ve sabit kök gölgesi kullanılıyor.
+- `./test.sh` geçti: hero visual testi dahil, 1000 seed dungeon, persistent population ve combat regressions. Bazı Godot headless testleri çıkışta ObjectDB/RID/audio leak uyarısı veriyor.
+- Debug APK yeniden üretildi; v2/v3 imza doğrulandı; `emulator-5554` üzerine kuruldu ve production oyunu açıldı. FATAL/ANR/script/parse error taraması boş. Gerçek Android emulator gameplay capture 14.77 sn; cihaz fiziksel değil.
+- Android QA combat scene beyaz ekranla sonuçlandığı için unarmed/yay/asa saldırıları Android'de doğrulanamadı. Bu nedenle görev tamamlandı sayılmaz. Tam sekiz yön saldırı/hit/death, skill başına authored body animation ve equipment sprite layer kapsamı da açık.

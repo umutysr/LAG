@@ -16,3 +16,8 @@ Konseptler elle katmanlanmış animasyon dosyaları değildir; üretilen görsel
 | `previews/inventory/main_inventory.png` | Pixel_10_Pro_XL API 37 Android emülatör ekran yakalaması | Gerçek APK arayüzü; boş ekipman/25 boş slot durumu |
 | `previews/gameplay/equipment_revision_run.png` | Pixel_10_Pro_XL API 37 Android emülatör ekran yakalaması | Gerçek oynanış karesi |
 | `previews/gameplay/LAG_Equipment_Revision.mp4` | Pixel_10_Pro_XL API 37 Android `screenrecord` | 6,08 saniyelik gerçek oyun ekranı; kodlanmış 720×1280 yedek çözünürlük |
+
+| `art_source/hero/reference/hero_master.png` | Kullanıcının bu görevde sağladığı resmi referans | Orijinal PNG aynen saklandı; gameplay sprite olarak doğrudan kullanılmadı |
+| `art_source/hero/generated/*_pose_sheet.png` | Bu oturumda image generation ile özgün poz çizimleri | 12 pozlu yön/aksiyon sayfaları; image reference palet ve kimlik standardı |
+| `game/assets/characters/player/hero_v3/` | Yukarıdaki özgün poz sayfaları | Pillow ile alpha kırpım, ortak 96×96 frame, feet pivot ve sprite atlası; Godot AnimatedSprite2D gerçek runtime |
+| `REVIEW/stage_04/*.gif` | Runtime `hero_v3` frame PNG'leri | GIF önizleme; frame art aynen production kaynaklarından |

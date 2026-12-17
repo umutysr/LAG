@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "coordinate_space": "96x96 frame pixels; FeetAnchor is the player root origin",
+  "default_frame_count": 12,
+  "default_walk_fps": 24,
+  "default_attack_fps": 18,
+  "anchors": {
+    "Head": [48, 18],
+    "Neck": [48, 28],
+    "Chest": [48, 39],
+    "Waist": [48, 54],
+    "LeftHand": [34, 46],
+    "RightHand": [62, 46],
+    "LeftFoot": [39, 87],
+    "RightFoot": [57, 87],
+    "Back": [37, 40],
+    "FeetAnchor": [48, 92]
+  },
+  "equipment_layer_order": ["Back", "Body", "WeaponBack", "WeaponHand", "FrontCloth", "Effects"],
+  "attacks": {
+    "unarmed_attack_1": {"frame_count": 12, "fps": 18, "contact_frame": 7, "release_frame": 7, "recovery_frame": 10},
+    "unarmed_attack_2": {"frame_count": 12, "fps": 18, "contact_frame": 7, "release_frame": 7, "recovery_frame": 10},
+    "unarmed_attack_3": {"frame_count": 12, "fps": 18, "contact_frame": 6, "release_frame": 6, "recovery_frame": 10},
+    "sword_attack_1": {"frame_count": 12, "fps": 18, "contact_frame": 7, "release_frame": 7, "recovery_frame": 10},
+    "heavy_attack_1": {"frame_count": 12, "fps": 15, "contact_frame": 8, "release_frame": 8, "recovery_frame": 11},
+    "dagger_attack_1": {"frame_count": 12, "fps": 21, "contact_frame": 5, "release_frame": 5, "recovery_frame": 10},
+    "bow_attack": {"frame_count": 12, "fps": 18, "contact_frame": 7, "release_frame": 7, "recovery_frame": 10},
+    "staff_attack": {"frame_count": 12, "fps": 18, "contact_frame": 7, "release_frame": 7, "recovery_frame": 10}
+  }
+}

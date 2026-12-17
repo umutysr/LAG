@@ -75,7 +75,7 @@ func tick(delta: float) -> void:
 			state = CombatState.ATTACK_ACTIVE
 			_resolve_contact()
 			state = CombatState.ATTACK_RECOVERY
-			phase_time = 0.17
+			phase_time = float(pending_profile.get("animation_recovery", 0.17))
 	elif state == CombatState.ATTACK_RECOVERY:
 		phase_time -= delta
 		if phase_time <= 0.0:
@@ -95,8 +95,10 @@ func _start_attack_if_ready() -> void:
 	if not _target_is_valid() or not _in_attack_range(): return
 	pending_profile = _current_profile()
 	owner.facing = owner.player.global_position.direction_to(target.global_position)
-	owner._begin_combat_visual(str(pending_profile.get("animation", "unarmed")))
-	phase_time = 0.16
+	var animation_timing: Dictionary = owner._begin_combat_visual(str(pending_profile.get("animation", "unarmed")))
+	pending_profile["animation_windup"] = float(animation_timing.get("event_time", 0.16))
+	pending_profile["animation_recovery"] = float(animation_timing.get("recovery", 0.17))
+	phase_time = float(pending_profile["animation_windup"])
 	cooldown = float(pending_profile.get("interval", 0.72))
 	state = CombatState.ATTACK_PREPARATION
 	owner._emit_passive_event("charge_gained")

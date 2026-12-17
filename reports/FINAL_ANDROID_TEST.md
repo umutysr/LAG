@@ -1,11 +1,10 @@
-# Final Android doğrulaması — 2026-12-16
+# Görev 04 Android doğrulaması
 
-- Hedef: Android Studio sanal cihazı `Pixel_10_Pro_XL`, emulator serial `emulator-5554` (API 37).
-- Paket: `com.umutyasar.lag`; debug APK, Godot 4.7.2 Android export.
-- `./build_android.sh`: APK dışa aktarma, debug imzalama ve Godot export doğrulaması başarılı.
-- 128×128 harita denemesi açılış çizimini uzattığı için geri alındı. Son 100×100 harita/17–20 tile oda APK'sı tekrar dışa aktarıldı, emülatöre kuruldu ve yeni run açıldı. Güncel first-floor ekran görüntüsü ve 10,65 saniyelik gerçek emülatör gameplay kaydı `previews/final_revision/after/` altında.
-- Son kaydın görünen bölümünde player, 5 düşman ve telegraph/atak UI'sı var. `adb logcat` filtresinde bu kontrolde FATAL/ANR/SCRIPT ERROR görülmedi. Fiziksel cihaz ve emulator ses çıkışı doğrulanmadı (AVD sessiz yapılandırma).
-- APK boyutu 36.414.325 byte; SHA-256 `8096f97f562bfda7e07bb7c56acfd5f5508cca0733980b3a8e17e98a09f889b7`; `apksigner verify` v2/v3 başarılı.
-- Fiziksel Android cihazda test yapılmadı.
-- FPS, bellek, gerçek cihaz ses çıkışı, lifecycle save/resume ve uzun oynanış ölçülmedi.
-- Bu build tam içerik/release build değildir. Üretim imza materyali kullanılmadı.
+- Cihaz ortamı: Android Studio emulator `sdk_gphone64_arm64` (emulator-5554); fiziksel cihaz değil.
+- Üretim APK'sı: `builds/android/LAG_04_HeroRework.apk` (42 MB).
+- İmza: apksigner v2 ve v3 doğrulandı.
+- SHA-256: `ea33af9d1e45487cf76f6e88bd84ad124ea7a7f2a1704e73ac56fceedfdce29b`
+- Kurulum: `adb install -r` başarılı. Uygulama başlangıç sahnesi, yeni run ve 1. kat ekranı açıldı; ekran görüntüsü `REVIEW/stage_04/final_android_launch.png`.
+- Son logcat taramasında FATAL EXCEPTION, ANR, Godot SCRIPT ERROR veya Parse Error eşleşmesi yok.
+- Gerçek emulator tap-to-move kaydı 14.769 saniye; `REVIEW/stage_04/android_gameplay.mp4`.
+- Android'de savaş/weapon style dokunma testleri tamamlanmadı. QA sahnesi beyaz ekran verdiği için bu kontrol bloklandı. Fiziksel cihaz testi yok.

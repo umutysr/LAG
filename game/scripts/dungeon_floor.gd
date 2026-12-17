@@ -16,6 +16,7 @@ var map_texture: ImageTexture
 var route_loops := 0
 var navigation := AStarGrid2D.new()
 var stairs_position := Vector2.ZERO
+var trap_visual_elapsed := 0.0
 
 func _init():
 	name = "GeneratedDungeonFloor"
@@ -211,8 +212,12 @@ func _carve_corridor(a: Vector2i, b: Vector2i) -> void:
 func _is_open(cell: Vector2i) -> bool:
 	return floors.has(cell)
 
-func _process(_delta: float) -> void:
-	if not trap_cells.is_empty(): queue_redraw()
+func _process(delta: float) -> void:
+	if trap_cells.is_empty(): return
+	trap_visual_elapsed += delta
+	if trap_visual_elapsed >= 0.10:
+		trap_visual_elapsed = fmod(trap_visual_elapsed, 0.10)
+		queue_redraw()
 
 func is_world_walkable(point: Vector2) -> bool:
 	var c := Vector2i(floori(point.x / TILE), floori(point.y / TILE))

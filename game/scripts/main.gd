@@ -101,6 +101,13 @@ var auto_walk := false
 var attack_after_approach := false
 var ability_cooldown_started_id := ""
 var dash_used_this_action := false
+var _light_update_elapsed := 0.0
+var _last_shadow_position := Vector2(INF, INF)
+var _last_shadow_state := ""
+var _last_debug_state := false
+var _last_hud_hp := -INF
+var _last_hud_mana := -INF
+var _last_discovery_cell := Vector2i(-1, -1)
 
 func _ready() -> void:
     y_sort_enabled = true
@@ -396,12 +403,16 @@ func _show_death() -> void:
     col.add_child(back)
 
 func _process(delta: float) -> void:
-    if is_instance_valid(menu_backdrop): menu_backdrop.visible = not running
-    if is_instance_valid(dungeon): dungeon.visible = running or game_over
-    if is_instance_valid(player): player.visible = running or game_over
-    for light in torch_lights:
-        var phase := float(light.get_meta("flicker_phase"))
-        light.energy = 0.38 + 0.08 * sin(Time.get_ticks_msec()*0.006 + phase)
+    if is_instance_valid(menu_backdrop) and menu_backdrop.visible == running: menu_backdrop.visible = not running
+    if is_instance_valid(dungeon) and dungeon.visible != (running or game_over): dungeon.visible = running or game_over
+    if is_instance_valid(player) and player.visible != (running or game_over): player.visible = running or game_over
+    _light_update_elapsed += delta
+    if _light_update_elapsed >= 0.05:
+        _light_update_elapsed = fmod(_light_update_elapsed, 0.05)
+        var light_time := Time.get_ticks_msec() * 0.006
+        for light in torch_lights:
+            var phase := float(light.get_meta("flicker_phase"))
+            light.energy = 0.38 + 0.08 * sin(light_time + phase)
     if not running or paused or game_over: return
     save_timer += delta
     spatial_timer -= delta
@@ -418,17 +429,27 @@ func _process(delta: float) -> void:
         if attack_duration <= 0.0: attack_trail.hide()
     dash_time = maxf(0.0, dash_time - delta)
     _update_hero_animation()
-    health_bar.value = hp
-    mana_bar.value = mana
-    if GameState.has_active_run():
+    if GameState.has_active_run() and save_timer >= 4.0:
+        save_timer = 0.0
         GameState.run_data["player"] = {"health": hp, "mana": mana, "position": [player.global_position.x, player.global_position.y]}
-        if save_timer >= 4.0:
-            save_timer = 0.0
-            GameState.store_floor_state(floor_state)
-            GameState.save_run()
+        GameState.store_floor_state(floor_state)
+        GameState.save_run()
     if hp <= 0.0: _end_run()
     _check_stairs_arrival()
-    queue_redraw()
+    var shadow_state := "%s:%s:%s" % [running, paused, game_over]
+    var shadow_position := player.position if is_instance_valid(player) else Vector2.ZERO
+    var debug_now := OS.is_debug_build() and (Input.is_key_pressed(KEY_F3) or bool(get_meta("stage43_force_debug", false)))
+    if shadow_position.distance_squared_to(_last_shadow_position) > 0.01 or shadow_state != _last_shadow_state or debug_now != _last_debug_state:
+        _last_shadow_position = shadow_position
+        _last_shadow_state = shadow_state
+        _last_debug_state = debug_now
+        queue_redraw()
+    if hp != _last_hud_hp:
+        health_bar.value = hp
+        _last_hud_hp = hp
+    if mana != _last_hud_mana:
+        mana_bar.value = mana
+        _last_hud_mana = mana
 
 func _tick_basic_attack_visual(delta: float) -> void:
     if not attack_action_active: return
@@ -1011,6 +1032,8 @@ func _resolve_active_ability(ability_id: String) -> void:
 
 func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> void:
     floor_number = clampi(target_floor, 1, FLOOR_MANAGER.TOTAL_FLOORS)
+    _last_discovery_cell = Vector2i(-1, -1)
+    _last_shadow_position = Vector2(INF, INF)
     var floor_seed := FLOOR_MANAGER.floor_seed_for_run(int(GameState.run_data.get("seed", 1)), floor_number)
     var states: Dictionary = GameState.run_data.get("floor_states", {})
     floor_state = states.get(str(floor_number), {})
@@ -1147,10 +1170,12 @@ func _rebuild_enemy_spatial_index() -> void:
 
 func _record_discovered_area() -> void:
     if floor_state.is_empty() or not is_instance_valid(player): return
+    var center := Vector2i(floori(player.global_position.x / 32.0),floori(player.global_position.y / 32.0))
+    if center == _last_discovery_cell: return
+    _last_discovery_cell = center
     var discovered: Array = floor_state.get("discovered_cells", [])
     var known := {}
     for cell: Variant in discovered: known[str(cell)] = true
-    var center := Vector2i(floori(player.global_position.x / 32.0),floori(player.global_position.y / 32.0))
     for y in range(-3,4):
         for x in range(-3,4):
             if Vector2(x,y).length() > 3.5: continue
@@ -1333,17 +1358,23 @@ func _drop_equipped_weapon_visual() -> void:
     if icon_path.is_empty() or not ResourceLoader.exists(icon_path) or not is_instance_valid(player): return
     var texture := load(icon_path) as Texture2D
     if texture == null: return
+    var start_world := player.global_position + Vector2(0.0, -18.0)
+    if is_instance_valid(equipment_attachment) and is_instance_valid(equipment_attachment.visual) and equipment_attachment.visual.visible:
+        start_world = equipment_attachment.to_global(equipment_attachment.visual.position)
+        equipment_attachment.visual.hide()
     var dropped := Sprite2D.new()
     dropped.texture = texture
     dropped.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     dropped.scale = Vector2(0.48, 0.48)
-    dropped.position = player.global_position + Vector2(0.0, -18.0)
+    dropped.position = to_local(start_world)
     dropped.rotation = -0.25
     dropped.z_index = 1
     add_child(dropped)
     var tween := create_tween()
-    tween.tween_property(dropped, "position", player.global_position + Vector2(20.0, 1.0), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-    tween.tween_property(dropped, "rotation", 0.35, 0.32)
+    tween.tween_property(dropped, "position", to_local(player.global_position + Vector2(12.0, -7.0)), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    tween.parallel().tween_property(dropped, "rotation", 0.12, 0.18)
+    tween.tween_property(dropped, "position", to_local(player.global_position + Vector2(20.0, 1.0)), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+    tween.parallel().tween_property(dropped, "rotation", 0.35, 0.18)
 
 func _return_to_menu() -> void:
     if is_instance_valid(combat_controller): combat_controller.clear_target()

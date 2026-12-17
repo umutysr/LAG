@@ -43,6 +43,7 @@ func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D,
 	if bool(record.get("is_elite", false)): detection_range = 256.0
 
 func _ready() -> void:
+	set_process(false)
 	art = Sprite2D.new()
 	var path := "res://assets/enemies/hollow_rat.png"
 	if archetype == "guard": path = "res://assets/enemies/fallen_guard.png"
@@ -67,11 +68,18 @@ func _ready() -> void:
 	_sync_record()
 
 func _process(delta: float) -> void:
-	if dead: return
-	# Wall-clock time is visual only. Logical AI advances only in perform_turn_action().
-	target_pulse += delta
-	hit_flash = maxf(0.0, hit_flash - delta)
-	queue_redraw()
+	if dead:
+		set_process(false)
+		return
+	# Only animate visual states that are visible. Logical AI remains turn-driven.
+	if selected_for_player or telegraph_turns > 0:
+		target_pulse += delta
+		queue_redraw()
+	if hit_flash > 0.0:
+		hit_flash = maxf(0.0, hit_flash - delta)
+		queue_redraw()
+	if not selected_for_player and telegraph_turns <= 0 and hit_flash <= 0.0:
+		set_process(false)
 
 func perform_turn_action() -> Variant:
 	if dead or not is_instance_valid(target) or not is_instance_valid(dungeon): return null
@@ -91,6 +99,7 @@ func perform_turn_action() -> Variant:
 					target.take_damage(damage, target.global_position.direction_to(global_position))
 				state = State.CHASE
 				_sync_record()
+				if not selected_for_player and hit_flash <= 0.0: set_process(false)
 			)
 			return timer.timeout
 		state = State.CHASE
@@ -103,8 +112,9 @@ func perform_turn_action() -> Variant:
 		state = State.ATTACK
 		telegraph_turns = 1
 		windup = 1.0
-		_sync_record()
+		set_process(true)
 		queue_redraw()
+		_sync_record()
 		return null
 	state = State.CHASE
 	var path := dungeon.get_world_path(dungeon.to_local(global_position), dungeon.to_local(target.global_position))
@@ -132,6 +142,7 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	if dead: return
 	health -= amount
 	hit_flash = 0.14
+	set_process(true)
 	if is_instance_valid(art) and knockback.length_squared() > 0.01:
 		var home := art.position
 		var reaction := create_tween()
@@ -148,6 +159,7 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 
 func set_targeted(value: bool) -> void:
 	selected_for_player = value
+	set_process(value or telegraph_turns > 0 or hit_flash > 0.0)
 	queue_redraw()
 
 func _sync_record(is_dead: bool = false) -> void:

@@ -214,5 +214,9 @@ func _find_instance(instance_id: String) -> Dictionary:
 
 func _load_path(path: String) -> Dictionary:
     if not FileAccess.file_exists(path): return {}
-    var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+    var content := FileAccess.get_file_as_string(path)
+    # Interrupted atomic saves can leave a zero-byte backup. Treat that as an
+    # unavailable fallback, without emitting a JSON parser error at startup.
+    if content.strip_edges().is_empty(): return {}
+    var data: Variant = JSON.parse_string(content)
     return data if data is Dictionary else {}

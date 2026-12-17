@@ -11,8 +11,18 @@ var target: DungeonEnemy
 var status: Label
 var perf_status: Label
 var perf_elapsed := 0.0
+var metrics_elapsed := 0.0
+var metrics_file: FileAccess
+
+func _exit_tree() -> void:
+	if metrics_file != null:
+		metrics_file.close()
 
 func _ready() -> void:
+	if OS.is_debug_build():
+		metrics_file = FileAccess.open("user://stage_04_4_metrics.csv", FileAccess.WRITE)
+		if metrics_file != null:
+			metrics_file.store_line("elapsed_s,fps,process_ms,physics_ms,nodes,objects,draw_calls,render_objects,texture_mib,static_mib,target_distance,target_health")
 	game = MAIN_SCENE.instantiate()
 	add_child(game)
 	await get_tree().process_frame
@@ -22,14 +32,37 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	perf_elapsed += delta
-	if perf_elapsed < 0.5 or not is_instance_valid(perf_status): return
+	metrics_elapsed += delta
+	if perf_elapsed < 0.5 or not is_instance_valid(perf_status):
+		if metrics_elapsed >= 1.0:
+			metrics_elapsed = 0.0
+			_write_metrics()
+		return
 	perf_elapsed = 0.0
 	var fps := Engine.get_frames_per_second()
 	var memory_mb := Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
+	var cpu_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	var draw_calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	var target_state := "hedef yok"
 	if is_instance_valid(target):
 		target_state = "hedef %.0f px · can %.0f" % [game.player.global_position.distance_to(target.global_position), target.health]
-	perf_status.text = "QA · %d FPS · statik %.1f MiB · %s" % [fps, memory_mb, target_state]
+	perf_status.text = "QA · %d FPS · CPU %.1f ms · %d draw · %.1f MiB doku · %s" % [fps, cpu_ms, draw_calls, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, target_state]
+	if metrics_elapsed >= 1.0:
+		metrics_elapsed = 0.0
+		_write_metrics()
+
+func _write_metrics() -> void:
+	if metrics_file == null or not is_instance_valid(game): return
+	var target_distance := -1.0
+	var target_health := -1.0
+	if is_instance_valid(target):
+		target_distance = game.player.global_position.distance_to(target.global_position)
+		target_health = target.health
+	var row := [Time.get_ticks_msec() / 1000.0, Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, target_distance, target_health]
+	var fields: PackedStringArray = []
+	for value: Variant in row: fields.append(str(value))
+	metrics_file.store_line(",".join(fields))
+	metrics_file.flush()
 
 func _prepare_target() -> void:
 	if not OS.is_debug_build():
@@ -85,6 +118,7 @@ func _build_controls() -> void:
 	for pair: Array in [["74 px · baz", 1.0], ["81 px · +10%", 1.1], ["89 px · +20%", 1.2]]:
 		var size_button := Button.new(); size_button.text = pair[0]; size_button.custom_minimum_size = Vector2(82, 25); size_button.add_theme_font_size_override("font_size", 9); size_button.pressed.connect(_set_size.bind(float(pair[1]))); size_row.add_child(size_button)
 	var anchor_button := Button.new(); anchor_button.text = "PİVOT"; anchor_button.custom_minimum_size = Vector2(82, 25); anchor_button.add_theme_font_size_override("font_size", 9); anchor_button.pressed.connect(_toggle_anchor); size_row.add_child(anchor_button)
+	var lifecycle_button := Button.new(); lifecycle_button.text = "20× SAHNE"; lifecycle_button.custom_minimum_size = Vector2(82, 25); lifecycle_button.add_theme_font_size_override("font_size", 9); lifecycle_button.pressed.connect(_run_lifecycle_test); size_row.add_child(lifecycle_button)
 	var damage_test := Button.new(); damage_test.text = "QA · CANI 18'E İNDİR (ÖLÜM TESTİ)"; damage_test.custom_minimum_size = Vector2(220, 25); damage_test.add_theme_font_size_override("font_size", 9); damage_test.pressed.connect(_set_death_test_health); rows.add_child(damage_test)
 	status = Label.new(); status.position = Vector2(14, 239); status.size = Vector2(450, 22); status.text = "QA DÜZENEĞİ · Düşmana dokun, test silahını üstten seç"; status.add_theme_font_size_override("font_size", 10); status.add_theme_color_override("font_color", Color(0.92,0.78,0.48)); layer.add_child(status)
 	perf_status = Label.new(); perf_status.position = Vector2(14, 259); perf_status.size = Vector2(450, 18); perf_status.add_theme_font_size_override("font_size", 8); perf_status.add_theme_color_override("font_color", Color(0.58,0.75,0.78)); layer.add_child(perf_status)
@@ -104,6 +138,39 @@ func _toggle_anchor() -> void:
 	game.set_meta("stage43_force_debug", not bool(game.get_meta("stage43_force_debug", false)))
 	game.queue_redraw()
 	status.text = "F3 pivot/çarpışma/gölge sınırları: %s" % ("açık" if game.get_meta("stage43_force_debug") else "kapalı")
+
+func _run_lifecycle_test() -> void:
+	if not OS.is_debug_build(): return
+	var before_static := Performance.get_monitor(Performance.MEMORY_STATIC)
+	var before_nodes := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+	var csv := FileAccess.open("user://stage_04_4_lifecycle.csv", FileAccess.WRITE)
+	if csv == null:
+		status.text = "Döngü testi kaydı açılamadı"
+		return
+	csv.store_line("cycle,static_mib,node_count,object_count")
+	for cycle in range(1, 21):
+		if is_instance_valid(game): game.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		game = MAIN_SCENE.instantiate()
+		add_child(game)
+		await get_tree().process_frame
+		game.call("_start_run", 44000 + cycle)
+		await get_tree().process_frame
+		game.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		csv.store_line("%d,%.3f,%d,%d" % [cycle, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT))])
+		csv.flush()
+	game = MAIN_SCENE.instantiate()
+	add_child(game)
+	await get_tree().process_frame
+	game.call("_start_run", 43043)
+	_prepare_target()
+	csv.store_line("summary_before,%.3f,%d,%d" % [before_static / 1048576.0, before_nodes, int(Performance.get_monitor(Performance.OBJECT_COUNT))])
+	csv.store_line("summary_after,%.3f,%d,%d" % [Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT))])
+	csv.close()
+	status.text = "20 sahne yükleme/kapatma döngüsü tamamlandı · user://stage_04_4_lifecycle.csv"
 
 func _select_weapon(label: String) -> void:
 	if not is_instance_valid(target): return

@@ -108,10 +108,14 @@ def main() -> None:
         if not atlas_path.exists():
             raise FileNotFoundError(atlas_path)
         atlas = Image.open(atlas_path).convert("RGBA")
-        if atlas.size != (1536, 1024):
+        if clip != "death" and atlas.size != (1536, 1024):
             raise ValueError(f"{filename}: expected 1536x1024, found {atlas.size}")
-        cells = [[atlas.crop((i * 128, row * 128, (i + 1) * 128, (row + 1) * 128)) for i in range(count)] for row in range(8)]
-        hit_atlas = Image.open(SOURCE / "hit_8way_source.png").convert("RGBA") if clip == "death" else None
+        if clip == "death":
+            if atlas.size != (1024, 1536):
+                raise ValueError(f"{filename}: expected 1024x1536 death contact sheet, found {atlas.size}")
+            cells = [[atlas.crop((i * atlas.width // count, row * atlas.height // 8, (i + 1) * atlas.width // count, (row + 1) * atlas.height // 8)) for i in range(count)] for row in range(8)]
+        else:
+            cells = [[atlas.crop((i * 128, row * 128, (i + 1) * 128, (row + 1) * 128)) for i in range(count)] for row in range(8)]
         reference_heights: list[int] = []
         reference_widths: list[int] = []
         for row in cells:
@@ -133,10 +137,7 @@ def main() -> None:
             out_dir.mkdir(parents=True, exist_ok=True)
             for frame_index in range(count):
                 source_cell = cells[row][frame_index]
-                if clip == "death" and frame_index < 9:
-                    assert hit_atlas is not None
-                    source_cell = hit_atlas.crop((frame_index * 128, row * 128, (frame_index + 1) * 128, (row + 1) * 128))
-                make_frame(source_cell, scale, clip == "death" and frame_index < 9).save(out_dir / f"frame_{frame_index:02}.png", optimize=True)
+                make_frame(source_cell, scale, clip == "death").save(out_dir / f"frame_{frame_index:02}.png", optimize=True)
         sheet = Image.new("RGBA", (count * 96, 8 * 96), (11, 17, 28, 255))
         for row, direction in enumerate(DIRECTIONS):
             for frame_index in range(count):

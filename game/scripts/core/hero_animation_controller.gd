@@ -4,6 +4,9 @@ class_name LAGHeroAnimationController
 const ASSET_ROOT := "res://assets/characters/player/hero_v3/"
 const CLIP_METADATA := "res://assets/characters/player/hero_v3/metadata/turnbased_clips.json"
 const DIRECTIONS: Array[String] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
+static var _shared_sprite_frames: SpriteFrames
+static var _shared_clip_metadata: Dictionary = {}
+static var _shared_clip_atlases: Dictionary = {}
 
 var sprite: AnimatedSprite2D
 var clip_metadata: Dictionary = {}
@@ -13,12 +16,14 @@ var current_event_frame := -1
 
 func configure(target_sprite: AnimatedSprite2D) -> void:
 	sprite = target_sprite
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CLIP_METADATA))
-	if parsed is Dictionary:
-		clip_metadata = parsed
-	_build_sprite_frames()
+	if _shared_clip_metadata.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CLIP_METADATA))
+		if parsed is Dictionary: _shared_clip_metadata = parsed
+	clip_metadata = _shared_clip_metadata
+	if _shared_sprite_frames == null: _shared_sprite_frames = _build_sprite_frames()
+	sprite.sprite_frames = _shared_sprite_frames
 
-func _build_sprite_frames() -> void:
+func _build_sprite_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
 	for direction: String in DIRECTIONS:
@@ -30,21 +35,32 @@ func _build_sprite_frames() -> void:
 			_add_clip(frames, clip, direction, fps, false)
 	# Innate casts use the hero's own hand and body poses. No hero_v2 body texture
 	# is inserted into a hero_v3 animation; ability identifiers remain in saves.
-	sprite.sprite_frames = frames
+	return frames
 
 func _add_clip(frames: SpriteFrames, clip: String, direction: String, fps: float, loop: bool) -> void:
 	var animation_name := clip + "_" + direction
+	var atlas_path := ASSET_ROOT + "atlases/" + clip + ".png"
 	var folder := ASSET_ROOT + clip + "/" + direction
-	if not ResourceLoader.exists(folder + "/frame_00.png") or frames.has_animation(animation_name):
+	if frames.has_animation(animation_name):
 		return
+	var use_atlas := ResourceLoader.exists(atlas_path)
+	if not use_atlas and not ResourceLoader.exists(folder + "/frame_00.png"): return
+	if use_atlas and not _shared_clip_atlases.has(clip):
+		_shared_clip_atlases[clip] = ResourceLoader.load(atlas_path, "Texture2D", ResourceLoader.CACHE_MODE_REUSE)
 	frames.add_animation(animation_name)
 	frames.set_animation_loop(animation_name, loop)
 	frames.set_animation_speed(animation_name, fps)
+	var direction_index := DIRECTIONS.find(direction)
 	for index: int in range(12):
-		var path := "%s/frame_%02d.png" % [folder, index]
-		if not ResourceLoader.exists(path):
-			break
-		frames.add_frame(animation_name, load(path) as Texture2D)
+		if use_atlas:
+			var atlas_frame := AtlasTexture.new()
+			atlas_frame.atlas = _shared_clip_atlases[clip] as Texture2D
+			atlas_frame.region = Rect2(index * 96, direction_index * 96, 96, 96)
+			frames.add_frame(animation_name, atlas_frame)
+		else:
+			var path := "%s/frame_%02d.png" % [folder, index]
+			if not ResourceLoader.exists(path): break
+			frames.add_frame(animation_name, load(path) as Texture2D)
 
 func play_locomotion(direction: String, moving: bool, move_speed: float) -> void:
 	if not is_instance_valid(sprite): return

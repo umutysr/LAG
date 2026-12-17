@@ -25,7 +25,7 @@ func configure(player_node: Node2D, dungeon_node: LAGDungeonFloor) -> void:
 	player = player_node
 	dungeon = dungeon_node
 	z_index = 3
-	set_process(true)
+	set_process(false)
 
 func request_move_to(world_position: Vector2) -> bool:
 	if not is_instance_valid(player) or not is_instance_valid(dungeon):
@@ -56,6 +56,7 @@ func request_move_to(world_position: Vector2) -> bool:
 	marker_failed = false
 	marker_elapsed = 0.0
 	global_position = destination
+	set_process(marker_visible or marker_closing)
 	if not active:
 		destination_reached.emit(destination)
 	queue_redraw()
@@ -116,15 +117,20 @@ func _close_marker(failed: bool) -> void:
 		marker_closing = true
 		marker_elapsed = 0.0
 		marker_failed = failed
-	queue_redraw()
+	set_process(marker_visible or marker_closing)
+	if marker_visible: queue_redraw()
 
 func _process(delta: float) -> void:
+	if not marker_visible:
+		set_process(false)
+		return
 	marker_phase += delta
 	if marker_closing and marker_visible:
 		marker_elapsed += delta
 		if marker_elapsed >= MARKER_CLOSE_TIME:
 			marker_visible = false
 			marker_closing = false
+		set_process(marker_visible or marker_closing)
 	queue_redraw()
 
 func _draw() -> void:

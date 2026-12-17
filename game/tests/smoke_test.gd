@@ -41,7 +41,12 @@ func run() -> void:
     if not _check(not ability.is_empty(), "Expected equipment-independent W03 test ability"): return
     if not _check(game._start_active_ability_animation("W03"), "W03 animation did not start"): return
     if not _check(game.hero_animation_controller.active_clip.begins_with("unarmed_attack_"), "W03 did not preserve the hero_v3 body animation"): return
-    if not _check(game.ability_animation_level == 3 and game.hero_sprite.sprite_frames.get_frame_texture(game.hero_sprite.animation, 0).resource_path.contains("hero_v3"), "Ability level or hero_v3 texture was lost"): return
+    var ability_frame: Texture2D = game.hero_sprite.sprite_frames.get_frame_texture(game.hero_sprite.animation, 0)
+    var uses_hero_v3_texture := ability_frame.resource_path.contains("hero_v3")
+    if ability_frame is AtlasTexture:
+        var atlas := (ability_frame as AtlasTexture).atlas
+        uses_hero_v3_texture = atlas != null and atlas.resource_path.contains("hero_v3/atlases/")
+    if not _check(game.ability_animation_level == 3 and uses_hero_v3_texture, "Ability level or hero_v3 texture was lost"): return
     if game.ability_sfx_player.playing:
         await game.ability_sfx_player.finished
     game.ability_sfx_player.stream = null

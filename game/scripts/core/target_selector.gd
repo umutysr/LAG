@@ -1,0 +1,51 @@
+extends RefCounted
+class_name LAGTargetSelector
+
+const TILE_SIZE := 32.0
+const TAP_TOLERANCE := 58.0
+const MAX_TARGET_DISTANCE := 18.0 * TILE_SIZE
+
+static func select_at(point: Vector2, player: Node2D, enemies: Array, dungeon: LAGDungeonFloor) -> DungeonEnemy:
+	var best: DungeonEnemy
+	var best_distance := INF
+	for value in enemies:
+		if not value is DungeonEnemy: continue
+		var enemy := value as DungeonEnemy
+		if not is_visible_target(enemy, player, dungeon): continue
+		if player.global_position.distance_to(enemy.global_position) > MAX_TARGET_DISTANCE: continue
+		var tap_distance := point.distance_to(enemy.global_position)
+		if tap_distance > TAP_TOLERANCE: continue
+		if tap_distance < best_distance:
+			best = enemy
+			best_distance = tap_distance
+	return best
+
+static func is_visible_target(enemy: DungeonEnemy, player: Node2D, dungeon: LAGDungeonFloor) -> bool:
+	return is_instance_valid(enemy) and not enemy.dead and enemy.visible and dungeon.has_line_of_sight(dungeon.to_local(player.global_position), dungeon.to_local(enemy.global_position))
+
+static func can_attack(player_position: Vector2, enemy: DungeonEnemy, weapon_profile: Dictionary, dungeon: LAGDungeonFloor) -> bool:
+	if not is_instance_valid(enemy) or enemy.dead: return false
+	var effective_range := float(weapon_profile.get("range", TILE_SIZE)) + enemy.target_radius
+	return player_position.distance_to(enemy.global_position) <= effective_range and dungeon.has_line_of_sight(dungeon.to_local(player_position), dungeon.to_local(enemy.global_position))
+
+static func best_attack_position(player_position: Vector2, enemy: DungeonEnemy, weapon_profile: Dictionary, navigation: LAGPlayerNavigation, dungeon: LAGDungeonFloor) -> Vector2:
+	var reach: float = float(weapon_profile.get("range", TILE_SIZE))
+	var stand_distance := maxf(8.0, reach)
+	var best := Vector2.ZERO
+	var best_length := INF
+	for ring_scale in [0.99, 0.91, 0.80]:
+		var radius: float = stand_distance * float(ring_scale)
+		for index in range(24):
+			var angle := TAU * float(index) / 24.0
+			var candidate: Vector2 = enemy.global_position + Vector2.RIGHT.rotated(angle) * radius
+			if not dungeon.is_world_position_walkable(dungeon.to_local(candidate)): continue
+			if not dungeon.has_line_of_sight(dungeon.to_local(candidate), dungeon.to_local(enemy.global_position)): continue
+			var path := navigation.calculate_path(candidate)
+			if path.is_empty(): continue
+			var distance := player_position.distance_to(path[0])
+			for i in range(1, path.size()): distance += path[i-1].distance_to(path[i])
+			if distance < best_length:
+				best = candidate
+				best_length = distance
+		if best != Vector2.ZERO: break
+	return best

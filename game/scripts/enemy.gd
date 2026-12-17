@@ -10,6 +10,7 @@ enum State { IDLE, PATROL, ALERT, CHASE, RETURN, ATTACK, DEAD }
 @export var speed := 42.0
 @export var damage := 8.0
 @export var attack_range := 42.0
+@export var defense := 0.0
 var target: Node2D
 var dungeon: LAGDungeonFloor
 var record: Dictionary = {}
@@ -29,6 +30,9 @@ var lost_target_timer := 0.0
 var separation_timer := 0.0
 var detection_range := 192.0
 var last_seen_target_position := Vector2.ZERO
+var target_radius := 22.0
+var selected_for_player := false
+var target_pulse := 0.0
 
 func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D, nearby: Callable) -> void:
 	record = enemy_record
@@ -66,12 +70,15 @@ func _ready() -> void:
 	_sync_record()
 
 func _process(delta: float) -> void:
+	var game := get_parent()
+	if game != null and (bool(game.get("paused")) or not bool(game.get("running")) or bool(game.get("game_over"))): return
 	if dead or not is_instance_valid(target) or not is_instance_valid(dungeon): return
+	target_pulse += delta
 	cooldown = maxf(0.0, cooldown - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
 	if windup > 0.0:
 		windup -= delta
-		if windup <= 0.0 and global_position.distance_to(target.global_position) <= attack_range + 12.0:
+		if windup <= 0.0 and global_position.distance_to(target.global_position) <= attack_range + 12.0 and dungeon.has_line_of_sight(dungeon.to_local(global_position), dungeon.to_local(target.global_position)):
 			state = State.ATTACK
 			if target.has_method("take_damage"): target.take_damage(damage)
 			cooldown = 1.1
@@ -179,6 +186,10 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 		queue_free()
 	queue_redraw()
 
+func set_targeted(value: bool) -> void:
+	selected_for_player = value
+	queue_redraw()
+
 func _sync_record(is_dead: bool = false) -> void:
 	if record.is_empty(): return
 	record["current_position"] = [global_position.x, global_position.y]
@@ -197,6 +208,13 @@ func _state_name() -> String:
 
 func _draw() -> void:
 	_draw_shadow()
+	if selected_for_player:
+		var pulse := 1.0 + sin(target_pulse * 4.0) * 0.04
+		var ring_color := Color(0.72,0.24,0.20,0.88)
+		draw_arc(Vector2(0,38), 26.0 * pulse, 0.0, TAU, 28, ring_color, 2.0, true)
+		for index in range(4):
+			var axis := Vector2.RIGHT.rotated(float(index) * TAU / 4.0)
+			draw_line(Vector2(0,38) + axis * 22.0, Vector2(0,38) + axis * 29.0, Color(0.88,0.68,0.38,0.96), 2.0, true)
 	if windup > 0.0:
 		var ratio := 1.0 - windup / 0.48
 		draw_arc(Vector2(0,-18), 30.0, -PI*0.85, -PI*0.15, 24, Color(1.0,0.25+ratio*0.4,0.18,0.85), 3.0, true)

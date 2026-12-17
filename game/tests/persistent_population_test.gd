@@ -54,7 +54,28 @@ func _test_live_floor(state_node: Node) -> bool:
 		killed_ids.append(str(enemy.record.enemy_id))
 		enemy.take_damage(enemy.health + 1.0)
 	if not _check(game.enemy_nodes.size() == 10 and _alive_count(game.floor_state) == 10,"Five deaths did not reduce the population to ten"): return false
-	game._process(60.0)
+	var paused_enemy: DungeonEnemy = game.enemy_nodes[0]
+	paused_enemy.global_position = game.player.global_position + Vector2(18,0)
+	paused_enemy.attack_range = 80.0
+	paused_enemy.windup = 0.18
+	var frozen_windup := paused_enemy.windup
+	var frozen_hp: float = game.hp
+	game._open_inventory()
+	if not _check(game.paused,"Opening inventory did not pause combat"): return false
+	await create_timer(0.25).timeout
+	if not _check(is_equal_approx(paused_enemy.windup,frozen_windup) and is_equal_approx(game.hp,frozen_hp),"Enemy windup or damage advanced while inventory was open"): return false
+	for child in game.hud.get_children():
+		if child.has_signal("closed"): child.emit_signal("closed")
+	await process_frame
+	paused_enemy.windup = 0.0
+	paused_enemy.cooldown = 10.0
+	paused_enemy.global_position = paused_enemy.home_position
+	for enemy: DungeonEnemy in game.enemy_nodes: enemy.detection_range = 0.0
+	# Advance a scaled minute through Godot's normal process and physics loops.
+	# The player remains in the safe room; remaining enemies cannot see them.
+	Engine.time_scale = 40.0
+	await create_timer(60.0, true, false, false).timeout
+	Engine.time_scale = 1.0
 	if not _check(game.enemy_nodes.size() == 10 and _alive_count(game.floor_state) == 10,"Population respawned during simulated 60 seconds"): return false
 	var damaged: DungeonEnemy = game.enemy_nodes[0]
 	var damaged_id := str(damaged.record.enemy_id)

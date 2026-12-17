@@ -16,13 +16,13 @@ func run() -> void:
     for enemy in game.enemy_nodes: archetypes.append(enemy.archetype)
     if not _check(archetypes.all(func(kind: String): return ["rat","guard","wraith","crawler","cultist"].has(kind)), "Bilinmeyen düşman türü oluştu"): return
     var target = game.enemy_nodes[0]
-    target.position = game.player.position + Vector2(28, -15)
+    target.position = game.player.position + Vector2(16, 0)
     var initial_hp: float = target.health
     game._attack()
-    await create_timer(0.14).timeout
+    await create_timer(0.20).timeout
     if not _check(target.health < initial_hp, "Temas karesi hasar vermedi"): return
     game._attack()
-    await create_timer(0.38).timeout
+    await create_timer(0.65).timeout
     if not _check(game.combo_stage == 2, "Saldırı tamponu ikinci kombo vuruşunu başlatmadı"): return
     var initial_mana: float = game.mana
     game._cast_frost()

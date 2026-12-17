@@ -1,0 +1,4 @@
+case,weapon,range_tiles,range_px,start_distance_px,end_distance_px,moved_px
+unarmed_5_tile_approach,unarmed,1.00,32.0,160.0,46.0,114.0
+bow_15_tile_approach,bow,10.00,320.0,480.0,330.5,149.5
+staff_12_tile_approach,staff,7.00,224.0,384.0,232.2,151.8

@@ -7,6 +7,10 @@ const ABILITY_POSE_DIR := "res://assets/characters/player/hero_v2/abilities/"
 const ABILITY_PROFILES_PATH := "res://resources/catalogs/ability_animation_profiles.json"
 const FLOOR_SCRIPT := preload("res://scripts/dungeon_floor.gd")
 const FLOOR_MANAGER := preload("res://scripts/core/floor_manager.gd")
+const COMBAT_SCRIPT := preload("res://scripts/core/combat_controller.gd")
+const TARGET_SELECTOR := preload("res://scripts/core/target_selector.gd")
+const WEAPON_PROFILE := preload("res://scripts/core/weapon_profile.gd")
+const PROJECTILE_SCRIPT := preload("res://scripts/core/projectile.gd")
 const BG_TEXTURE := preload("res://assets/environments/dungeon/forgotten_dungeon_bg.png")
 const FLOOR_ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
 const WORLD_LIMIT := Vector2(3200.0, 3200.0)
@@ -17,13 +21,16 @@ func _hero_home() -> Vector2:
 var player: Node2D
 var hero_sprite: AnimatedSprite2D
 var navigation: LAGPlayerNavigation
+var combat_controller: LAGCombatController
 var dungeon: LAGDungeonFloor
 var fog_overlay: ColorRect
 var menu_backdrop: TextureRect
 var torch_lights: Array[PointLight2D] = []
 var ambient_player: AudioStreamPlayer
 var ability_sfx_player: AudioStreamPlayer
+var combat_sfx_player: AudioStreamPlayer
 var enemy_nodes: Array[DungeonEnemy] = []
+var projectile_nodes: Array[LAGCombatProjectile] = []
 var loot_nodes: Array[Node2D] = []
 var floor_number := 1
 var floor_state: Dictionary = {}
@@ -45,11 +52,8 @@ var hp := 100.0
 var mana := 100.0
 var kills := 0
 var combo_stage := 0
-var attack_cooldown := 0.0
 var combo_window := 0.0
-var hit_time := -1.0
 var attack_duration := 0.0
-var attack_buffered := false
 var dash_time := 0.0
 var dash_cooldown := 0.0
 var invulnerable := 0.0
@@ -58,7 +62,6 @@ var ability_cooldowns: Dictionary = {}
 var running := false
 var paused := false
 var game_over := false
-var attack_button_down := false
 var attack_trail: Node2D
 var old_y := 0.0
 var ability_animation_profiles: Dictionary = {}
@@ -74,6 +77,7 @@ var passive_animation_elapsed := 0.0
 var passive_animation_duration := 0.0
 var passive_event_last_time: Dictionary = {}
 var passive_move_event_time := 0
+var damage_number_counter := 0
 
 func _ready() -> void:
     y_sort_enabled = true
@@ -128,6 +132,9 @@ func _build_world() -> void:
     ability_sfx_player = AudioStreamPlayer.new()
     ability_sfx_player.volume_db = -7.0
     add_child(ability_sfx_player)
+    combat_sfx_player = AudioStreamPlayer.new()
+    combat_sfx_player.volume_db = -8.0
+    add_child(combat_sfx_player)
 
 func _build_player() -> void:
     player = Node2D.new()
@@ -164,6 +171,8 @@ func _build_player() -> void:
     navigation = NAVIGATION_SCRIPT.new() as LAGPlayerNavigation
     add_child(navigation)
     navigation.configure(player, dungeon)
+    combat_controller = COMBAT_SCRIPT.new() as LAGCombatController
+    combat_controller.configure(self)
     navigation.destination_rejected.connect(func(_position: Vector2):
         if is_instance_valid(status_label): _show_status("BU NOKTAYA YÜRÜNEMİYOR", Color(0.91,0.55,0.43))
     )
@@ -316,11 +325,6 @@ func _build_hud() -> void:
     skill2.pressed.connect(_activate_assigned_slot.bind(1))
     lower.add_child(skill2)
     ability_buttons.append(skill2)
-    var atk := _make_button("VURUŞ", Vector2(82,82), 13)
-    atk.add_theme_stylebox_override("normal", _panel_style(Color(0.35,0.16,0.17,0.94), Color(0.86,0.42,0.35,0.9)))
-    atk.button_down.connect(func(): attack_button_down = true; _attack())
-    atk.button_up.connect(func(): attack_button_down = false)
-    lower.add_child(atk)
     status_label = _small_label("", 16, Color(0.86,0.92,0.88))
     status_label.position = Vector2(30,112)
     status_label.size = Vector2(420,32)
@@ -399,7 +403,6 @@ func _process(delta: float) -> void:
         spatial_timer = 0.35
         _rebuild_enemy_spatial_index()
         _record_discovered_area()
-    attack_cooldown = maxf(0.0, attack_cooldown - delta)
     combo_window = maxf(0.0, combo_window - delta)
     dash_cooldown = maxf(0.0, dash_cooldown - delta)
     skill_cooldown = maxf(0.0, skill_cooldown - delta)
@@ -408,23 +411,15 @@ func _process(delta: float) -> void:
     _tick_active_ability_animation(delta)
     _tick_passive_animation(delta)
     invulnerable = maxf(0.0, invulnerable - delta)
+    combat_controller.tick(delta)
     if attack_duration > 0.0:
-        attack_duration -= delta
-        if hit_time >= 0.0:
-            hit_time -= delta
-            if hit_time <= 0.0: _resolve_attack()
-        if attack_duration <= 0.0:
-            attack_trail.hide()
-            combo_window = 0.32
-            if attack_buffered and attack_cooldown <= 0.0:
-                attack_buffered = false
-                _attack()
+        attack_duration = maxf(0.0, attack_duration - delta)
+        if attack_duration <= 0.0: attack_trail.hide()
     _update_hero_animation()
     if Input.is_action_just_pressed("attack"): _attack()
     if Input.is_action_just_pressed("dash"): _dash()
     if Input.is_action_just_pressed("skill_shadow"): _activate_assigned_slot(0)
     if Input.is_action_just_pressed("skill_frost"): _activate_assigned_slot(1)
-    if attack_button_down and attack_cooldown <= 0.0: _attack()
     health_bar.value = hp
     mana_bar.value = mana
     if GameState.has_active_run():
@@ -523,54 +518,139 @@ func _unhandled_input(event: InputEvent) -> void:
         viewport_position = event.position
         move_tap = true
     if move_tap:
-        var world_position := _viewport_to_world(viewport_position)
-        if world_position.distance_to(dungeon.to_global(dungeon.stairs_position)) <= 40.0:
-            stairs_requested = true
-            navigation.request_move_to(dungeon.to_global(dungeon.stairs_position))
-        else:
-            stairs_requested = false
-            navigation.request_move_to(world_position)
+        _handle_world_tap(_viewport_to_world(viewport_position))
+
+func _handle_world_tap(world_position: Vector2) -> void:
+    if not running or paused or game_over: return
+    var selected := TARGET_SELECTOR.select_at(world_position, player, enemy_nodes, dungeon)
+    if is_instance_valid(selected):
+        stairs_requested = false
+        combat_controller.select_target(selected)
+        return
+    combat_controller.clear_target()
+    var tapped_pickup: Node2D
+    var pickup_distance := 38.0
+    for pickup in loot_nodes:
+        if not is_instance_valid(pickup): continue
+        var distance: float = pickup.global_position.distance_to(world_position)
+        if distance <= pickup_distance:
+            tapped_pickup = pickup; pickup_distance = distance
+    if is_instance_valid(tapped_pickup):
+        stairs_requested = false
+        navigation.request_move_to(tapped_pickup.global_position)
+    elif world_position.distance_to(dungeon.to_global(dungeon.stairs_position)) <= 40.0:
+        stairs_requested = true
+        navigation.request_move_to(dungeon.to_global(dungeon.stairs_position))
+    else:
+        stairs_requested = false
+        navigation.request_move_to(world_position)
 
 func _viewport_to_world(viewport_position: Vector2) -> Vector2:
     return get_viewport().get_canvas_transform().affine_inverse() * viewport_position
 
 func _attack() -> void:
-    if not running or paused or game_over: return
-    if not ability_animation_id.is_empty():
-        attack_buffered = true
-        return
-    if attack_duration > 0.0 or attack_cooldown > 0.0:
-        attack_buffered = true
-        return
+    if not is_instance_valid(combat_controller): return
+    combat_controller.request_manual_attack()
+
+func _begin_combat_visual(_animation_type: String) -> void:
+    if not ability_animation_id.is_empty(): return
     if combo_window <= 0.0: combo_stage = 1
     else: combo_stage = mini(3, combo_stage + 1)
-    _emit_passive_event("charge_gained")
-    _emit_passive_event("attack_prepared")
-    attack_cooldown = 0.22 if combo_stage < 3 else 0.42
-    attack_duration = 0.25 if combo_stage < 3 else 0.42
-    hit_time = 0.105 if combo_stage < 3 else 0.19
+    attack_duration = 0.30 if combo_stage < 3 else 0.42
     hero_sprite.flip_h = facing.x > 0.28
     hero_sprite.play("attack_%d" % combo_stage)
-    attack_trail.show()
-    attack_trail.rotation = facing.angle()
-    attack_trail.scale = Vector2.ONE * (1.0 + combo_stage * 0.06)
-    attack_trail.set("strength", combo_stage)
+    if _animation_type == "archer" or _animation_type == "mage":
+        attack_trail.hide()
+    else:
+        attack_trail.show()
+        attack_trail.rotation = facing.angle()
+        attack_trail.scale = Vector2.ONE * (1.0 + combo_stage * 0.06)
+        attack_trail.set("strength", combo_stage)
+    combo_window = 0.85
 
 func _resolve_attack() -> void:
-    var radius := 78.0 if combo_stage < 3 else 106.0
-    for enemy in enemy_nodes.duplicate():
-        if not is_instance_valid(enemy): continue
-        var offset: Vector2 = enemy.global_position - player.global_position
-        if offset.length() <= radius and facing.dot(offset.normalized()) > -0.15:
-            var damage := 24.0 if combo_stage < 3 else 46.0
-            enemy.take_damage(damage, facing * (14.0 if combo_stage < 3 else 35.0))
-            _impact(enemy.global_position, combo_stage == 3)
-            _emit_passive_event("combat_bonus")
-            if float(GameState.stat_totals().get("attack", 0.0)) > 0.0: _emit_passive_event("physical_bonus")
-            if combo_stage >= 2: _emit_passive_event("second_hit")
-            if combo_stage >= 3: _emit_passive_event("combo_threshold")
-            _emit_passive_event("combo_hit")
-    combo_window = 0.32
+    if is_instance_valid(combat_controller): combat_controller.request_manual_attack()
+
+func _equipped_weapon_definition() -> Dictionary:
+    if not GameState.has_active_run(): return {}
+    var instance_id := str(GameState.run_data.get("equipment", {}).get("weapon", ""))
+    if instance_id.is_empty(): return {}
+    for item: Dictionary in GameState.run_data.get("inventory", []):
+        if str(item.get("instance_id", "")) == instance_id:
+            return _item_definition(str(item.get("definition_id", "")))
+    return {}
+
+func _roll_basic_damage(profile: Dictionary) -> Array:
+    var base := float(profile.get("base_damage", 8.0)) * float(profile.get("damage_scale", 1.0))
+    var critical := randf() < float(profile.get("critical_chance", 0.0))
+    return [base * (float(profile.get("critical_multiplier", 1.75)) if critical else 1.0), critical]
+
+func _apply_basic_damage(enemy: DungeonEnemy, profile: Dictionary) -> void:
+    if not is_instance_valid(enemy) or enemy.dead: return
+    if not TARGET_SELECTOR.can_attack(player.global_position, enemy, profile, dungeon): return
+    var rolled := _roll_basic_damage(profile)
+    var amount := maxf(1.0, float(rolled[0]) - float(enemy.defense))
+    var knockback := player.global_position.direction_to(enemy.global_position) * (9.0 if not bool(rolled[1]) else 15.0)
+    enemy.take_damage(amount, knockback)
+    _impact(enemy.global_position, bool(rolled[1]))
+    _show_damage_number(enemy.global_position, amount, bool(rolled[1]))
+    _emit_combat_hit_events(profile)
+
+func _spawn_combat_projectile(enemy: DungeonEnemy, profile: Dictionary) -> void:
+    if not is_instance_valid(enemy) or enemy.dead: return
+    var rolled := _roll_basic_damage(profile)
+    var projectile := PROJECTILE_SCRIPT.new() as LAGCombatProjectile
+    projectile.position = player.global_position + facing * 17.0 + Vector2(0,-18)
+    projectile.setup(self, enemy, profile, maxf(1.0,float(rolled[0])-float(enemy.defense)), bool(rolled[1]))
+    projectile.finished.connect(_on_combat_projectile_finished)
+    add_child(projectile)
+    projectile_nodes.append(projectile)
+    _play_combat_sfx("arrow_release" if str(profile.get("projectile", "")) == "arrow" else "arcane_release")
+
+func _apply_projectile_damage(enemy: DungeonEnemy, damage: float, critical: bool, projectile_type: String) -> void:
+    if not is_instance_valid(enemy) or enemy.dead: return
+    enemy.take_damage(damage, player.global_position.direction_to(enemy.global_position) * 5.0)
+    _impact(enemy.global_position, critical)
+    _show_damage_number(enemy.global_position, damage, critical)
+    var profile := _equipped_weapon_definition()
+    _emit_combat_hit_events(WEAPON_PROFILE.from_equipment(profile, GameState.stat_totals()))
+
+func _play_combat_sfx(cue: String) -> void:
+    var path := "res://assets/audio/combat/%s.wav" % cue
+    if not ResourceLoader.exists(path): return
+    combat_sfx_player.stream = load(path) as AudioStream
+    combat_sfx_player.play()
+
+func _projectile_contact(enemy: DungeonEnemy, _point: Vector2, _type: String) -> void:
+    if is_instance_valid(enemy): _impact(enemy.global_position, false)
+
+func _on_combat_projectile_finished(projectile: LAGCombatProjectile) -> void:
+    projectile_nodes.erase(projectile)
+
+func _emit_combat_hit_events(_profile: Dictionary) -> void:
+    _emit_passive_event("combat_bonus")
+    if float(GameState.stat_totals().get("attack", 0.0)) > 0.0: _emit_passive_event("physical_bonus")
+    if combo_stage >= 2: _emit_passive_event("second_hit")
+    if combo_stage >= 3: _emit_passive_event("combo_threshold")
+    _emit_passive_event("combo_hit")
+
+func _show_damage_number(world_position: Vector2, amount: float, critical: bool) -> void:
+    damage_number_counter += 1
+    var label := Label.new()
+    label.text = ("✦ " if critical else "") + str(roundi(amount))
+    label.add_theme_font_size_override("font_size", 17 if critical else 13)
+    label.add_theme_color_override("font_color", Color(1.0,0.76,0.36) if critical else Color(0.91,0.91,0.83))
+    label.add_theme_color_override("font_shadow_color", Color(0.02,0.02,0.03,1))
+    label.add_theme_constant_override("shadow_offset_x", 1)
+    label.add_theme_constant_override("shadow_offset_y", 2)
+    label.position = world_position + Vector2(-15 + float((damage_number_counter % 3) - 1) * 18.0,-56 - float(damage_number_counter % 2) * 7.0)
+    label.z_index = 20
+    add_child(label)
+    _play_combat_sfx("impact_critical" if critical else "impact_soft")
+    var tween := create_tween()
+    tween.tween_property(label,"position:y",label.position.y-25.0,0.34)
+    tween.parallel().tween_property(label,"modulate:a",0.0,0.34)
+    tween.tween_callback(label.queue_free)
 
 func _dash() -> void:
     if dash_cooldown > 0.0 or not running or paused: return
@@ -677,9 +757,6 @@ func _tick_active_ability_animation(delta: float) -> void:
         ability_animation_id = ""
         ability_animation_elapsed = 0.0
         _update_hero_animation()
-        if attack_buffered and attack_cooldown <= 0.0:
-            attack_buffered = false
-            _attack()
 
 func _resolve_active_ability(ability_id: String) -> void:
     if not running or paused or game_over: return
@@ -766,9 +843,13 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
     GameState.save_run()
 
 func _clear_floor_runtime() -> void:
+    if is_instance_valid(combat_controller): combat_controller.clear_target()
     for enemy in enemy_nodes:
         if is_instance_valid(enemy): enemy.queue_free()
     enemy_nodes.clear()
+    for projectile in projectile_nodes:
+        if is_instance_valid(projectile): projectile.queue_free()
+    projectile_nodes.clear()
     for pickup in loot_nodes:
         if is_instance_valid(pickup): pickup.queue_free()
     loot_nodes.clear()
@@ -976,7 +1057,6 @@ func _start_run(seed_value: int = -1) -> void:
     kills = 0
     ability_cooldowns.clear()
     combo_stage = 0
-    attack_buffered = false
     player.position = _hero_home()
     hud.show()
     _refresh_ability_buttons()
@@ -1009,6 +1089,7 @@ func _toggle_pause() -> void:
     else: _clear_modal()
 
 func _end_run() -> void:
+    if is_instance_valid(combat_controller): combat_controller.clear_target()
     navigation.cancel_movement()
     GameState.finish_run()
     game_over = true
@@ -1017,12 +1098,16 @@ func _end_run() -> void:
     for enemy in enemy_nodes:
         if is_instance_valid(enemy): enemy.queue_free()
     enemy_nodes.clear()
+    for projectile in projectile_nodes:
+        if is_instance_valid(projectile): projectile.queue_free()
+    projectile_nodes.clear()
     for pickup in loot_nodes:
         if is_instance_valid(pickup): pickup.queue_free()
     loot_nodes.clear()
     _show_death()
 
 func _return_to_menu() -> void:
+    if is_instance_valid(combat_controller): combat_controller.clear_target()
     navigation.cancel_movement()
     running = false
     paused = false
@@ -1034,6 +1119,9 @@ func _return_to_menu() -> void:
     for pickup in loot_nodes:
         if is_instance_valid(pickup): pickup.queue_free()
     loot_nodes.clear()
+    for projectile in projectile_nodes:
+        if is_instance_valid(projectile): projectile.queue_free()
+    projectile_nodes.clear()
     _clear_modal()
     _show_main_menu()
 

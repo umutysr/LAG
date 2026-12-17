@@ -2463,7 +2463,8 @@
             "kapanan plaka"
           ]
         }
-      ]
+      ],
+      "runtime_event": "damage_reduced"
     },
     "WP02": {
       "bible_code": "WP02",
@@ -2523,7 +2524,8 @@
             "dev izi"
           ]
         }
-      ]
+      ],
+      "runtime_event": "physical_bonus"
     },
     "WP03": {
       "bible_code": "WP03",
@@ -2583,7 +2585,8 @@
             "alev kalbi"
           ]
         }
-      ]
+      ],
+      "runtime_event": "combat_bonus"
     },
     "WP04": {
       "bible_code": "WP04",
@@ -2643,7 +2646,8 @@
             "volkan tacı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "charge_gained"
     },
     "WP05": {
       "bible_code": "WP05",
@@ -2703,7 +2707,8 @@
             "yakut kalp"
           ]
         }
-      ]
+      ],
+      "runtime_event": "max_health_changed"
     },
     "WP06": {
       "bible_code": "WP06",
@@ -2763,7 +2768,8 @@
             "taban mührü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "knockback_resisted"
     },
     "WP07": {
       "bible_code": "WP07",
@@ -2823,7 +2829,8 @@
             "alev silüeti"
           ]
         }
-      ]
+      ],
+      "runtime_event": "low_health"
     },
     "WP08": {
       "bible_code": "WP08",
@@ -2883,7 +2890,8 @@
             "dağılan pranga"
           ]
         }
-      ]
+      ],
+      "runtime_event": "control_reduced"
     },
     "WP09": {
       "bible_code": "WP09",
@@ -2943,7 +2951,8 @@
             "soğuk hale"
           ]
         }
-      ]
+      ],
+      "runtime_event": "stamina_bonus"
     },
     "WP10": {
       "bible_code": "WP10",
@@ -3003,7 +3012,8 @@
             "kırık burç"
           ]
         }
-      ]
+      ],
+      "runtime_event": "defense_broken"
     },
     "WP11": {
       "bible_code": "WP11",
@@ -3063,7 +3073,8 @@
             "usta arması"
           ]
         }
-      ]
+      ],
+      "runtime_event": "equipment_changed"
     },
     "WP12": {
       "bible_code": "WP12",
@@ -3123,7 +3134,8 @@
             "ayna yıldızı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "counterattack"
     },
     "WP13": {
       "bible_code": "WP13",
@@ -3183,7 +3195,8 @@
             "kızıl pençe"
           ]
         }
-      ]
+      ],
+      "runtime_event": "enemy_killed"
     },
     "WP14": {
       "bible_code": "WP14",
@@ -3243,7 +3256,8 @@
             "koruyucu figür"
           ]
         }
-      ]
+      ],
+      "runtime_event": "protection_started"
     },
     "WP15": {
       "bible_code": "WP15",
@@ -3303,7 +3317,8 @@
             "sönen kristal"
           ]
         }
-      ]
+      ],
+      "runtime_event": "damage_absorbed"
     },
     "WP16": {
       "bible_code": "WP16",
@@ -3363,7 +3378,8 @@
             "kale kabartması"
           ]
         }
-      ]
+      ],
+      "runtime_event": "armor_bonus"
     },
     "WP17": {
       "bible_code": "WP17",
@@ -3423,7 +3439,8 @@
             "parlayan kader örgüsü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "lethal_prevented"
     },
     "WP18": {
       "bible_code": "WP18",
@@ -3483,7 +3500,8 @@
             "dağ silüeti"
           ]
         }
-      ]
+      ],
+      "runtime_event": "resistance_checked"
     },
     "WP19": {
       "bible_code": "WP19",
@@ -3543,7 +3561,8 @@
             "davul derisi"
           ]
         }
-      ]
+      ],
+      "runtime_event": "combo_threshold"
     },
     "WP20": {
       "bible_code": "WP20",
@@ -3603,7 +3622,8 @@
             "taçlı güneş"
           ]
         }
-      ]
+      ],
+      "runtime_event": "invulnerability_started"
     },
     "AP01": {
       "bible_code": "RP01",
@@ -3663,7 +3683,8 @@
             "keskin göz"
           ]
         }
-      ]
+      ],
+      "runtime_event": "ranged_hit"
     },
     "AP02": {
       "bible_code": "RP02",
@@ -3723,7 +3744,8 @@
             "rüzgâr kanadı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "speed_bonus"
     },
     "AP03": {
       "bible_code": "RP03",
@@ -3783,7 +3805,8 @@
             "ufuk yayı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "ranged_projectile"
     },
     "AP04": {
       "bible_code": "RP04",
@@ -3843,7 +3866,8 @@
             "prizma"
           ]
         }
-      ]
+      ],
+      "runtime_event": "pierce"
     },
     "AP05": {
       "bible_code": "RP05",
@@ -3903,7 +3927,8 @@
             "ormanın gözü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "threat_spotted"
     },
     "AP06": {
       "bible_code": "RP06",
@@ -3963,7 +3988,8 @@
             "ışık tarağı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "rapid_shot"
     },
     "AP07": {
       "bible_code": "RP07",
@@ -4023,7 +4049,8 @@
             "tek yıldız"
           ]
         }
-      ]
+      ],
+      "runtime_event": "focus_stationary"
     },
     "AP08": {
       "bible_code": "RP08",
@@ -4083,7 +4110,8 @@
             "şahin silüeti"
           ]
         }
-      ]
+      ],
+      "runtime_event": "vision_revealed"
     },
     "AP09": {
       "bible_code": "RP09",
@@ -4143,7 +4171,8 @@
             "tüy adımı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "moved"
     },
     "AP10": {
       "bible_code": "RP10",
@@ -4203,7 +4232,8 @@
             "katlanan saat"
           ]
         }
-      ]
+      ],
+      "runtime_event": "attack_prepared"
     },
     "AP11": {
       "bible_code": "RP11",
@@ -4263,7 +4293,8 @@
             "ikiz yıldız"
           ]
         }
-      ]
+      ],
+      "runtime_event": "second_hit"
     },
     "AP12": {
       "bible_code": "RP12",
@@ -4323,7 +4354,8 @@
             "avcı arması"
           ]
         }
-      ]
+      ],
+      "runtime_event": "same_target_hit"
     },
     "AP13": {
       "bible_code": "RP13",
@@ -4383,7 +4415,8 @@
             "meşe kalkanı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "protection_started"
     },
     "AP14": {
       "bible_code": "RP14",
@@ -4443,7 +4476,8 @@
             "parlak son iz"
           ]
         }
-      ]
+      ],
+      "runtime_event": "target_tracked"
     },
     "AP15": {
       "bible_code": "RP15",
@@ -4503,7 +4537,8 @@
             "elmas odak"
           ]
         }
-      ]
+      ],
+      "runtime_event": "ranged_critical"
     },
     "AP16": {
       "bible_code": "RP16",
@@ -4563,7 +4598,8 @@
             "nota örgüsü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "ranged_attack"
     },
     "AP17": {
       "bible_code": "RP17",
@@ -4623,7 +4659,8 @@
             "sönen kanat"
           ]
         }
-      ]
+      ],
+      "runtime_event": "dodge_reaction"
     },
     "AP18": {
       "bible_code": "RP18",
@@ -4683,7 +4720,8 @@
             "ruh kuşu"
           ]
         }
-      ]
+      ],
+      "runtime_event": "wind_ability"
     },
     "AP19": {
       "bible_code": "RP19",
@@ -4743,7 +4781,8 @@
             "altın çelenk"
           ]
         }
-      ]
+      ],
+      "runtime_event": "loot_found"
     },
     "AP20": {
       "bible_code": "RP20",
@@ -4803,7 +4842,8 @@
             "avcı madalyası"
           ]
         }
-      ]
+      ],
+      "runtime_event": "target_marked"
     },
     "SP01": {
       "bible_code": "SP01",
@@ -4863,7 +4903,8 @@
             "duman ikizi"
           ]
         }
-      ]
+      ],
+      "runtime_event": "moved"
     },
     "SP02": {
       "bible_code": "SP02",
@@ -4923,7 +4964,8 @@
             "kapalı kulak"
           ]
         }
-      ]
+      ],
+      "runtime_event": "stealth_started"
     },
     "SP03": {
       "bible_code": "SP03",
@@ -4983,7 +5025,8 @@
             "dağılan elmas"
           ]
         }
-      ]
+      ],
+      "runtime_event": "critical_hit"
     },
     "SP04": {
       "bible_code": "SP04",
@@ -5043,7 +5086,8 @@
             "üçüncü göz"
           ]
         }
-      ]
+      ],
+      "runtime_event": "threat_spotted"
     },
     "SP05": {
       "bible_code": "SP05",
@@ -5103,7 +5147,8 @@
             "kalpte kapanan gül"
           ]
         }
-      ]
+      ],
+      "runtime_event": "healed"
     },
     "SP06": {
       "bible_code": "SP06",
@@ -5163,7 +5208,8 @@
             "gölge valsi"
           ]
         }
-      ]
+      ],
+      "runtime_event": "enemy_killed"
     },
     "SP07": {
       "bible_code": "SP07",
@@ -5223,7 +5269,8 @@
             "aynaya kapanış"
           ]
         }
-      ]
+      ],
+      "runtime_event": "clone_triggered"
     },
     "SP08": {
       "bible_code": "SP08",
@@ -5283,7 +5330,8 @@
             "baykuş yüzü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "shadow_bonus"
     },
     "SP09": {
       "bible_code": "SP09",
@@ -5343,7 +5391,8 @@
             "cam silüet"
           ]
         }
-      ]
+      ],
+      "runtime_event": "defense_reaction"
     },
     "SP10": {
       "bible_code": "SP10",
@@ -5403,7 +5452,8 @@
             "yırtılan tül"
           ]
         }
-      ]
+      ],
+      "runtime_event": "dodged"
     },
     "SP11": {
       "bible_code": "SP11",
@@ -5463,7 +5513,8 @@
             "zehir çiçeği"
           ]
         }
-      ]
+      ],
+      "runtime_event": "poison_applied"
     },
     "SP12": {
       "bible_code": "SP12",
@@ -5523,7 +5574,8 @@
             "karanlık inci"
           ]
         }
-      ]
+      ],
+      "runtime_event": "resource_gained"
     },
     "SP13": {
       "bible_code": "SP13",
@@ -5583,7 +5635,8 @@
             "anlık yıldız"
           ]
         }
-      ]
+      ],
+      "runtime_event": "opening_attack"
     },
     "SP14": {
       "bible_code": "SP14",
@@ -5643,7 +5696,8 @@
             "vurgu mührü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "combo_threshold"
     },
     "SP15": {
       "bible_code": "SP15",
@@ -5703,7 +5757,8 @@
             "tutulma pulu"
           ]
         }
-      ]
+      ],
+      "runtime_event": "luck_success"
     },
     "SP16": {
       "bible_code": "SP16",
@@ -5763,7 +5818,8 @@
             "sonsuzluk bağı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "combo_hit"
     },
     "SP17": {
       "bible_code": "SP17",
@@ -5823,7 +5879,8 @@
             "kırık ay"
           ]
         }
-      ]
+      ],
+      "runtime_event": "low_health"
     },
     "SP18": {
       "bible_code": "SP18",
@@ -5883,7 +5940,8 @@
             "açılan mühür"
           ]
         }
-      ]
+      ],
+      "runtime_event": "secret_bonus"
     },
     "SP19": {
       "bible_code": "SP19",
@@ -5943,7 +6001,8 @@
             "kuzgun tüyü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "moved"
     },
     "SP20": {
       "bible_code": "SP20",
@@ -6003,7 +6062,8 @@
             "gece tacı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "shadow_synergy"
     },
     "MP01": {
       "bible_code": "MP01",
@@ -6063,7 +6123,8 @@
             "mana nilüferi"
           ]
         }
-      ]
+      ],
+      "runtime_event": "mana_restored"
     },
     "MP02": {
       "bible_code": "MP02",
@@ -6123,7 +6184,8 @@
             "anka tüyü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "fire_effect"
     },
     "MP03": {
       "bible_code": "MP03",
@@ -6183,7 +6245,8 @@
             "kar yıldızı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "frost_effect"
     },
     "MP04": {
       "bible_code": "MP04",
@@ -6243,7 +6306,8 @@
             "nabız atan bulut"
           ]
         }
-      ]
+      ],
+      "runtime_event": "lightning_hit"
     },
     "MP05": {
       "bible_code": "MP05",
@@ -6303,7 +6367,8 @@
             "çiçeklenen küf"
           ]
         }
-      ]
+      ],
+      "runtime_event": "poison_spread"
     },
     "MP06": {
       "bible_code": "MP06",
@@ -6363,7 +6428,8 @@
             "ruh feneri"
           ]
         }
-      ]
+      ],
+      "runtime_event": "soul_collected"
     },
     "MP07": {
       "bible_code": "MP07",
@@ -6423,7 +6489,8 @@
             "kum saati"
           ]
         }
-      ]
+      ],
+      "runtime_event": "duration_changed"
     },
     "MP08": {
       "bible_code": "MP08",
@@ -6483,7 +6550,8 @@
             "prizma tacı"
           ]
         }
-      ]
+      ],
+      "runtime_event": "element_bonus"
     },
     "MP09": {
       "bible_code": "MP09",
@@ -6543,7 +6611,8 @@
             "ayna mührü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "ability_repeat"
     },
     "MP10": {
       "bible_code": "MP10",
@@ -6603,7 +6672,8 @@
             "sonsuzluk halesi"
           ]
         }
-      ]
+      ],
+      "runtime_event": "free_cast"
     },
     "MP11": {
       "bible_code": "MP11",
@@ -6663,7 +6733,8 @@
             "yıldız çekirdeği"
           ]
         }
-      ]
+      ],
+      "runtime_event": "magic_bonus"
     },
     "MP12": {
       "bible_code": "MP12",
@@ -6723,7 +6794,8 @@
             "su kubbesi"
           ]
         }
-      ]
+      ],
+      "runtime_event": "mana_absorbed"
     },
     "MP13": {
       "bible_code": "MP13",
@@ -6783,7 +6855,8 @@
             "kadim göz"
           ]
         }
-      ]
+      ],
+      "runtime_event": "magic_powered"
     },
     "MP14": {
       "bible_code": "MP14",
@@ -6843,7 +6916,8 @@
             "çift ruh mührü"
           ]
         }
-      ]
+      ],
+      "runtime_event": "synergy_triggered"
     },
     "MP15": {
       "bible_code": "MP15",
@@ -6903,7 +6977,8 @@
             "korunan damla"
           ]
         }
-      ]
+      ],
+      "runtime_event": "mana_discount"
     },
     "MP16": {
       "bible_code": "MP16",
@@ -6963,7 +7038,8 @@
             "kırılan dış kabuk"
           ]
         }
-      ]
+      ],
+      "runtime_event": "overcharge"
     },
     "MP17": {
       "bible_code": "MP17",
@@ -7023,7 +7099,8 @@
             "element rozeti"
           ]
         }
-      ]
+      ],
+      "runtime_event": "elemental_combo"
     },
     "MP18": {
       "bible_code": "MP18",
@@ -7083,7 +7160,8 @@
             "yeniden doğuş güneşi"
           ]
         }
-      ]
+      ],
+      "runtime_event": "resurrection"
     },
     "MP19": {
       "bible_code": "MP19",
@@ -7143,7 +7221,8 @@
             "açık kitap"
           ]
         }
-      ]
+      ],
+      "runtime_event": "knowledge_bonus"
     },
     "MP20": {
       "bible_code": "MP20",
@@ -7203,7 +7282,8 @@
             "göksel taç"
           ]
         }
-      ]
+      ],
+      "runtime_event": "mastery_triggered"
     }
   }
 }

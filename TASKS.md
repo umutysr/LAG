@@ -22,9 +22,11 @@
 | Pending | Fiziksel Android cihazı performans, lifecycle ve ses doğrulaması |
 | Tested | Animation Bible source parsing, stable ID mapping and 600 level-profile integrity |
 | Tested | 40 unique active pose assets, 200 distinct active level pose files, 120 distinct WAV assets |
-| Tested | W03 level-3 active pose, actual animation-time damage and cue playback in Godot smoke test |
-| Tested | Updated Android debug APK export/signature/install and menu/floor screen capture on emulator |
-| In progress | Integrate all 40 active-specific movement timing, attacks, hit areas and visual motifs; only unique body key pose/profile event and shared effect logic currently run |
-| In progress | Implement 80 passive gameplay triggers, visuals and per-level forms; currently Bible metadata/cues exist, runtime visuals do not |
-| Pending | Test every ability's actual gameplay, every passive trigger and every stage inside a playable scene, including on Android |
+| Tested | W03 level-3 active pose, actual animation-time event and cue playback in Godot smoke test |
+| Tested | All 40 active abilities × 5 levels through five runtime clip phases, event and unique cue (1000 phase checks) |
+| Tested | All 80 passive dispatcher identities × 5 cumulative visual stages and unique cue (400 stage checks) |
+| Tested | Android debug APK export/signature/install, menu and first-floor capture after the directional clip fix |
+| In progress | Replace shared active prep/follow/recovery poses with per-ability authored body motion and implement Bible-specific hit areas, projectiles and environmental responses |
+| In progress | Connect passive events to actual gameplay mechanics; synthetic dispatcher coverage passes but some natural trigger producers do not exist yet |
+| Pending | Record and review each ability animation sequence on Android, including audible sound verification |
 | Blocked | Publish REVIEW folder to GitHub; no remote or gh CLI configured in checkout |

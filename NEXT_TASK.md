@@ -1,8 +1,9 @@
 # Sonraki çalıştırılabilir görev
 
-1. Pasif olay modelini uygula: gerçek hasar/kaçınma/isabet/öldürme/ganimet/mana/element olaylarına profile tetik etiketleri bağla; yalnız gerçekleşen koşulda doğru seviye motifini ve WAV'ı oynat. 80 yeteneğin 400 aşamasını runtime'a bağlayıp test et.
-2. Aktiflerde ortak alan hasarını kaldır; her kimliğin rehberdeki ayrı hedef/alan/atış ve hareket koşulunu gerçek çarpışma/animasyon olayına bağla. Kilitli ekipmanla maliyet/cooldown uygulanmadığını test et.
-3. A01–M10 başına gerçek runtime klip, olay ve ses testi çalıştır; beş aşamayı yan yana kaydet, görüntüleri normal hız/yavaşlatılmış incele ve sorunları düzelt.
-4. Android emülatörde koşu içinden beceri kullanımını ve ses çıkışını doğrula; SwiftShader ilk açılış ve frame-time sorununu profille.
-5. GitHub REVIEW güncellemesi için `origin` remote ve `gh` aracı kurulu/kimliği doğrulanmış olmalı; mevcut checkout'ta bunlar yok, yerel `REVIEW/` hazır.
-6. Önceki büyük kapsam işleri: real trap damage/state, 30 floor transition, 6 biome/boss, gameplay-complete inventory, 80 passive mechanics, final full game.
+1. Beş aşamalı aktif kliplerdeki ortak hazırlık/takip/toparlanma gövdelerini 40 ayrı, yetenekle uyumlu authored motion dizisine dönüştür; bütün kareleri Android'de normal/yavaş hızda incele.
+2. Ortak aktif alan hasarını kaldır; 40 kimliğin hedef/alan/mermi geometrisini gerçek çarpışma/animasyon olayına bağla. Ekipman kilitlerinde kaynak ve cooldown uygulanmadığını doğrula.
+3. Eksik pasif mekanik olay üreticilerini uygula ve 80 tetik türünü sahici oynanış koşullarında üret; yanlış koşulda pasif animasyon oynatmayan test ekle.
+4. `./test.sh` ve Android export'u tekrarla; emulator logcat'te yeni APK sürecini doğrula, yetenek kliplerini ve işitilebilir sesi cihazda incele.
+5. Her yeteneğin beş seviyeli karşılaştırma ve runtime kayıtlarını `REVIEW/` içinde üret; görsel ve ses kalite kusurlarını gider.
+6. GitHub REVIEW güncellemesi için `origin` remote ve `gh` kimlik doğrulaması gerekir; checkout'ta ikisi de yok, yerel `REVIEW/` hazır.
+7. Daha geniş oyun işleri: gerçek trap state/damage, 30 floor geçişi, 6 biome/boss, gameplay-complete inventory, 80 passive mechanics ve tam oyun.

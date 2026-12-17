@@ -21,12 +21,18 @@ for code, profile in profiles.items():
 
 poses = ROOT / "game/assets/characters/player/hero_v2/abilities"
 levels = ROOT / "game/assets/characters/player/hero_v2/ability_levels"
+passive_levels = ROOT / "game/assets/abilities/passive_motifs"
 audio = ROOT / "game/assets/audio/abilities"
 active_ids = {x["id"] for x in active}
 for code in active_ids:
     assert (poses / f"{code}.png").is_file(), f"missing key pose {code}"
     hashes = [hashlib.sha256((levels / f"{code}_L{i}.png").read_bytes()).hexdigest() for i in range(1, 6)]
     assert len(set(hashes)) == 5, f"non-distinct level pose {code}"
+for code, profile in profiles.items():
+    if profile["type"] != "passive": continue
+    hashes = [hashlib.sha256((passive_levels / f"{code}_L{i}.png").read_bytes()).hexdigest() for i in range(1, 6)]
+    assert len(set(hashes)) == 5, f"non-distinct passive level motif {code}"
+    assert profile.get("runtime_event"), f"missing runtime event mapping {code}"
 audio_hashes = []
 for code in profiles:
     path = audio / f"{code}.wav"
@@ -35,4 +41,4 @@ for code in profiles:
         assert wav.getnchannels() == 1 and wav.getframerate() == 22050, code
     audio_hashes.append(hashlib.sha256(path.read_bytes()).hexdigest())
 assert len(set(audio_hashes)) == 120, "ability cues must be distinct"
-print("ANIMATION_ASSETS_PASS: 120 stable IDs, 600 level profiles, 40 x 5 distinct runtime poses, 120 distinct WAV cues")
+print("ANIMATION_ASSETS_PASS: 120 stable IDs, 600 level profiles, 40 x 5 active poses, 80 x 5 passive motifs, 120 unique WAV cues")

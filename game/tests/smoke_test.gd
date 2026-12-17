@@ -9,6 +9,8 @@ func run() -> void:
     await process_frame
     game._start_run()
     if not _check(game.running, "Koşu başlamadı"): return
+    for direction in ["n", "ne", "e", "se", "s", "sw", "w", "nw"]:
+        if not _check(game.hero_sprite.sprite_frames.has_animation(game._locomotion_animation(direction)), "Sekiz yön animasyonu eksik: " + direction): return
     if not _check(game.enemy_nodes.size() == 5, "Beş düşman oluşmadı"): return
     var archetypes: Array[String] = []
     for enemy in game.enemy_nodes: archetypes.append(enemy.archetype)
@@ -35,7 +37,7 @@ func run() -> void:
     var ability_hp: float = ability_target.health
     var animation_started: bool = game._start_active_ability_animation("W03")
     if not _check(animation_started and game.hero_sprite.sprite_frames.has_animation("ability_W03"), "Yeteneğe özel animasyon başlamadı"): return
-    var level_texture: Texture2D = game.hero_sprite.sprite_frames.get_frame_texture("ability_W03", 1)
+    var level_texture: Texture2D = game.hero_sprite.sprite_frames.get_frame_texture("ability_W03", 2)
     if not _check(level_texture != null and level_texture.resource_path.ends_with("W03_L3.png"), "Yeteneğin seviye 3 pozu yüklenmedi"): return
     await create_timer(game.ability_animation_event_time + 0.03).timeout
     if not _check(ability_target.health < ability_hp, "Gerçek animasyon olayında yetenek hasarı uygulanmadı"): return

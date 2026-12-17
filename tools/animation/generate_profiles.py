@@ -11,6 +11,18 @@ ACTIVE = ROOT / "game/resources/catalogs/active_abilities.json"
 PASSIVE = ROOT / "game/resources/catalogs/passive_abilities.json"
 OUT = ROOT / "game/resources/catalogs/ability_animation_profiles.json"
 
+# Event IDs bind the Bible's natural-language triggers to gameplay signals.
+# Unavailable gameplay events remain dormant rather than faking a proc.
+PASSIVE_EVENTS = {
+    "WP01":"damage_reduced","WP02":"physical_bonus","WP03":"combat_bonus","WP04":"charge_gained","WP05":"max_health_changed",
+    "WP06":"knockback_resisted","WP07":"low_health","WP08":"control_reduced","WP09":"stamina_bonus","WP10":"defense_broken",
+    "WP11":"equipment_changed","WP12":"counterattack","WP13":"enemy_killed","WP14":"protection_started","WP15":"damage_absorbed",
+    "WP16":"armor_bonus","WP17":"lethal_prevented","WP18":"resistance_checked","WP19":"combo_threshold","WP20":"invulnerability_started",
+    **{f"RP{i:02d}": event for i,event in enumerate(["ranged_hit","speed_bonus","ranged_projectile","pierce","threat_spotted","rapid_shot","focus_stationary","vision_revealed","moved","attack_prepared","second_hit","same_target_hit","protection_started","target_tracked","ranged_critical","ranged_attack","dodge_reaction","wind_ability","loot_found","target_marked"],1)},
+    **{f"SP{i:02d}": event for i,event in enumerate(["moved","stealth_started","critical_hit","threat_spotted","healed","enemy_killed","clone_triggered","shadow_bonus","defense_reaction","dodged","poison_applied","resource_gained","opening_attack","combo_threshold","luck_success","combo_hit","low_health","secret_bonus","moved","shadow_synergy"],1)},
+    **{f"MP{i:02d}": event for i,event in enumerate(["mana_restored","fire_effect","frost_effect","lightning_hit","poison_spread","soul_collected","duration_changed","element_bonus","ability_repeat","free_cast","magic_bonus","mana_absorbed","magic_powered","synergy_triggered","mana_discount","overcharge","elemental_combo","resurrection","knowledge_bonus","mastery_triggered"],1)},
+}
+
 
 def stable_id(code: str) -> str:
     if code.startswith("R"):
@@ -58,6 +70,8 @@ def parse_entries(text: str) -> dict[str, dict]:
         }
         if profile["id"] in profiles:
             raise ValueError(f"Duplicate stable ID: {profile['id']}")
+        if profile["type"] == "passive":
+            profile["runtime_event"] = PASSIVE_EVENTS.get(code, "")
         profiles[profile["id"]] = profile
     return profiles
 

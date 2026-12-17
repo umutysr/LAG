@@ -65,6 +65,12 @@ var ability_animation_elapsed := 0.0
 var ability_animation_event_time := 0.0
 var ability_animation_end_time := 0.0
 var ability_animation_event_fired := false
+var passive_fx: Sprite2D
+var passive_animation_id := ""
+var passive_animation_elapsed := 0.0
+var passive_animation_duration := 0.0
+var passive_event_last_time: Dictionary = {}
+var passive_move_event_time := 0
 
 func _ready() -> void:
     y_sort_enabled = true
@@ -132,6 +138,13 @@ func _build_player() -> void:
     hero_sprite.position = Vector2(-64,-144)
     hero_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     player.add_child(hero_sprite)
+    passive_fx = Sprite2D.new()
+    passive_fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    passive_fx.position = Vector2(0, -58)
+    passive_fx.scale = Vector2(0.92, 0.92)
+    passive_fx.z_index = 2
+    passive_fx.hide()
+    player.add_child(passive_fx)
     var camera := Camera2D.new()
     camera.position_smoothing_enabled = true
     camera.position_smoothing_speed = 7.0
@@ -204,6 +217,8 @@ func _make_hero_frames() -> SpriteFrames:
     # Every active skill gets its own authored body key pose between shared
     # anticipation/recovery poses. Stable IDs, not localized names, address clips.
     var base_start: Texture2D = frames.get_frame_texture("attack_1", 0)
+    var base_windup: Texture2D = frames.get_frame_texture("attack_1", 1)
+    var base_follow: Texture2D = frames.get_frame_texture("attack_2", 2)
     var base_recovery: Texture2D = frames.get_frame_texture("attack_1", 3)
     for prefix in ["A", "W", "S", "M"]:
         for number in range(1,11):
@@ -215,7 +230,9 @@ func _make_hero_frames() -> SpriteFrames:
             frames.set_animation_speed(animation, 1.0)
             frames.set_animation_loop(animation, false)
             frames.add_frame(animation, base_start)
+            frames.add_frame(animation, base_windup)
             frames.add_frame(animation, pose)
+            frames.add_frame(animation, base_follow)
             frames.add_frame(animation, base_recovery)
     return frames
 
@@ -373,6 +390,7 @@ func _process(delta: float) -> void:
     for ability_key: String in ability_cooldowns.keys():
         ability_cooldowns[ability_key] = maxf(0.0,float(ability_cooldowns[ability_key])-delta)
     _tick_active_ability_animation(delta)
+    _tick_passive_animation(delta)
     invulnerable = maxf(0.0, invulnerable - delta)
     if attack_duration > 0.0:
         attack_duration -= delta
@@ -399,6 +417,9 @@ func _process(delta: float) -> void:
     move_dir = (keyboard + mobile_dir).limit_length(1.0) if keyboard.length() > 0.1 or mobile_dir.length() > 0.1 else tap_dir.normalized()
     if move_dir.length() > 0.12:
         facing = move_dir.normalized()
+        if Time.get_ticks_msec() - passive_move_event_time >= 750:
+            passive_move_event_time = Time.get_ticks_msec()
+            _emit_passive_event("moved")
         if not _is_attacking():
             var movement := move_dir.normalized() * 165.0 * delta
             var next_x := player.position + Vector2(movement.x, 0)
@@ -436,7 +457,7 @@ func _update_hero_animation() -> void:
     elif angle >= -7*PI/8 and angle < -5*PI/8: direction = "nw"
     elif angle >= -5*PI/8 and angle < -3*PI/8: direction = "n"
     else: direction = "ne"
-    var animation := "walk_" + direction
+    var animation := _locomotion_animation(direction)
     hero_sprite.flip_h = direction in ["e", "se"]
     if move_dir.length() > 0.12:
         if hero_sprite.animation != animation: hero_sprite.play(animation)
@@ -447,6 +468,10 @@ func _update_hero_animation() -> void:
             hero_sprite.play(animation)
             hero_sprite.pause()
         hero_sprite.speed_scale = 1.0
+
+func _locomotion_animation(direction: String) -> String:
+    var mirrored_direction := str({"e":"w", "se":"sw"}.get(direction, direction))
+    return "walk_" + mirrored_direction
 
 func _draw() -> void:
     if running and not paused and not game_over:
@@ -476,6 +501,8 @@ func _attack() -> void:
         return
     if combo_window <= 0.0: combo_stage = 1
     else: combo_stage = mini(3, combo_stage + 1)
+    _emit_passive_event("charge_gained")
+    _emit_passive_event("attack_prepared")
     attack_cooldown = 0.22 if combo_stage < 3 else 0.42
     attack_duration = 0.25 if combo_stage < 3 else 0.42
     hit_time = 0.105 if combo_stage < 3 else 0.19
@@ -495,6 +522,11 @@ func _resolve_attack() -> void:
             var damage := 24.0 if combo_stage < 3 else 46.0
             enemy.take_damage(damage, facing * (14.0 if combo_stage < 3 else 35.0))
             _impact(enemy.global_position, combo_stage == 3)
+            _emit_passive_event("combat_bonus")
+            if float(GameState.stat_totals().get("attack", 0.0)) > 0.0: _emit_passive_event("physical_bonus")
+            if combo_stage >= 2: _emit_passive_event("second_hit")
+            if combo_stage >= 3: _emit_passive_event("combo_threshold")
+            _emit_passive_event("combo_hit")
     combo_window = 0.32
 
 func _dash() -> void:
@@ -503,6 +535,8 @@ func _dash() -> void:
     dash_time = 0.19
     dash_cooldown = 0.8
     invulnerable = 0.22
+    _emit_passive_event("protection_started")
+    _emit_passive_event("invulnerability_started")
     _show_status("GÖLGE ADIMI", Color(0.38,0.85,0.9))
 
 func _open_inventory() -> void:
@@ -511,6 +545,12 @@ func _open_inventory() -> void:
     var screen := Control.new()
     screen.set_script(preload("res://scripts/core/inventory_screen.gd"))
     screen.closed.connect(func(): screen.queue_free(); paused = false; _refresh_ability_buttons())
+    screen.equipment_changed.connect(func():
+        _emit_passive_event("equipment_changed")
+        var totals := GameState.stat_totals()
+        if float(totals.get("defense", 0.0)) > 0.0: _emit_passive_event("armor_bonus")
+        if float(totals.get("max_health", 100.0)) > 100.0: _emit_passive_event("max_health_changed")
+    )
     hud.add_child(screen)
 
 func _refresh_ability_buttons() -> void:
@@ -559,7 +599,7 @@ func _start_active_ability_animation(ability_id: String) -> bool:
     if level_pose == null:
         push_warning("Ability level pose missing: %s L%d" % [ability_id, ability_animation_level])
         return false
-    hero_sprite.sprite_frames.set_frame("ability_" + ability_id, 1, level_pose)
+    hero_sprite.sprite_frames.set_frame("ability_" + ability_id, 2, level_pose)
     const VISUAL_TIME_SCALE := 0.62
     ability_animation_id = ability_id
     ability_animation_elapsed = 0.0
@@ -576,10 +616,16 @@ func _tick_active_ability_animation(delta: float) -> void:
     if ability_animation_id.is_empty(): return
     ability_animation_elapsed += delta
     var profile := _profile_for_ability(ability_animation_id)
-    var timing: Dictionary = profile.get("timing", {})
-    var key_pose_start := maxf(0.0, ability_animation_event_time - 0.08)
-    var key_pose_end := minf(ability_animation_end_time, ability_animation_event_time + 0.105)
-    var frame := 0 if ability_animation_elapsed < key_pose_start else (1 if ability_animation_elapsed < key_pose_end else 2)
+    var windup_start := ability_animation_event_time * 0.35
+    var key_pose_start := ability_animation_event_time - minf(0.08, ability_animation_event_time * 0.28)
+    var recovery_span := maxf(0.001, ability_animation_end_time - ability_animation_event_time)
+    var key_pose_end := ability_animation_event_time + recovery_span * 0.20
+    var follow_end := ability_animation_event_time + recovery_span * 0.52
+    var frame := 0
+    if ability_animation_elapsed >= windup_start: frame = 1
+    if ability_animation_elapsed >= key_pose_start and ability_animation_elapsed < key_pose_end: frame = 2
+    if ability_animation_elapsed >= key_pose_end: frame = 3
+    if ability_animation_elapsed >= follow_end: frame = 4
     if hero_sprite.frame != frame: hero_sprite.set_frame_and_progress(frame, 0.0)
     if not ability_animation_event_fired and ability_animation_elapsed >= ability_animation_event_time:
         ability_animation_event_fired = true
@@ -622,6 +668,7 @@ func _cast_frost() -> void:
     if skill_cooldown > 0.0 or mana < 22 or not running: return
     mana -= 22
     skill_cooldown = 0.8
+    _emit_passive_event("frost_effect")
     var hit := false
     for enemy in enemy_nodes.duplicate():
         if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 218.0 and facing.dot((enemy.global_position-player.global_position).normalized()) > 0.2:
@@ -635,6 +682,7 @@ func _cast_fire() -> void:
     if skill_cooldown > 0.0 or mana < 28 or not running: return
     mana -= 28
     skill_cooldown = 0.95
+    _emit_passive_event("fire_effect")
     for enemy in enemy_nodes.duplicate():
         if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 112.0:
             enemy.take_damage(38.0, (enemy.global_position-player.global_position).normalized()*26.0)
@@ -660,8 +708,11 @@ func _spawn_wave() -> void:
 func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
     if is_instance_valid(enemy):
         kills += 1
+        _emit_passive_event("enemy_killed")
         if GameState.has_active_run(): GameState.run_data["kills"] = kills
         mana = minf(100.0, mana + 6.0)
+        _emit_passive_event("resource_gained")
+        _emit_passive_event("mana_restored")
         if GameState.has_active_run():
             var rng := RandomNumberGenerator.new(); rng.randomize()
             var loot := LootService.roll_equipment(rng, "normal", GameState._equipment_catalog)
@@ -673,7 +724,56 @@ func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
         get_tree().create_timer(2.5).timeout.connect(_next_wave)
 
 func _on_loot_collected(definition: Dictionary) -> void:
+    _emit_passive_event("loot_found")
     _show_status("EŞYA BULUNDU  ·  %s" % str(definition.get("name", {}).get("tr", "Eşya")), Color(0.92,0.77,0.43))
+
+func _tick_passive_animation(delta: float) -> void:
+    if passive_animation_id.is_empty(): return
+    passive_animation_elapsed += delta
+    var profile := _profile_for_ability(passive_animation_id)
+    var level := clampi(int(GameState.run_data.get("ability_levels", {}).get(passive_animation_id, 1)), 1, 5)
+    var progress := clampf(passive_animation_elapsed / maxf(0.001, passive_animation_duration), 0.0, 1.0)
+    var motif_progress := clampf((progress - 0.2) / 0.35, 0.0, 0.999)
+    var frame_level := mini(level, 1 + int(floor(motif_progress * level)))
+    passive_fx.texture = load("res://assets/abilities/passive_motifs/%s_L%d.png" % [passive_animation_id, frame_level])
+    var alpha := 1.0
+    if progress < 0.2: alpha = progress / 0.2
+    elif progress > 0.55: alpha = (1.0 - progress) / 0.45
+    passive_fx.modulate.a = clampf(alpha, 0.0, 1.0)
+    if progress >= 1.0:
+        passive_fx.hide()
+        passive_animation_id = ""
+        passive_animation_elapsed = 0.0
+
+func _start_passive_animation(ability_id: String) -> bool:
+    var profile := _profile_for_ability(ability_id)
+    if profile.is_empty() or profile.get("type", "") != "passive": return false
+    if not GameState.run_data.get("passive_slots", []).has(ability_id): return false
+    var catalog_entry := EquipmentRules.get_ability(ability_id, "passive")
+    if not EquipmentRules.requirement_met(catalog_entry, GameState._equipment_catalog, GameState.equipped_definition_ids()): return false
+    var timing: Dictionary = profile.get("timing", {})
+    passive_animation_id = ability_id
+    passive_animation_elapsed = 0.0
+    passive_animation_duration = float(timing.get("appear_ms", 80) + timing.get("action_ms", 140) + timing.get("fade_ms", 160)) / 1000.0
+    passive_fx.texture = load("res://assets/abilities/passive_motifs/%s_L1.png" % ability_id)
+    var motion: String = str(profile.get("motion_description_tr", ""))
+    passive_fx.position = Vector2(0, 30 if motion.contains("ayak") or motion.contains("zemin") or motion.contains("topuk") else -58)
+    passive_fx.modulate.a = 0.0
+    passive_fx.show()
+    var cue := load("res://assets/audio/abilities/%s.wav" % ability_id) as AudioStream
+    if cue != null:
+        ability_sfx_player.stream = cue
+        ability_sfx_player.play()
+    return true
+
+func _emit_passive_event(event_id: String) -> void:
+    if not GameState.has_active_run(): return
+    var now := Time.get_ticks_msec()
+    for ability_id: Variant in GameState.run_data.get("passive_slots", []):
+        var id := str(ability_id)
+        if id.is_empty() or str(_profile_for_ability(id).get("runtime_event", "")) != event_id: continue
+        if now - int(passive_event_last_time.get(id, -10000)) < 350: continue
+        if _start_passive_animation(id): passive_event_last_time[id] = now
 
 func _next_wave() -> void:
     if running and not paused and not game_over:
@@ -742,6 +842,7 @@ func _return_to_menu() -> void:
 func _on_health_changed(value: float) -> void:
     hp = clampf(value, 0.0, 100.0)
     health_bar.value = hp
+    if hp <= 30.0: _emit_passive_event("low_health")
 
 func _on_joystick(value: Vector2) -> void:
     mobile_dir = value

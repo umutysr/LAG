@@ -19,3 +19,7 @@
 - Added 40 generated active key poses, five active level variants each and 120 original offline WAV cues.
 - Connected active ability level pose, authored event timing, equipment guard and ability-specific cue to runtime; added asset validation and REVIEW matrix/contact sheets.
 - Rebuilt and installed updated Android debug APK. Passive runtime stage effects and distinct mechanics for every ability remain incomplete.
+# 2026-12-17 — Animation runtime coverage (partial)
+- Aktif yetenek klibi zamanlaması beş ayrı faza ayrıldı; temas anına göre rüzgâr ve toparlanma süreleri düzeltildi. Android yön animasyonunda eksik doğu klibi mevcut yöne eşlendi.
+- 40 aktif × 5 seviye için 1000 faz denetimi ve 80 pasif × 5 motif için 400 sahne içi kontrol eklendi.
+- Yeni debug APK imzalandı, emülatöre kuruldu; uygulama menüsü ve süreç logu kontrol edildi. Ayrı yetenek mekaniği ve Android ses incelemesi hâlâ eksik.

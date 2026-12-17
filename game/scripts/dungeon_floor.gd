@@ -99,6 +99,7 @@ func _bake_map_texture() -> void:
 func _build_navigation() -> void:
 	navigation.region = Rect2i(Vector2i.ZERO, MAP_TILES)
 	navigation.cell_size = Vector2(TILE,TILE)
+	navigation.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	navigation.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
 	navigation.default_estimate_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
 	navigation.update()
@@ -106,26 +107,47 @@ func _build_navigation() -> void:
 		for x in range(MAP_TILES.x):
 			var cell := Vector2i(x,y)
 			navigation.set_point_solid(cell, not _is_open(cell))
+	for trap_cell: Vector2i in trap_cells:
+		navigation.set_point_weight_scale(trap_cell, 6.0)
 
 func get_world_path(start: Vector2, destination: Vector2) -> PackedVector2Array:
 	if navigation.region.size == Vector2i.ZERO: _build_navigation()
 	var start_cell := Vector2i(floori(start.x / TILE), floori(start.y / TILE))
-	var goal := Vector2i(floori(destination.x / TILE), floori(destination.y / TILE))
 	if not _is_open(start_cell): return PackedVector2Array()
-	if not _is_open(goal):
-		var found := false
-		for radius in range(1,5):
-			for y in range(-radius,radius+1):
-				for x in range(-radius,radius+1):
-					var candidate := goal + Vector2i(x,y)
-					if floors.has(candidate): goal=candidate; found=true; break
-				if found: break
-			if found: break
-		if not found: return PackedVector2Array()
+	var resolved_destination := resolve_walkable_destination(start, destination)
+	if resolved_destination.x < 0.0: return PackedVector2Array()
+	var goal := Vector2i(floori(resolved_destination.x / TILE), floori(resolved_destination.y / TILE))
 	var ids := navigation.get_id_path(start_cell,goal)
+	if ids.is_empty(): return PackedVector2Array()
 	var path := PackedVector2Array()
+	var start_center := Vector2(start_cell * TILE) + Vector2(TILE * 0.5, TILE * 0.5)
+	if start.distance_to(start_center) > 3.0: path.append(start_center)
 	for index in range(1,ids.size()): path.append(Vector2(ids[index] * TILE) + Vector2(TILE*0.5,TILE*0.5))
+	if path.is_empty() or path[path.size()-1].distance_to(resolved_destination) > 3.0:
+		path.append(resolved_destination)
 	return path
+
+func resolve_walkable_destination(start: Vector2, destination: Vector2) -> Vector2:
+	var start_cell := Vector2i(floori(start.x / TILE), floori(start.y / TILE))
+	if not _is_open(start_cell): return Vector2(-1.0, -1.0)
+	var target_cell := Vector2i(floori(destination.x / TILE), floori(destination.y / TILE))
+	if is_world_position_walkable(destination) and not navigation.get_id_path(start_cell, target_cell).is_empty():
+		return destination
+	for radius in range(1, 5):
+		var candidates: Array[Vector2i] = []
+		for y in range(-radius, radius + 1):
+			for x in range(-radius, radius + 1):
+				if maxi(absi(x), absi(y)) != radius: continue
+				var candidate := target_cell + Vector2i(x, y)
+				if _is_open(candidate): candidates.append(candidate)
+		candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			return Vector2(a * TILE).distance_squared_to(destination) < Vector2(b * TILE).distance_squared_to(destination)
+		)
+		for candidate in candidates:
+			var candidate_center := Vector2(candidate * TILE) + Vector2(TILE * 0.5, TILE * 0.5)
+			if is_world_position_walkable(candidate_center) and not navigation.get_id_path(start_cell, candidate).is_empty():
+				return candidate_center
+	return Vector2(-1.0, -1.0)
 
 func _extract_tile(source: Image, atlas_cell: Vector2i, cell_size: float) -> Image:
 	var origin := Vector2i(roundi(atlas_cell.x * cell_size) + 5, roundi(atlas_cell.y * cell_size) + 5)
@@ -159,6 +181,12 @@ func _process(_delta: float) -> void:
 func is_world_walkable(point: Vector2) -> bool:
 	var c := Vector2i(floori(point.x / TILE), floori(point.y / TILE))
 	return _is_open(c)
+
+func is_world_position_walkable(point: Vector2) -> bool:
+	const NAVIGATION_FOOTPRINT := 7.0
+	for offset in [Vector2.ZERO, Vector2.LEFT * NAVIGATION_FOOTPRINT, Vector2.RIGHT * NAVIGATION_FOOTPRINT, Vector2.UP * NAVIGATION_FOOTPRINT, Vector2.DOWN * NAVIGATION_FOOTPRINT]:
+		if not is_world_walkable(point + offset): return false
+	return true
 
 func nearest_room_center(index: int) -> Vector2:
 	return room_centers[clampi(index, 0, room_centers.size()-1)]

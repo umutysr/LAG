@@ -1,7 +1,7 @@
 extends Node2D
 
-const JOYSTICK_SCRIPT := preload("res://scripts/virtual_joystick.gd")
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
+const NAVIGATION_SCRIPT := preload("res://scripts/core/player_navigation.gd")
 const HERO_TEXTURE := preload("res://assets/characters/player/hero_v2/hero_portrait.png")
 const ABILITY_POSE_DIR := "res://assets/characters/player/hero_v2/abilities/"
 const ABILITY_PROFILES_PATH := "res://resources/catalogs/ability_animation_profiles.json"
@@ -15,6 +15,7 @@ func _hero_home() -> Vector2:
 
 var player: Node2D
 var hero_sprite: AnimatedSprite2D
+var navigation: LAGPlayerNavigation
 var dungeon: LAGDungeonFloor
 var fog_overlay: ColorRect
 var menu_backdrop: TextureRect
@@ -29,14 +30,8 @@ var mana_bar: ProgressBar
 var floor_label: Label
 var status_label: Label
 var ability_buttons: Array[Button] = []
-var joystick: LAGJoystick
-var mobile_dir := Vector2.ZERO
 var move_dir := Vector2.ZERO
 var facing := Vector2.UP
-var tap_target := Vector2.ZERO
-var tap_path := PackedVector2Array()
-var tap_path_index := 0
-var tap_move_active := false
 var hp := 100.0
 var mana := 100.0
 var kills := 0
@@ -57,7 +52,6 @@ var game_over := false
 var attack_button_down := false
 var attack_trail: Node2D
 var old_y := 0.0
-var touch_owner := {}
 var ability_animation_profiles: Dictionary = {}
 var ability_animation_id := ""
 var ability_animation_level := 1
@@ -158,6 +152,12 @@ func _build_player() -> void:
     camera.call_deferred("make_current")
     player.set_script(preload("res://scripts/player_runtime.gd"))
     player.health_changed.connect(_on_health_changed)
+    navigation = NAVIGATION_SCRIPT.new() as LAGPlayerNavigation
+    add_child(navigation)
+    navigation.configure(player, dungeon)
+    navigation.destination_rejected.connect(func(_position: Vector2):
+        if is_instance_valid(status_label): _show_status("BU NOKTAYA YÜRÜNEMİYOR", Color(0.91,0.55,0.43))
+    )
     attack_trail = Node2D.new()
     attack_trail.set_script(preload("res://scripts/attack_trail.gd"))
     attack_trail.z_index = 10
@@ -255,10 +255,12 @@ func _build_hud() -> void:
     var top := PanelContainer.new()
     top.position = Vector2(14,18)
     top.size = Vector2(room_size.x - 28,76)
+    top.mouse_filter = Control.MOUSE_FILTER_IGNORE
     top.add_theme_stylebox_override("panel", _panel_style(Color(0.018,0.03,0.055,0.92), Color(0.36,0.55,0.62,0.6)))
     hud.add_child(top)
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 10)
+    row.mouse_filter = Control.MOUSE_FILTER_IGNORE
     top.add_child(row)
     var portrait := TextureRect.new()
     portrait.texture = HERO_TEXTURE
@@ -266,9 +268,11 @@ func _build_hud() -> void:
     portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
     row.add_child(portrait)
     var bars := VBoxContainer.new()
     bars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
     bars.add_child(_small_label("YOLCU  ·  SEV. 1", 12, Color(0.81,0.86,0.85)))
     health_bar = _make_bar(Color(0.76,0.23,0.27))
     mana_bar = _make_bar(Color(0.22,0.72,0.81))
@@ -289,14 +293,11 @@ func _build_hud() -> void:
     lower.size = Vector2(444,120)
     lower.alignment = BoxContainer.ALIGNMENT_END
     lower.add_theme_constant_override("separation", 7)
+    lower.mouse_filter = Control.MOUSE_FILTER_IGNORE
     hud.add_child(lower)
-    joystick = JOYSTICK_SCRIPT.new()
-    joystick.position = Vector2(20,room_size.y - 164)
-    joystick.custom_minimum_size = Vector2(150,150)
-    joystick.direction_changed.connect(_on_joystick)
-    hud.add_child(joystick)
     var spacer := Control.new()
     spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
     lower.add_child(spacer)
     var skill1 := _make_button("BECERİ 1", Vector2(62,62), 9)
     skill1.pressed.connect(_activate_assigned_slot.bind(0))
@@ -403,36 +404,6 @@ func _process(delta: float) -> void:
             if attack_buffered and attack_cooldown <= 0.0:
                 attack_buffered = false
                 _attack()
-    var keyboard := Input.get_vector("move_left","move_right","move_up","move_down")
-    var tap_dir := Vector2.ZERO
-    if tap_move_active:
-        if tap_path_index < tap_path.size():
-            tap_target = tap_path[tap_path_index]
-            tap_dir = tap_target - player.position
-            if tap_dir.length() < 10.0:
-                tap_path_index += 1
-                if tap_path_index >= tap_path.size(): tap_move_active = false; tap_dir = Vector2.ZERO
-        else:
-            tap_move_active = false
-    move_dir = (keyboard + mobile_dir).limit_length(1.0) if keyboard.length() > 0.1 or mobile_dir.length() > 0.1 else tap_dir.normalized()
-    if move_dir.length() > 0.12:
-        facing = move_dir.normalized()
-        if Time.get_ticks_msec() - passive_move_event_time >= 750:
-            passive_move_event_time = Time.get_ticks_msec()
-            _emit_passive_event("moved")
-        if not _is_attacking():
-            var movement := move_dir.normalized() * 165.0 * delta
-            var next_x := player.position + Vector2(movement.x, 0)
-            var next_y := player.position + Vector2(0, movement.y)
-            if dungeon.is_world_walkable(next_x): player.position.x = next_x.x
-            if dungeon.is_world_walkable(next_y): player.position.y = next_y.y
-    if dash_time > 0.0:
-        dash_time -= delta
-        var dash_position := player.position + facing * 475.0 * delta
-        if dungeon.is_world_walkable(dash_position): player.position = dash_position
-        invulnerable = maxf(invulnerable, 0.05)
-        if randf() < 0.8: _spawn_afterimage()
-    player.position = player.position.clamp(Vector2(8,8), WORLD_LIMIT - Vector2(8,8))
     _update_hero_animation()
     if Input.is_action_just_pressed("attack"): _attack()
     if Input.is_action_just_pressed("dash"): _dash()
@@ -444,6 +415,44 @@ func _process(delta: float) -> void:
     if GameState.has_active_run(): GameState.run_data["player"] = {"health": hp, "mana": mana}
     if hp <= 0.0: _end_run()
     queue_redraw()
+
+func _physics_process(delta: float) -> void:
+    if not running or paused or game_over or not is_instance_valid(player) or not is_instance_valid(navigation):
+        move_dir = Vector2.ZERO
+        return
+    var keyboard := Input.get_vector("move_left","move_right","move_up","move_down")
+    if keyboard.length() > 0.1:
+        navigation.cancel_movement()
+        move_dir = keyboard.normalized()
+    else:
+        move_dir = navigation.update_navigation(delta)
+    var before_move := player.global_position
+    if move_dir.length() > 0.12:
+        facing = move_dir.normalized()
+        if Time.get_ticks_msec() - passive_move_event_time >= 750:
+            passive_move_event_time = Time.get_ticks_msec()
+            _emit_passive_event("moved")
+        if not _is_attacking():
+            _move_player_safely(move_dir * 165.0 * delta)
+            if navigation.active:
+                navigation.detect_stuck_state(delta, before_move.distance_to(player.global_position))
+    if dash_time > 0.0:
+        var dash_start := player.global_position
+        _move_player_safely(facing * 475.0 * delta)
+        dash_time = maxf(0.0, dash_time - delta)
+        if player.global_position.distance_to(dash_start) > 0.0:
+            invulnerable = maxf(invulnerable, 0.05)
+            if randf() < 0.8: _spawn_afterimage()
+    player.global_position = player.global_position.clamp(Vector2(8,8), WORLD_LIMIT - Vector2(8,8))
+
+func _move_player_safely(movement: Vector2) -> void:
+    var next_x := player.global_position + Vector2(movement.x, 0.0)
+    if _is_player_position_walkable(next_x): player.global_position.x = next_x.x
+    var next_y := player.global_position + Vector2(0.0, movement.y)
+    if _is_player_position_walkable(next_y): player.global_position.y = next_y.y
+
+func _is_player_position_walkable(world_position: Vector2) -> bool:
+    return dungeon.is_world_position_walkable(dungeon.to_local(world_position))
 
 func _update_hero_animation() -> void:
     if attack_duration > 0.0 or not ability_animation_id.is_empty(): return
@@ -479,17 +488,17 @@ func _draw() -> void:
         draw_circle(p + Vector2(0,39), 25, Color(0.012,0.02,0.036,0.34))
 
 func _unhandled_input(event: InputEvent) -> void:
-    if event.is_action_pressed("pause") and running:
+    if event.is_action_pressed("pause") and running and not game_over:
         _toggle_pause()
-    if event is InputEventScreenTouch and running:
-        if event.pressed:
-            touch_owner[event.index] = event.position
-            if event.position.y > 120 and event.position.y < room_size.y - 180 and event.position.x > 165:
-                tap_path = dungeon.get_world_path(player.position, get_global_mouse_position())
-                tap_path_index = 0
-                tap_move_active = not tap_path.is_empty()
-        else:
-            touch_owner.erase(event.index)
+        return
+    if not running or paused or game_over: return
+    if event is InputEventScreenTouch and event.pressed:
+        navigation.request_move_to(_viewport_to_world(event.position))
+    elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+        navigation.request_move_to(_viewport_to_world(event.position))
+
+func _viewport_to_world(viewport_position: Vector2) -> Vector2:
+    return get_viewport().get_canvas_transform().affine_inverse() * viewport_position
 
 func _attack() -> void:
     if not running or paused or game_over: return
@@ -782,6 +791,7 @@ func _next_wave() -> void:
 
 func _start_run() -> void:
     _clear_modal()
+    navigation.cancel_movement()
     GameState.begin_new_run()
     running = true
     paused = false
@@ -801,6 +811,7 @@ func _start_run() -> void:
 func _continue_run() -> void:
     if not GameState.has_active_run(): return
     _clear_modal()
+    navigation.cancel_movement()
     running = true
     paused = false
     game_over = false
@@ -819,6 +830,7 @@ func _toggle_pause() -> void:
     else: _clear_modal()
 
 func _end_run() -> void:
+    navigation.cancel_movement()
     GameState.finish_run()
     game_over = true
     running = false
@@ -829,6 +841,7 @@ func _end_run() -> void:
     _show_death()
 
 func _return_to_menu() -> void:
+    navigation.cancel_movement()
     running = false
     paused = false
     game_over = false
@@ -844,16 +857,12 @@ func _on_health_changed(value: float) -> void:
     health_bar.value = hp
     if hp <= 30.0: _emit_passive_event("low_health")
 
-func _on_joystick(value: Vector2) -> void:
-    mobile_dir = value
-
 func _on_viewport_resized() -> void:
     room_size = get_viewport_rect().size
     # Fog is anchored to its CanvasLayer viewport and resizes with the viewport.
     if is_instance_valid(hud):
         var top: PanelContainer = hud.get_child(0) as PanelContainer
         if is_instance_valid(top): top.size.x = room_size.x - 28
-        if is_instance_valid(joystick): joystick.position.y = room_size.y - 164
         var lower: HBoxContainer = hud.get_child(1) as HBoxContainer
         if is_instance_valid(lower): lower.position.y = room_size.y - 134
     if is_instance_valid(player) and not running: player.position = _hero_home()
@@ -903,6 +912,7 @@ func _show_status(text: String, color: Color) -> void:
 
 func _make_bar(color: Color) -> ProgressBar:
     var bar := ProgressBar.new()
+    bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
     bar.custom_minimum_size = Vector2(165,12)
     bar.max_value = 100
     bar.value = 100
@@ -913,6 +923,7 @@ func _make_bar(color: Color) -> ProgressBar:
 
 func _small_label(text: String, size: int, color: Color) -> Label:
     var label := Label.new()
+    label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     label.text = text
     label.add_theme_font_size_override("font_size", size)
     label.add_theme_color_override("font_color", color)

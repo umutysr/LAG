@@ -1,0 +1,398 @@
+{
+  "idle_*direction": {
+    "source": "art_source/hero/generated/turnbased/idle_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": true,
+    "contact_frame": 0,
+    "release_frame": 0,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "unarmed_attack_1_*direction": {
+    "source": "art_source/hero/generated/turnbased/unarmed_attack_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "contact_frame": 6,
+    "release_frame": 6,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "unarmed_attack_2_*direction": {
+    "source": "art_source/hero/generated/turnbased/unarmed_attack_2_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "contact_frame": 6,
+    "release_frame": 6,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "unarmed_attack_3_*direction": {
+    "source": "art_source/hero/generated/turnbased/unarmed_attack_3_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "contact_frame": 7,
+    "release_frame": 7,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "sword_attack_1_*direction": {
+    "source": "art_source/hero/generated/turnbased/sword_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "contact_frame": 6,
+    "release_frame": 6,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "heavy_attack_1_*direction": {
+    "source": "art_source/hero/generated/turnbased/heavy_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "contact_frame": 7,
+    "release_frame": 7,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "dagger_attack_1_*direction": {
+    "source": "art_source/hero/generated/turnbased/dagger_8way_source.png",
+    "frame_count": 12,
+    "fps": 21,
+    "loop": false,
+    "contact_frame": 4,
+    "release_frame": 4,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "bow_attack_*direction": {
+    "source": "art_source/hero/generated/turnbased/bow_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "contact_frame": 7,
+    "release_frame": 7,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "staff_attack_*direction": {
+    "source": "art_source/hero/generated/turnbased/staff_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "contact_frame": 7,
+    "release_frame": 7,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "spell_cast_*direction": {
+    "source": "art_source/hero/generated/turnbased/spell_cast_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "contact_frame": 7,
+    "release_frame": 7,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "hit_reaction_*direction": {
+    "source": "art_source/hero/generated/turnbased/hit_8way_source.png",
+    "frame_count": 12,
+    "fps": 15,
+    "loop": false,
+    "contact_frame": 4,
+    "release_frame": 4,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  },
+  "death_*direction": {
+    "source": "art_source/hero/generated/turnbased/death_8way_source.png",
+    "frame_count": 12,
+    "fps": 12,
+    "loop": false,
+    "contact_frame": 11,
+    "release_frame": 11,
+    "recovery_frame": 11,
+    "feet_anchor": [
+      48,
+      92
+    ],
+    "canvas": [
+      96,
+      96
+    ],
+    "left_hand_anchor": [
+      35,
+      47
+    ],
+    "right_hand_anchor": [
+      61,
+      47
+    ],
+    "equipment_layer_order": [
+      "Back",
+      "WeaponBack",
+      "Body",
+      "WeaponHand",
+      "FrontCloth",
+      "Effects"
+    ]
+  }
+}

@@ -40,17 +40,22 @@ func run() -> void:
     var ability := EquipmentRules.get_ability("W03")
     if not _check(not ability.is_empty(), "Expected equipment-independent W03 test ability"): return
     if not _check(game._start_active_ability_animation("W03"), "W03 animation did not start"): return
-    if not _check(game.hero_sprite.sprite_frames.has_animation("ability_W03"), "W03 animation clip missing"): return
-    var level_texture: Texture2D = game.hero_sprite.sprite_frames.get_frame_texture("ability_W03", 2)
-    if not _check(level_texture != null and level_texture.resource_path.ends_with("W03_L3.png"), "Ability level three pose missing"): return
+    if not _check(game.hero_animation_controller.active_clip.begins_with("unarmed_attack_"), "W03 did not preserve the hero_v3 body animation"): return
+    if not _check(game.ability_animation_level == 3 and game.hero_sprite.sprite_frames.get_frame_texture(game.hero_sprite.animation, 0).resource_path.contains("hero_v3"), "Ability level or hero_v3 texture was lost"): return
+    if game.ability_sfx_player.playing:
+        await game.ability_sfx_player.finished
+    game.ability_sfx_player.stream = null
     game.turn_manager.submit("wait", Callable(game, "_do_wait"))
     game._toggle_pause()
     if not _check(not game.paused, "Pause was allowed while an action was resolving"): return
-    print("SMOKE_TEST_PASS: run, hero locomotion, animation-synchronized one-hit attack, no repeat, authored ability poses, action gating")
+    print("SMOKE_TEST_PASS: run, hero locomotion, animation-synchronized one-hit attack, no repeat, v3 ability body, level retention, action gating")
     guard.restore()
     if is_instance_valid(game.ambient_player): game.ambient_player.stop(); game.ambient_player.stream = null
+    if is_instance_valid(game.combat_sfx_player): game.combat_sfx_player.stop(); game.combat_sfx_player.stream = null
+    if is_instance_valid(game.ability_sfx_player): game.ability_sfx_player.stop(); game.ability_sfx_player.stream = null
+    await create_timer(0.5).timeout
     game.queue_free()
-    await process_frame
+    for _frame in range(4): await process_frame
     quit(0)
 
 func _check(condition: bool, message: String) -> bool:

@@ -4,7 +4,7 @@ signal closed
 signal equipment_changed
 signal equipment_action_requested(action: String, value: String)
 const DEFINITIONS_PATH := "res://resources/catalogs/equipment_definitions.json"
-const HERO_TEXTURE := preload("res://assets/characters/player/hero_v2/hero_portrait.png")
+const HERO_TEXTURE := preload("res://assets/characters/player/hero_v3/hero_portrait.png")
 var selected_instance := ""
 var grid: GridContainer
 var detail: VBoxContainer

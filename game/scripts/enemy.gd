@@ -88,7 +88,7 @@ func perform_turn_action() -> Variant:
 			var timer := get_tree().create_timer(0.12)
 			timer.timeout.connect(func():
 				if not dead and is_instance_valid(target) and global_position.distance_to(target.global_position) <= attack_range + 12.0 and dungeon.has_line_of_sight(dungeon.to_local(global_position), dungeon.to_local(target.global_position)):
-					target.take_damage(damage)
+					target.take_damage(damage, target.global_position.direction_to(global_position))
 				state = State.CHASE
 				_sync_record()
 			)

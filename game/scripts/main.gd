@@ -6,7 +6,6 @@ const HERO_TEXTURE := preload("res://assets/characters/player/hero_v3/hero_portr
 const HERO_ANIMATION_CONTROLLER := preload("res://scripts/core/hero_animation_controller.gd")
 const HERO_VISUAL_PROFILE := preload("res://scripts/core/hero_visual_profile.gd")
 const EQUIPMENT_ATTACHMENT := preload("res://scripts/core/equipment_attachment.gd")
-const ABILITY_POSE_DIR := "res://assets/characters/player/hero_v2/abilities/"
 const ABILITY_PROFILES_PATH := "res://resources/catalogs/ability_animation_profiles.json"
 const FLOOR_SCRIPT := preload("res://scripts/dungeon_floor.gd")
 const FLOOR_MANAGER := preload("res://scripts/core/floor_manager.gd")
@@ -79,6 +78,7 @@ var ability_animation_elapsed := 0.0
 var ability_animation_event_time := 0.0
 var ability_animation_end_time := 0.0
 var ability_animation_event_fired := false
+var ability_animation_event_frame := 6
 var passive_fx: Sprite2D
 var passive_animation_id := ""
 var passive_animation_elapsed := 0.0
@@ -93,6 +93,8 @@ var pending_attack_profile: Dictionary = {}
 var attack_contact_time := 0.0
 var attack_animation_time := 0.0
 var attack_contact_done := false
+var attack_contact_frame := 6
+var attack_expected_animation := ""
 var attack_waiting_projectile := false
 var attack_action_active := false
 var auto_walk := false
@@ -165,9 +167,12 @@ func _build_player() -> void:
     hero_sprite = AnimatedSprite2D.new()
     hero_animation_controller = HERO_ANIMATION_CONTROLLER.new() as LAGHeroAnimationController
     hero_animation_controller.configure(hero_sprite)
-    hero_sprite.scale = Vector2.ONE
+    # The 1.10 scale was selected from the real-dungeon emulator comparison
+    # (74 px baseline vs. +10% / +20%). Move the sprite origin by the same
+    # factor so its authored FeetAnchor remains on the actor/navigation root.
+    hero_sprite.scale = Vector2.ONE * 1.1
     hero_sprite.centered = false
-    hero_sprite.position = HERO_VISUAL_PROFILE.ROOT_OFFSET
+    hero_sprite.position = HERO_VISUAL_PROFILE.ROOT_OFFSET * hero_sprite.scale
     hero_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     player.add_child(hero_sprite)
     var feet_anchor := Marker2D.new()
@@ -180,7 +185,8 @@ func _build_player() -> void:
     player.add_child(collision_origin)
     equipment_attachment = EQUIPMENT_ATTACHMENT.new() as LAGEquipmentAttachment
     equipment_attachment.name = "EquipmentAttachment"
-    equipment_attachment.position = HERO_VISUAL_PROFILE.ROOT_OFFSET
+    equipment_attachment.scale = hero_sprite.scale
+    equipment_attachment.position = HERO_VISUAL_PROFILE.ROOT_OFFSET * hero_sprite.scale
     player.add_child(equipment_attachment)
     passive_fx = Sprite2D.new()
     passive_fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -426,15 +432,14 @@ func _process(delta: float) -> void:
 
 func _tick_basic_attack_visual(delta: float) -> void:
     if not attack_action_active: return
-    attack_contact_time -= delta
     attack_animation_time -= delta
-    if not attack_contact_done and attack_contact_time <= 0.0:
+    if not attack_contact_done and hero_sprite.animation == attack_expected_animation and hero_sprite.frame >= attack_contact_frame:
         attack_contact_done = true
         if pending_attack_profile.get("projectile", "").is_empty():
             _apply_basic_damage(pending_attack_enemy, pending_attack_profile)
         else:
             attack_waiting_projectile = _spawn_combat_projectile(pending_attack_enemy, pending_attack_profile)
-    if attack_animation_time <= 0.0 and not attack_waiting_projectile:
+    if ((hero_sprite.animation == attack_expected_animation and not hero_sprite.is_playing()) or attack_animation_time < -0.25) and not attack_waiting_projectile:
         _complete_basic_attack_action()
 
 func _complete_basic_attack_action() -> void:
@@ -458,7 +463,7 @@ func _is_player_position_walkable(world_position: Vector2) -> bool:
     return dungeon.is_world_position_walkable(dungeon.to_local(world_position))
 
 func _update_hero_animation() -> void:
-    if attack_duration > 0.0 or hit_reaction_time > 0.0 or not ability_animation_id.is_empty():
+    if attack_action_active or attack_duration > 0.0 or hit_reaction_time > 0.0 or not ability_animation_id.is_empty():
         equipment_attachment.apply_pose(hero_animation_controller.active_clip, hero_animation_controller.active_direction, hero_sprite.frame)
         return
     var direction := "s"
@@ -483,14 +488,17 @@ func _locomotion_animation(direction: String) -> String:
 func _draw() -> void:
     if running and not paused and not game_over:
         var p := player.position
-        draw_set_transform(p + Vector2(0, 1), 0.0, Vector2(1.65, 0.42))
+        draw_set_transform(p + Vector2(0, 1), 0.0, Vector2(1.65 * hero_sprite.scale.x, 0.42 * hero_sprite.scale.y))
         draw_circle(Vector2.ZERO, 12.0, Color(0.012,0.02,0.036,0.42))
         draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-    if OS.is_debug_build() and Input.is_key_pressed(KEY_F3) and is_instance_valid(player):
+    if OS.is_debug_build() and (Input.is_key_pressed(KEY_F3) or bool(get_meta("stage43_force_debug", false))) and is_instance_valid(player):
         var origin := player.position
         draw_circle(origin, 3.5, Color(0.25, 0.95, 0.93, 0.95))
-        draw_rect(Rect2(origin + HERO_VISUAL_PROFILE.ROOT_OFFSET, Vector2(HERO_VISUAL_PROFILE.CANVAS_SIZE)), Color(0.2, 0.9, 0.8, 0.8), false, 1.0)
-        draw_line(origin + Vector2(-12, 1), origin + Vector2(12, 1), Color(0.95,0.75,0.26,0.9), 1.0)
+        draw_rect(Rect2(origin + HERO_VISUAL_PROFILE.ROOT_OFFSET * hero_sprite.scale, Vector2(HERO_VISUAL_PROFILE.CANVAS_SIZE) * hero_sprite.scale), Color(0.2, 0.9, 0.8, 0.8), false, 1.0)
+        draw_arc(origin + Vector2(0, 1), 12.0, 0.0, TAU, 24, Color(0.95,0.75,0.26,0.9), 1.0)
+        draw_arc(origin, 10.0, 0.0, TAU, 24, Color(0.35,0.85,0.55,0.9), 1.0)
+        draw_line(origin + Vector2(-4, 0), origin + Vector2(4, 0), Color(0.25,0.95,0.93,0.95), 1.0)
+        draw_line(origin + Vector2(0, -4), origin + Vector2(0, 4), Color(0.25,0.95,0.93,0.95), 1.0)
 
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("pause") and running and not game_over:
@@ -575,9 +583,11 @@ func _perform_target_attack() -> Variant:
     if not combat_controller.attack_once(): return false
     pending_attack_enemy = combat_controller.target
     pending_attack_profile = combat_controller.current_profile()
+    facing = player.global_position.direction_to(pending_attack_enemy.global_position)
     var timing := _begin_combat_visual(str(pending_attack_profile.get("animation", "unarmed")))
-    attack_contact_time = float(timing.get("event_time", 0.22))
-    attack_animation_time = attack_contact_time + float(timing.get("recovery", 0.2))
+    attack_contact_frame = int(timing.get("event_frame", 6))
+    attack_expected_animation = str(timing.get("animation", "")) + "_" + _hero_direction()
+    attack_animation_time = float(timing.get("duration", 0.8))
     attack_contact_done = false
     attack_waiting_projectile = false
     attack_action_active = true
@@ -793,7 +803,7 @@ func _spawn_combat_projectile(enemy: DungeonEnemy, profile: Dictionary) -> bool:
     var projectile := PROJECTILE_SCRIPT.new() as LAGCombatProjectile
     var anchors := HERO_VISUAL_PROFILE.attachments_for(hero_animation_controller.active_direction)
     var hand_name := "LeftHand" if facing.x < 0.0 else "RightHand"
-    projectile.position = player.global_position + HERO_VISUAL_PROFILE.ROOT_OFFSET + Vector2(anchors.get(hand_name, HERO_VISUAL_PROFILE.RIGHT_HAND_ANCHOR))
+    projectile.position = player.global_position + (HERO_VISUAL_PROFILE.ROOT_OFFSET + Vector2(anchors.get(hand_name, HERO_VISUAL_PROFILE.RIGHT_HAND_ANCHOR))) * hero_sprite.scale
     projectile.setup(self, enemy, profile, maxf(1.0,float(rolled[0])-float(enemy.defense)), bool(rolled[1]))
     projectile.finished.connect(_on_combat_projectile_finished)
     add_child(projectile)
@@ -949,47 +959,29 @@ func _perform_ability(ability_id: String, cost: float) -> Variant:
 func _start_active_ability_animation(ability_id: String) -> bool:
     var profile := _profile_for_ability(ability_id)
     var timing: Dictionary = profile.get("timing", {})
-    if profile.is_empty() or not hero_sprite.sprite_frames.has_animation("ability_" + ability_id):
+    if profile.is_empty():
         push_warning("Ability animation profile/clip missing: " + ability_id)
         return false
     var levels: Dictionary = GameState.run_data.get("ability_levels", {})
     ability_animation_level = clampi(int(levels.get(ability_id, 1)), 1, 5)
-    var level_pose := load("res://assets/characters/player/hero_v2/ability_levels/%s_L%d.png" % [ability_id, ability_animation_level]) as Texture2D
-    if level_pose == null:
-        push_warning("Ability level pose missing: %s L%d" % [ability_id, ability_animation_level])
-        return false
-    hero_sprite.sprite_frames.set_frame("ability_" + ability_id, 2, level_pose)
-    const VISUAL_TIME_SCALE := 0.62
+    var weapon_profile: Dictionary = WEAPON_PROFILE.from_equipment(_equipped_weapon_definition(), GameState.stat_totals())
+    var hero_timing: Dictionary = hero_animation_controller.begin_ability(ability_id, _hero_direction(), str(weapon_profile.get("animation", "unarmed")))
+    if hero_timing.is_empty(): return false
     ability_animation_id = ability_id
     ability_animation_elapsed = 0.0
-    ability_animation_event_time = float(timing.get("event_ms", 220)) * VISUAL_TIME_SCALE / 1000.0
-    ability_animation_end_time = maxf(float(timing.get("total_ms", 600)) * VISUAL_TIME_SCALE / 1000.0, ability_animation_event_time + 0.14)
+    ability_animation_event_time = float(timing.get("event_ms", 220)) / 1000.0
+    ability_animation_end_time = float(hero_timing.get("duration", 0.8))
+    ability_animation_event_frame = clampi(roundi(float(timing.get("event_ms", 220)) / maxf(1.0, float(timing.get("total_ms", 600))) * float(hero_timing.get("frame_count", 12))), 1, int(hero_timing.get("frame_count", 12)) - 2)
     ability_animation_event_fired = false
-    hero_sprite.flip_h = facing.x > 0.28
-    hero_sprite.play("ability_" + ability_id)
-    hero_sprite.stop()
-    hero_sprite.set_frame_and_progress(0, 0.0)
     return true
 
 func _tick_active_ability_animation(delta: float) -> void:
     if ability_animation_id.is_empty(): return
     ability_animation_elapsed += delta
-    var profile := _profile_for_ability(ability_animation_id)
-    var windup_start := ability_animation_event_time * 0.35
-    var key_pose_start := ability_animation_event_time - minf(0.08, ability_animation_event_time * 0.28)
-    var recovery_span := maxf(0.001, ability_animation_end_time - ability_animation_event_time)
-    var key_pose_end := ability_animation_event_time + recovery_span * 0.20
-    var follow_end := ability_animation_event_time + recovery_span * 0.52
-    var frame := 0
-    if ability_animation_elapsed >= windup_start: frame = 1
-    if ability_animation_elapsed >= key_pose_start and ability_animation_elapsed < key_pose_end: frame = 2
-    if ability_animation_elapsed >= key_pose_end: frame = 3
-    if ability_animation_elapsed >= follow_end: frame = 4
-    if hero_sprite.frame != frame: hero_sprite.set_frame_and_progress(frame, 0.0)
-    if not ability_animation_event_fired and ability_animation_elapsed >= ability_animation_event_time:
+    if not ability_animation_event_fired and hero_sprite.frame >= ability_animation_event_frame:
         ability_animation_event_fired = true
         _resolve_active_ability(ability_animation_id)
-    if ability_animation_elapsed >= ability_animation_end_time:
+    if ability_animation_elapsed >= ability_animation_end_time + 0.25 or (hero_sprite.animation == hero_animation_controller.active_clip and not hero_sprite.is_playing()):
         ability_animation_id = ""
         ability_animation_elapsed = 0.0
         _update_hero_animation()
@@ -1003,6 +995,8 @@ func _resolve_active_ability(ability_id: String) -> void:
         return
     var cue := load("res://assets/audio/abilities/%s.wav" % ability_id) as AudioStream
     if cue != null:
+        ability_sfx_player.stop()
+        ability_sfx_player.stream = null
         ability_sfx_player.stream = cue
         ability_sfx_player.play()
     var affected := 0
@@ -1243,6 +1237,8 @@ func _start_passive_animation(ability_id: String) -> bool:
     passive_fx.show()
     var cue := load("res://assets/audio/abilities/%s.wav" % ability_id) as AudioStream
     if cue != null:
+        ability_sfx_player.stop()
+        ability_sfx_player.stream = null
         ability_sfx_player.stream = cue
         ability_sfx_player.play()
     return true
@@ -1311,6 +1307,7 @@ func _toggle_pause() -> void:
     else: _clear_modal()
 
 func _end_run() -> void:
+    _drop_equipped_weapon_visual()
     if is_instance_valid(hero_animation_controller): hero_animation_controller.set_death(_hero_direction())
     if is_instance_valid(player): player.visible = true
     if is_instance_valid(combat_controller): combat_controller.clear_target()
@@ -1329,6 +1326,24 @@ func _end_run() -> void:
         if is_instance_valid(pickup): pickup.queue_free()
     loot_nodes.clear()
     _show_death()
+
+func _drop_equipped_weapon_visual() -> void:
+    var definition := _equipped_weapon_definition()
+    var icon_path := str(definition.get("icon_path", ""))
+    if icon_path.is_empty() or not ResourceLoader.exists(icon_path) or not is_instance_valid(player): return
+    var texture := load(icon_path) as Texture2D
+    if texture == null: return
+    var dropped := Sprite2D.new()
+    dropped.texture = texture
+    dropped.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    dropped.scale = Vector2(0.48, 0.48)
+    dropped.position = player.global_position + Vector2(0.0, -18.0)
+    dropped.rotation = -0.25
+    dropped.z_index = 1
+    add_child(dropped)
+    var tween := create_tween()
+    tween.tween_property(dropped, "position", player.global_position + Vector2(20.0, 1.0), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+    tween.tween_property(dropped, "rotation", 0.35, 0.32)
 
 func _return_to_menu() -> void:
     if is_instance_valid(combat_controller): combat_controller.clear_target()
@@ -1349,14 +1364,26 @@ func _return_to_menu() -> void:
     _clear_modal()
     _show_main_menu()
 
-func _on_health_changed(value: float) -> void:
+func _on_health_changed(value: float, source_direction: Vector2 = Vector2.ZERO) -> void:
     var previous_hp := hp
     hp = clampf(value, 0.0, 100.0)
     health_bar.value = hp
     if hp < previous_hp and hp > 0.0 and running and not paused:
         hit_reaction_time = 0.58
-        hero_animation_controller.set_hit(_hero_direction())
+        hero_animation_controller.set_hit(_direction_for_vector(source_direction) if source_direction.length_squared() > 0.01 else _hero_direction())
     if hp <= 30.0: _emit_passive_event("low_health")
+
+func _direction_for_vector(direction: Vector2) -> String:
+    if direction.length_squared() < 0.0001: return _hero_direction()
+    var angle := wrapf(direction.angle(), -PI, PI)
+    if angle >= -PI/8 and angle < PI/8: return "e"
+    if angle < -3*PI/8 and angle >= -5*PI/8: return "n"
+    if angle >= 3*PI/8 and angle < 5*PI/8: return "s"
+    if angle >= PI/8 and angle < 3*PI/8: return "se"
+    if angle >= 5*PI/8 and angle < 7*PI/8: return "sw"
+    if angle >= 7*PI/8 or angle < -7*PI/8: return "w"
+    if angle < -PI/8 and angle >= -3*PI/8: return "ne"
+    return "nw"
 
 func _on_viewport_resized() -> void:
     room_size = get_viewport_rect().size

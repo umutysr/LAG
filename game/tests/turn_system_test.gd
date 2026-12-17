@@ -129,5 +129,7 @@ func _wait_until(condition: Callable, frames: int) -> void:
 func _cleanup(game: Node) -> void:
     if is_instance_valid(game.ambient_player): game.ambient_player.stop(); game.ambient_player.stream = null
     if is_instance_valid(game.ability_sfx_player): game.ability_sfx_player.stop(); game.ability_sfx_player.stream = null
+    if is_instance_valid(game.combat_sfx_player): game.combat_sfx_player.stop(); game.combat_sfx_player.stream = null
+    await create_timer(0.5).timeout
     game.queue_free()
-    await process_frame
+    for _frame in range(4): await process_frame

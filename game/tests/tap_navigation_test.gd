@@ -56,8 +56,10 @@ func run() -> void:
     print("TAP_NAVIGATION_PASS: no joystick, tap route, one action per tile, idle arrival, free inventory and pause regression")
     guard.restore()
     if is_instance_valid(game.ambient_player): game.ambient_player.stop(); game.ambient_player.stream = null
+    if is_instance_valid(game.combat_sfx_player): game.combat_sfx_player.stop(); game.combat_sfx_player.stream = null
+    if is_instance_valid(game.ability_sfx_player): game.ability_sfx_player.stop(); game.ability_sfx_player.stream = null
     game.queue_free()
-    await process_frame
+    for _frame in range(4): await process_frame
     quit(0)
 
 func _wait_for_arrival(game: Node2D, max_frames: int) -> bool:

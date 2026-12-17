@@ -1,0 +1,138 @@
+extends Node2D
+
+const MAIN_SCENE := preload("res://scenes/main.tscn")
+const HERO_VISUAL_PROFILE := preload("res://scripts/core/hero_visual_profile.gd")
+const WEAPONS := {
+	"YUMRUK": "", "KILIÇ": "moonlight_sword", "AĞIR": "crimson_guard",
+	"HANÇER": "lag_item_041", "YAY": "lag_item_021", "ASA": "lag_item_061"
+}
+var game: Node
+var target: DungeonEnemy
+var status: Label
+var perf_status: Label
+var perf_elapsed := 0.0
+
+func _ready() -> void:
+	game = MAIN_SCENE.instantiate()
+	add_child(game)
+	await get_tree().process_frame
+	game.call("_start_run", 43043)
+	_prepare_target()
+	_build_controls()
+
+func _process(delta: float) -> void:
+	perf_elapsed += delta
+	if perf_elapsed < 0.5 or not is_instance_valid(perf_status): return
+	perf_elapsed = 0.0
+	var fps := Engine.get_frames_per_second()
+	var memory_mb := Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
+	var target_state := "hedef yok"
+	if is_instance_valid(target):
+		target_state = "hedef %.0f px · can %.0f" % [game.player.global_position.distance_to(target.global_position), target.health]
+	perf_status.text = "QA · %d FPS · statik %.1f MiB · %s" % [fps, memory_mb, target_state]
+
+func _prepare_target() -> void:
+	if not OS.is_debug_build():
+		push_error("Stage 04.3 QA scene is debug-only")
+		return
+	if game.enemy_nodes.is_empty():
+		push_error("No real dungeon enemy available for QA")
+		return
+	target = game.enemy_nodes[0] as DungeonEnemy
+	for enemy: DungeonEnemy in game.enemy_nodes:
+		if enemy == target: continue
+		enemy.queue_free()
+	game.enemy_nodes.clear()
+	game.enemy_nodes.append(target)
+	var directions: Array[Vector2] = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2(1,1), Vector2(-1,1), Vector2(1,-1), Vector2(-1,-1)]
+	var found := false
+	for radius in range(2, 8):
+		for direction: Vector2 in directions:
+			var destination: Vector2 = game.player.global_position + direction.normalized() * float(game.dungeon.TILE * radius)
+			if game.dungeon.is_world_position_walkable(game.dungeon.to_local(destination)):
+				target.global_position = destination
+				target.home_position = destination
+				target.visible = true
+				target.health = 1000.0
+				target.record["maximum_health"] = 1000.0
+				target.record["current_health"] = 1000.0
+				target.detection_range = 300.0
+				target.attack_range = 62.0
+				target.damage = 18.0
+				target._sync_record()
+				found = true
+				break
+		if found: break
+	if not found:
+		push_error("Could not locate an accessible walkable QA enemy tile")
+	game.call("_rebuild_enemy_spatial_index")
+	game.turn_manager.register_enemies([target])
+	# QA fixture marks the benchmark blade as a one-handed sword only in this
+	# temporary process, because production definitions currently classify the
+	# warrior weapon pool as heavy_melee.
+	for item: Dictionary in GameState._equipment_catalog:
+		if item.id == "moonlight_sword" and not item.tags.has("sword"):
+			item.tags.append("sword")
+
+func _build_controls() -> void:
+	var layer := CanvasLayer.new(); layer.layer = 20; add_child(layer)
+	var panel := PanelContainer.new(); panel.position = Vector2(6, 102); panel.size = Vector2(468, 130); panel.mouse_filter = Control.MOUSE_FILTER_STOP; layer.add_child(panel)
+	var rows := VBoxContainer.new(); rows.add_theme_constant_override("separation", 2); panel.add_child(rows)
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 3); rows.add_child(row)
+	for label: String in WEAPONS:
+		var button := Button.new(); button.text = label; button.custom_minimum_size = Vector2(73, 44); button.size_flags_horizontal = Control.SIZE_EXPAND_FILL; button.add_theme_font_size_override("font_size", 10); button.pressed.connect(_select_weapon.bind(label)); row.add_child(button)
+	var size_row := HBoxContainer.new(); size_row.add_theme_constant_override("separation", 4); rows.add_child(size_row)
+	for pair: Array in [["74 px · baz", 1.0], ["81 px · +10%", 1.1], ["89 px · +20%", 1.2]]:
+		var size_button := Button.new(); size_button.text = pair[0]; size_button.custom_minimum_size = Vector2(82, 25); size_button.add_theme_font_size_override("font_size", 9); size_button.pressed.connect(_set_size.bind(float(pair[1]))); size_row.add_child(size_button)
+	var anchor_button := Button.new(); anchor_button.text = "PİVOT"; anchor_button.custom_minimum_size = Vector2(82, 25); anchor_button.add_theme_font_size_override("font_size", 9); anchor_button.pressed.connect(_toggle_anchor); size_row.add_child(anchor_button)
+	var damage_test := Button.new(); damage_test.text = "QA · CANI 18'E İNDİR (ÖLÜM TESTİ)"; damage_test.custom_minimum_size = Vector2(220, 25); damage_test.add_theme_font_size_override("font_size", 9); damage_test.pressed.connect(_set_death_test_health); rows.add_child(damage_test)
+	status = Label.new(); status.position = Vector2(14, 239); status.size = Vector2(450, 22); status.text = "QA DÜZENEĞİ · Düşmana dokun, test silahını üstten seç"; status.add_theme_font_size_override("font_size", 10); status.add_theme_color_override("font_color", Color(0.92,0.78,0.48)); layer.add_child(status)
+	perf_status = Label.new(); perf_status.position = Vector2(14, 259); perf_status.size = Vector2(450, 18); perf_status.add_theme_font_size_override("font_size", 8); perf_status.add_theme_color_override("font_color", Color(0.58,0.75,0.78)); layer.add_child(perf_status)
+
+func _set_death_test_health() -> void:
+	game.call("_on_health_changed", 18.0, Vector2.LEFT)
+	status.text = "QA · Can 18 · sıradaki düşman hamlesi gerçek ölüm animasyonunu doğrular"
+
+func _set_size(value: float) -> void:
+	game.hero_sprite.scale = Vector2.ONE * value
+	game.hero_sprite.position = HERO_VISUAL_PROFILE.ROOT_OFFSET * game.hero_sprite.scale
+	game.equipment_attachment.scale = game.hero_sprite.scale
+	game.equipment_attachment.position = HERO_VISUAL_PROFILE.ROOT_OFFSET * game.hero_sprite.scale
+	status.text = "Karakter görünür yüksekliği: yaklaşık %d px" % roundi(74.0 * value)
+
+func _toggle_anchor() -> void:
+	game.set_meta("stage43_force_debug", not bool(game.get_meta("stage43_force_debug", false)))
+	game.queue_redraw()
+	status.text = "F3 pivot/çarpışma/gölge sınırları: %s" % ("açık" if game.get_meta("stage43_force_debug") else "kapalı")
+
+func _select_weapon(label: String) -> void:
+	if not is_instance_valid(target): return
+	var definition_id: String = WEAPONS[label]
+	GameState.unequip_slot("weapon")
+	if not definition_id.is_empty():
+		var instance_id := ""
+		for item: Dictionary in GameState.run_data.get("inventory", []):
+			if str(item.get("definition_id", "")) == definition_id:
+				instance_id = str(item.get("instance_id", "")); break
+		if instance_id.is_empty(): instance_id = GameState.add_item(definition_id)
+		if instance_id.is_empty() or not GameState.equip_item(instance_id):
+			status.text = "Ekipman yüklenemedi: " + label
+			return
+	var range_tiles := 2
+	if label == "YAY": range_tiles = 4
+	elif label == "ASA": range_tiles = 4
+	elif label != "YUMRUK": range_tiles = 1
+	_move_target_to_test_range(range_tiles)
+	game._refresh_ability_buttons()
+	status.text = "Kuşanıldı: %s · Hedef uzaklığı %.0f px · düşmana dokun" % ["Silahsız" if label == "YUMRUK" else label, game.player.global_position.distance_to(target.global_position)]
+
+func _move_target_to_test_range(range_tiles: int) -> void:
+	if not is_instance_valid(target): return
+	var directions: Array[Vector2] = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2(1,1), Vector2(-1,1), Vector2(1,-1), Vector2(-1,-1)]
+	for direction: Vector2 in directions:
+		var destination: Vector2 = game.player.global_position + direction.normalized() * float(game.dungeon.TILE * range_tiles)
+		if game.dungeon.is_world_position_walkable(game.dungeon.to_local(destination)) and game.dungeon.has_line_of_sight(game.dungeon.to_local(game.player.global_position), game.dungeon.to_local(destination)):
+			target.global_position = destination
+			target.home_position = destination
+			target._sync_record()
+			return

@@ -9,11 +9,13 @@ var rng := RandomNumberGenerator.new()
 var floors: Dictionary = {}
 var rooms: Array[Rect2i] = []
 var room_centers: Array[Vector2] = []
+var corridors: Array[Dictionary] = []
 var trap_cells: Array[Vector2i] = []
 var seed_value := 1
 var map_texture: ImageTexture
 var route_loops := 0
 var navigation := AStarGrid2D.new()
+var stairs_position := Vector2.ZERO
 
 func _init():
 	name = "GeneratedDungeonFloor"
@@ -24,12 +26,14 @@ func generate(seed: int = 1, bake_visuals: bool = true) -> void:
 	floors.clear()
 	rooms.clear()
 	room_centers.clear()
+	corridors.clear()
 	trap_cells.clear()
 	route_loops = 0
+	stairs_position = Vector2.ZERO
 	var lattice: Array[Vector2i] = []
 	for y in range(4):
 		for x in range(4): lattice.append(Vector2i(x,y))
-	lattice.shuffle()
+	_shuffle_with_rng(lattice)
 	lattice = lattice.slice(0, 14)
 	lattice.sort_custom(func(a: Vector2i, b: Vector2i): return a.y * 4 + a.x < b.y * 4 + b.x)
 	for index in range(lattice.size()):
@@ -54,7 +58,7 @@ func generate(seed: int = 1, bake_visuals: bool = true) -> void:
 		for j in range(i + 1, rooms.size()):
 			if abs(rooms[i].position.x - rooms[j].position.x) + abs(rooms[i].position.y - rooms[j].position.y) <= CELL * 2:
 				loop_candidates.append(Vector2i(i,j))
-	loop_candidates.shuffle()
+	_shuffle_with_rng(loop_candidates)
 	for loop_index in range(mini(loop_candidates.size(), rng.randi_range(2,4))):
 		var pair: Vector2i = loop_candidates[loop_index]
 		_carve_corridor(Vector2i(room_centers[pair.x] / TILE), Vector2i(room_centers[pair.y] / TILE))
@@ -63,13 +67,44 @@ func generate(seed: int = 1, bake_visuals: bool = true) -> void:
 	for key in floors:
 		var cell: Vector2i = key
 		if _is_open(cell) and _is_open(cell + Vector2i.RIGHT) and _is_open(cell + Vector2i.LEFT) and _is_open(cell + Vector2i.UP) and _is_open(cell + Vector2i.DOWN): candidates.append(cell)
-	candidates.shuffle()
+	_shuffle_with_rng(candidates)
 	for cell in candidates:
 		if trap_cells.size() >= 7: break
 		if cell.distance_to(Vector2i(room_centers[0] / TILE)) > 8:
 			trap_cells.append(cell)
 	if bake_visuals: _bake_map_texture()
+	_select_stairs_position()
 	queue_redraw()
+
+func _shuffle_with_rng(values: Array) -> void:
+	for index in range(values.size() - 1, 0, -1):
+		var other := rng.randi_range(0, index)
+		var value: Variant = values[index]
+		values[index] = values[other]
+		values[other] = value
+
+func _select_stairs_position() -> void:
+	if room_centers.size() < 2: return
+	var start := room_centers[0]
+	var best_distance := -1.0
+	for index in range(1, room_centers.size()):
+		var distance := start.distance_squared_to(room_centers[index])
+		if distance > best_distance:
+			best_distance = distance
+			stairs_position = room_centers[index]
+
+func room_index_at(world_position: Vector2) -> int:
+	var cell := Vector2i(floori(world_position.x / TILE), floori(world_position.y / TILE))
+	for index in range(rooms.size()):
+		if rooms[index].has_point(cell): return index
+	return -1
+
+func has_line_of_sight(from_world: Vector2, to_world: Vector2) -> bool:
+	var distance := from_world.distance_to(to_world)
+	var samples := maxi(1, ceili(distance / 12.0))
+	for index in range(1, samples):
+		if not is_world_walkable(from_world.lerp(to_world, float(index) / float(samples))): return false
+	return true
 
 func _bake_map_texture() -> void:
 	var atlas_image := ATLAS.get_image()
@@ -161,6 +196,7 @@ func _carve_rect(rect: Rect2i) -> void:
 		for x in range(rect.position.x, rect.end.x): floors[Vector2i(x,y)] = true
 
 func _carve_corridor(a: Vector2i, b: Vector2i) -> void:
+	corridors.append({"from": [a.x,a.y], "to": [b.x,b.y]})
 	var p := a
 	var horizontal_first := rng.randf() < 0.5
 	var points = [Vector2i(b.x,p.y), b] if horizontal_first else [Vector2i(p.x,b.y),b]
@@ -196,6 +232,12 @@ func map_size_pixels() -> Vector2:
 
 func _draw() -> void:
 	if map_texture != null: draw_texture(map_texture, Vector2.ZERO)
+	if stairs_position != Vector2.ZERO:
+		var base := stairs_position + Vector2(0, 8)
+		for index in range(3):
+			var x := float(index - 1) * 10.0
+			draw_line(base + Vector2(x, 8), base + Vector2(x, -8), Color(0.72,0.65,0.46,0.85), 2.0, true)
+		draw_line(base + Vector2(-12, 8), base + Vector2(12, 8), Color(0.72,0.65,0.46,0.85), 2.0, true)
 	for index in range(trap_cells.size()):
 		var cell: Vector2i = trap_cells[index]
 		var alpha := 0.34 + 0.18 * sin(Time.get_ticks_msec() * 0.002 + index)

@@ -1,7 +1,8 @@
 extends Node2D
 
-signal collected(definition: Dictionary)
+signal collected(definition: Dictionary, loot_id: String)
 var definition: Dictionary = {}
+var loot_id := ""
 var player: Node2D
 var elapsed := 0.0
 var label: Label
@@ -27,9 +28,9 @@ func _process(delta: float) -> void:
     icon.position.y=sin(elapsed*3.0)*3.0
     if not is_instance_valid(player): return
     if global_position.distance_to(player.global_position)<38.0:
-        var instance_id:=GameState.add_item(str(definition.get("id", "")))
+        var instance_id: String = GameState.add_item(str(definition.get("id", "")))
         if instance_id.is_empty():
             label.text="ENVANTER DOLU"
             return
-        collected.emit(definition)
+        collected.emit(definition, loot_id)
         queue_free()

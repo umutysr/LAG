@@ -1,0 +1,1636 @@
+{
+	"floor_counts": {
+		"1": {
+			"boss": false,
+			"normal": 15
+		},
+		"10": {
+			"boss": true,
+			"normal": 28
+		},
+		"11": {
+			"boss": false,
+			"normal": 30
+		},
+		"12": {
+			"boss": false,
+			"normal": 33
+		},
+		"13": {
+			"boss": false,
+			"normal": 36
+		},
+		"14": {
+			"boss": false,
+			"normal": 39
+		},
+		"15": {
+			"boss": true,
+			"normal": 32
+		},
+		"16": {
+			"boss": false,
+			"normal": 35
+		},
+		"17": {
+			"boss": false,
+			"normal": 38
+		},
+		"18": {
+			"boss": false,
+			"normal": 41
+		},
+		"19": {
+			"boss": false,
+			"normal": 44
+		},
+		"2": {
+			"boss": false,
+			"normal": 18
+		},
+		"20": {
+			"boss": true,
+			"normal": 36
+		},
+		"21": {
+			"boss": false,
+			"normal": 40
+		},
+		"22": {
+			"boss": false,
+			"normal": 43
+		},
+		"23": {
+			"boss": false,
+			"normal": 46
+		},
+		"24": {
+			"boss": false,
+			"normal": 49
+		},
+		"25": {
+			"boss": true,
+			"normal": 42
+		},
+		"26": {
+			"boss": false,
+			"normal": 45
+		},
+		"27": {
+			"boss": false,
+			"normal": 48
+		},
+		"28": {
+			"boss": false,
+			"normal": 52
+		},
+		"29": {
+			"boss": false,
+			"normal": 56
+		},
+		"3": {
+			"boss": false,
+			"normal": 20
+		},
+		"30": {
+			"boss": true,
+			"normal": 50
+		},
+		"4": {
+			"boss": false,
+			"normal": 23
+		},
+		"5": {
+			"boss": true,
+			"normal": 20
+		},
+		"6": {
+			"boss": false,
+			"normal": 25
+		},
+		"7": {
+			"boss": false,
+			"normal": 27
+		},
+		"8": {
+			"boss": false,
+			"normal": 30
+		},
+		"9": {
+			"boss": false,
+			"normal": 32
+		}
+	},
+	"floors": [
+		{
+			"boss": {},
+			"boss_defeated": false,
+			"collected_items": [],
+			"corridors": [
+				{
+					"from": [
+						13,
+						13
+					],
+					"to": [
+						37,
+						13
+					]
+				},
+				{
+					"from": [
+						37,
+						13
+					],
+					"to": [
+						60,
+						12
+					]
+				},
+				{
+					"from": [
+						13,
+						13
+					],
+					"to": [
+						13,
+						37
+					]
+				},
+				{
+					"from": [
+						60,
+						12
+					],
+					"to": [
+						61,
+						37
+					]
+				},
+				{
+					"from": [
+						61,
+						37
+					],
+					"to": [
+						85,
+						38
+					]
+				},
+				{
+					"from": [
+						13,
+						37
+					],
+					"to": [
+						12,
+						61
+					]
+				},
+				{
+					"from": [
+						12,
+						61
+					],
+					"to": [
+						36,
+						62
+					]
+				},
+				{
+					"from": [
+						61,
+						37
+					],
+					"to": [
+						61,
+						62
+					]
+				},
+				{
+					"from": [
+						85,
+						38
+					],
+					"to": [
+						86,
+						60
+					]
+				},
+				{
+					"from": [
+						12,
+						61
+					],
+					"to": [
+						13,
+						86
+					]
+				},
+				{
+					"from": [
+						13,
+						86
+					],
+					"to": [
+						36,
+						86
+					]
+				},
+				{
+					"from": [
+						61,
+						62
+					],
+					"to": [
+						60,
+						84
+					]
+				},
+				{
+					"from": [
+						86,
+						60
+					],
+					"to": [
+						86,
+						85
+					]
+				},
+				{
+					"from": [
+						12,
+						61
+					],
+					"to": [
+						36,
+						62
+					]
+				},
+				{
+					"from": [
+						61,
+						62
+					],
+					"to": [
+						36,
+						86
+					]
+				},
+				{
+					"from": [
+						36,
+						62
+					],
+					"to": [
+						60,
+						84
+					]
+				},
+				{
+					"from": [
+						60,
+						12
+					],
+					"to": [
+						61,
+						37
+					]
+				}
+			],
+			"discovered_cells": [],
+			"enemies": [
+				{
+					"current_health": 40.0,
+					"current_position": [
+						1744.0,
+						2128.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E001",
+					"enemy_type": "rat",
+					"floor_number": 1,
+					"home_room_id": "F01_R09",
+					"initial_position": [
+						1744.0,
+						2128.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 40.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 36.0,
+					"current_position": [
+						1296.0,
+						208.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E002",
+					"enemy_type": "crawler",
+					"floor_number": 1,
+					"home_room_id": "F01_R02",
+					"initial_position": [
+						1296.0,
+						208.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 36.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 38.0,
+					"current_position": [
+						1840.0,
+						1168.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E003",
+					"enemy_type": "cultist",
+					"floor_number": 1,
+					"home_room_id": "F01_R05",
+					"initial_position": [
+						1840.0,
+						1168.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 38.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 48.0,
+					"current_position": [
+						2064.0,
+						400.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E004",
+					"enemy_type": "wraith",
+					"floor_number": 1,
+					"home_room_id": "F01_R03",
+					"initial_position": [
+						2064.0,
+						400.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 48.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 38.0,
+					"current_position": [
+						400.0,
+						1168.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E005",
+					"enemy_type": "cultist",
+					"floor_number": 1,
+					"home_room_id": "F01_R04",
+					"initial_position": [
+						400.0,
+						1168.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 38.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 48.0,
+					"current_position": [
+						976.0,
+						2128.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E006",
+					"enemy_type": "wraith",
+					"floor_number": 1,
+					"home_room_id": "F01_R08",
+					"initial_position": [
+						976.0,
+						2128.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 48.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 36.0,
+					"current_position": [
+						2960.0,
+						2704.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E007",
+					"enemy_type": "crawler",
+					"floor_number": 1,
+					"home_room_id": "F01_R14",
+					"initial_position": [
+						2960.0,
+						2704.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 36.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 38.0,
+					"current_position": [
+						2128.0,
+						2512.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E008",
+					"enemy_type": "cultist",
+					"floor_number": 1,
+					"home_room_id": "F01_R13",
+					"initial_position": [
+						2128.0,
+						2512.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 38.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 68.0,
+					"current_position": [
+						464.0,
+						2192.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E009",
+					"enemy_type": "guard",
+					"floor_number": 1,
+					"home_room_id": "F01_R07",
+					"initial_position": [
+						464.0,
+						2192.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 68.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 68.0,
+					"current_position": [
+						2512.0,
+						1904.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E010",
+					"enemy_type": "guard",
+					"floor_number": 1,
+					"home_room_id": "F01_R10",
+					"initial_position": [
+						2512.0,
+						1904.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 68.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 38.0,
+					"current_position": [
+						2800.0,
+						1136.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E011",
+					"enemy_type": "cultist",
+					"floor_number": 1,
+					"home_room_id": "F01_R06",
+					"initial_position": [
+						2800.0,
+						1136.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 38.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 38.0,
+					"current_position": [
+						1168.0,
+						2896.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E012",
+					"enemy_type": "cultist",
+					"floor_number": 1,
+					"home_room_id": "F01_R12",
+					"initial_position": [
+						1168.0,
+						2896.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 38.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 36.0,
+					"current_position": [
+						208.0,
+						2928.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E013",
+					"enemy_type": "crawler",
+					"floor_number": 1,
+					"home_room_id": "F01_R11",
+					"initial_position": [
+						208.0,
+						2928.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 36.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 40.0,
+					"current_position": [
+						1968.0,
+						1776.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E014",
+					"enemy_type": "rat",
+					"floor_number": 1,
+					"home_room_id": "F01_R09",
+					"initial_position": [
+						1968.0,
+						1776.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 40.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 36.0,
+					"current_position": [
+						1008.0,
+						240.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F01_E015",
+					"enemy_type": "crawler",
+					"floor_number": 1,
+					"home_room_id": "F01_R02",
+					"initial_position": [
+						1008.0,
+						240.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 36.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				}
+			],
+			"floor_number": 1,
+			"floor_seed": 3688077746,
+			"rooms": [
+				{
+					"bounds": [
+						4,
+						4,
+						18,
+						18
+					],
+					"center": [
+						416.0,
+						416.0
+					],
+					"room_id": "F01_R01"
+				},
+				{
+					"bounds": [
+						28,
+						4,
+						19,
+						18
+					],
+					"center": [
+						1184.0,
+						416.0
+					],
+					"room_id": "F01_R02"
+				},
+				{
+					"bounds": [
+						52,
+						4,
+						17,
+						17
+					],
+					"center": [
+						1920.0,
+						384.0
+					],
+					"room_id": "F01_R03"
+				},
+				{
+					"bounds": [
+						4,
+						28,
+						18,
+						19
+					],
+					"center": [
+						416.0,
+						1184.0
+					],
+					"room_id": "F01_R04"
+				},
+				{
+					"bounds": [
+						52,
+						28,
+						18,
+						19
+					],
+					"center": [
+						1952.0,
+						1184.0
+					],
+					"room_id": "F01_R05"
+				},
+				{
+					"bounds": [
+						76,
+						28,
+						19,
+						20
+					],
+					"center": [
+						2720.0,
+						1216.0
+					],
+					"room_id": "F01_R06"
+				},
+				{
+					"bounds": [
+						4,
+						52,
+						17,
+						19
+					],
+					"center": [
+						384.0,
+						1952.0
+					],
+					"room_id": "F01_R07"
+				},
+				{
+					"bounds": [
+						28,
+						52,
+						17,
+						20
+					],
+					"center": [
+						1152.0,
+						1984.0
+					],
+					"room_id": "F01_R08"
+				},
+				{
+					"bounds": [
+						52,
+						52,
+						19,
+						20
+					],
+					"center": [
+						1952.0,
+						1984.0
+					],
+					"room_id": "F01_R09"
+				},
+				{
+					"bounds": [
+						76,
+						52,
+						20,
+						17
+					],
+					"center": [
+						2752.0,
+						1920.0
+					],
+					"room_id": "F01_R10"
+				},
+				{
+					"bounds": [
+						4,
+						76,
+						19,
+						20
+					],
+					"center": [
+						416.0,
+						2752.0
+					],
+					"room_id": "F01_R11"
+				},
+				{
+					"bounds": [
+						28,
+						76,
+						17,
+						20
+					],
+					"center": [
+						1152.0,
+						2752.0
+					],
+					"room_id": "F01_R12"
+				},
+				{
+					"bounds": [
+						52,
+						76,
+						17,
+						17
+					],
+					"center": [
+						1920.0,
+						2688.0
+					],
+					"room_id": "F01_R13"
+				},
+				{
+					"bounds": [
+						76,
+						76,
+						20,
+						19
+					],
+					"center": [
+						2752.0,
+						2720.0
+					],
+					"room_id": "F01_R14"
+				}
+			],
+			"stairs_position": [
+				2752.0,
+				2720.0
+			],
+			"stairs_unlocked": true,
+			"start_position": [
+				416.0,
+				416.0
+			],
+			"trap_states": {
+				"10,77": "untriggered",
+				"20,91": "untriggered",
+				"39,10": "untriggered",
+				"54,7": "untriggered",
+				"66,16": "untriggered",
+				"89,34": "untriggered",
+				"89,81": "untriggered"
+			},
+			"uncollected_loot": []
+		},
+		{
+			"boss": {},
+			"boss_defeated": false,
+			"collected_items": [],
+			"corridors": [
+				{
+					"from": [
+						12,
+						14
+					],
+					"to": [
+						37,
+						13
+					]
+				},
+				{
+					"from": [
+						37,
+						13
+					],
+					"to": [
+						61,
+						13
+					]
+				},
+				{
+					"from": [
+						61,
+						13
+					],
+					"to": [
+						85,
+						13
+					]
+				},
+				{
+					"from": [
+						37,
+						13
+					],
+					"to": [
+						38,
+						36
+					]
+				},
+				{
+					"from": [
+						85,
+						13
+					],
+					"to": [
+						84,
+						37
+					]
+				},
+				{
+					"from": [
+						38,
+						36
+					],
+					"to": [
+						13,
+						61
+					]
+				},
+				{
+					"from": [
+						38,
+						36
+					],
+					"to": [
+						37,
+						60
+					]
+				},
+				{
+					"from": [
+						37,
+						60
+					],
+					"to": [
+						60,
+						61
+					]
+				},
+				{
+					"from": [
+						84,
+						37
+					],
+					"to": [
+						84,
+						61
+					]
+				},
+				{
+					"from": [
+						13,
+						61
+					],
+					"to": [
+						14,
+						84
+					]
+				},
+				{
+					"from": [
+						14,
+						84
+					],
+					"to": [
+						38,
+						85
+					]
+				},
+				{
+					"from": [
+						38,
+						85
+					],
+					"to": [
+						61,
+						85
+					]
+				},
+				{
+					"from": [
+						61,
+						85
+					],
+					"to": [
+						85,
+						85
+					]
+				},
+				{
+					"from": [
+						38,
+						85
+					],
+					"to": [
+						85,
+						85
+					]
+				},
+				{
+					"from": [
+						37,
+						60
+					],
+					"to": [
+						38,
+						85
+					]
+				}
+			],
+			"discovered_cells": [],
+			"enemies": [
+				{
+					"current_health": 48.0,
+					"current_position": [
+						272.0,
+						2832.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E001",
+					"enemy_type": "wraith",
+					"floor_number": 2,
+					"home_room_id": "F02_R11",
+					"initial_position": [
+						272.0,
+						2832.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 48.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 48.0,
+					"current_position": [
+						1008.0,
+						1840.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E002",
+					"enemy_type": "wraith",
+					"floor_number": 2,
+					"home_room_id": "F02_R08",
+					"initial_position": [
+						1008.0,
+						1840.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 48.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 48.0,
+					"current_position": [
+						240.0,
+						1904.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E003",
+					"enemy_type": "wraith",
+					"floor_number": 2,
+					"home_room_id": "F02_R07",
+					"initial_position": [
+						240.0,
+						1904.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 48.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 40.0,
+					"current_position": [
+						2704.0,
+						208.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E004",
+					"enemy_type": "rat",
+					"floor_number": 2,
+					"home_room_id": "F02_R04",
+					"initial_position": [
+						2704.0,
+						208.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 40.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 68.0,
+					"current_position": [
+						1040.0,
+						2512.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E005",
+					"enemy_type": "guard",
+					"floor_number": 2,
+					"home_room_id": "F02_R12",
+					"initial_position": [
+						1040.0,
+						2512.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 68.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 36.0,
+					"current_position": [
+						1104.0,
+						1232.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E006",
+					"enemy_type": "crawler",
+					"floor_number": 2,
+					"home_room_id": "F02_R05",
+					"initial_position": [
+						1104.0,
+						1232.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 36.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 40.0,
+					"current_position": [
+						1040.0,
+						624.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E007",
+					"enemy_type": "rat",
+					"floor_number": 2,
+					"home_room_id": "F02_R02",
+					"initial_position": [
+						1040.0,
+						624.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 40.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 48.0,
+					"current_position": [
+						2832.0,
+						2672.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E008",
+					"enemy_type": "wraith",
+					"floor_number": 2,
+					"home_room_id": "F02_R14",
+					"initial_position": [
+						2832.0,
+						2672.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 48.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 36.0,
+					"current_position": [
+						2160.0,
+						560.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E009",
+					"enemy_type": "crawler",
+					"floor_number": 2,
+					"home_room_id": "F02_R03",
+					"initial_position": [
+						2160.0,
+						560.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 36.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 48.0,
+					"current_position": [
+						2736.0,
+						1296.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E010",
+					"enemy_type": "wraith",
+					"floor_number": 2,
+					"home_room_id": "F02_R06",
+					"initial_position": [
+						2736.0,
+						1296.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 48.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 48.0,
+					"current_position": [
+						2512.0,
+						1840.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E011",
+					"enemy_type": "wraith",
+					"floor_number": 2,
+					"home_room_id": "F02_R10",
+					"initial_position": [
+						2512.0,
+						1840.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 48.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 36.0,
+					"current_position": [
+						2064.0,
+						2864.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E012",
+					"enemy_type": "crawler",
+					"floor_number": 2,
+					"home_room_id": "F02_R13",
+					"initial_position": [
+						2064.0,
+						2864.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 36.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 40.0,
+					"current_position": [
+						1776.0,
+						2032.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E013",
+					"enemy_type": "rat",
+					"floor_number": 2,
+					"home_room_id": "F02_R09",
+					"initial_position": [
+						1776.0,
+						2032.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 40.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 36.0,
+					"current_position": [
+						208.0,
+						2544.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E014",
+					"enemy_type": "crawler",
+					"floor_number": 2,
+					"home_room_id": "F02_R11",
+					"initial_position": [
+						208.0,
+						2544.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 36.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 36.0,
+					"current_position": [
+						1360.0,
+						2032.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E015",
+					"enemy_type": "crawler",
+					"floor_number": 2,
+					"home_room_id": "F02_R08",
+					"initial_position": [
+						1360.0,
+						2032.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 36.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 40.0,
+					"current_position": [
+						464.0,
+						1840.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E016",
+					"enemy_type": "rat",
+					"floor_number": 2,
+					"home_room_id": "F02_R07",
+					"initial_position": [
+						464.0,
+						1840.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 40.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 38.0,
+					"current_position": [
+						2896.0,
+						496.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E017",
+					"enemy_type": "cultist",
+					"floor_number": 2,
+					"home_room_id": "F02_R04",
+					"initial_position": [
+						2896.0,
+						496.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 38.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				},
+				{
+					"current_health": 40.0,
+					"current_position": [
+						1264.0,
+						2576.0
+					],
+					"current_state": "IDLE",
+					"enemy_id": "F02_E018",
+					"enemy_type": "rat",
+					"floor_number": 2,
+					"home_room_id": "F02_R12",
+					"initial_position": [
+						1264.0,
+						2576.0
+					],
+					"is_alive": true,
+					"is_boss": false,
+					"is_elite": false,
+					"loot_generated": false,
+					"maximum_health": 40.0,
+					"patrol_route": [],
+					"reward_claimed": false
+				}
+			],
+			"floor_number": 2,
+			"floor_seed": 3479012532,
+			"rooms": [
+				{
+					"bounds": [
+						4,
+						4,
+						17,
+						20
+					],
+					"center": [
+						384.0,
+						448.0
+					],
+					"room_id": "F02_R01"
+				},
+				{
+					"bounds": [
+						28,
+						4,
+						18,
+						18
+					],
+					"center": [
+						1184.0,
+						416.0
+					],
+					"room_id": "F02_R02"
+				},
+				{
+					"bounds": [
+						52,
+						4,
+						18,
+						19
+					],
+					"center": [
+						1952.0,
+						416.0
+					],
+					"room_id": "F02_R03"
+				},
+				{
+					"bounds": [
+						76,
+						4,
+						19,
+						18
+					],
+					"center": [
+						2720.0,
+						416.0
+					],
+					"room_id": "F02_R04"
+				},
+				{
+					"bounds": [
+						28,
+						28,
+						20,
+						17
+					],
+					"center": [
+						1216.0,
+						1152.0
+					],
+					"room_id": "F02_R05"
+				},
+				{
+					"bounds": [
+						76,
+						28,
+						17,
+						18
+					],
+					"center": [
+						2688.0,
+						1184.0
+					],
+					"room_id": "F02_R06"
+				},
+				{
+					"bounds": [
+						4,
+						52,
+						19,
+						18
+					],
+					"center": [
+						416.0,
+						1952.0
+					],
+					"room_id": "F02_R07"
+				},
+				{
+					"bounds": [
+						28,
+						52,
+						19,
+						17
+					],
+					"center": [
+						1184.0,
+						1920.0
+					],
+					"room_id": "F02_R08"
+				},
+				{
+					"bounds": [
+						52,
+						52,
+						17,
+						18
+					],
+					"center": [
+						1920.0,
+						1952.0
+					],
+					"room_id": "F02_R09"
+				},
+				{
+					"bounds": [
+						76,
+						52,
+						17,
+						18
+					],
+					"center": [
+						2688.0,
+						1952.0
+					],
+					"room_id": "F02_R10"
+				},
+				{
+					"bounds": [
+						4,
+						76,
+						20,
+						17
+					],
+					"center": [
+						448.0,
+						2688.0
+					],
+					"room_id": "F02_R11"
+				},
+				{
+					"bounds": [
+						28,
+						76,
+						20,
+						19
+					],
+					"center": [
+						1216.0,
+						2720.0
+					],
+					"room_id": "F02_R12"
+				},
+				{
+					"bounds": [
+						52,
+						76,
+						18,
+						18
+					],
+					"center": [
+						1952.0,
+						2720.0
+					],
+					"room_id": "F02_R13"
+				},
+				{
+					"bounds": [
+						76,
+						76,
+						19,
+						19
+					],
+					"center": [
+						2720.0,
+						2720.0
+					],
+					"room_id": "F02_R14"
+				}
+			],
+			"stairs_position": [
+				2720.0,
+				2720.0
+			],
+			"stairs_unlocked": true,
+			"start_position": [
+				384.0,
+				448.0
+			],
+			"trap_states": {
+				"55,57": "untriggered",
+				"59,86": "untriggered",
+				"61,64": "untriggered",
+				"62,57": "untriggered",
+				"77,88": "untriggered",
+				"8,7": "untriggered",
+				"90,77": "untriggered"
+			},
+			"uncollected_loot": []
+		}
+	],
+	"run_seed": 20261217
+}

@@ -11,10 +11,10 @@ func run() -> void:
     if not _check(game.running, "Koşu başlamadı"): return
     for direction in ["n", "ne", "e", "se", "s", "sw", "w", "nw"]:
         if not _check(game.hero_sprite.sprite_frames.has_animation(game._locomotion_animation(direction)), "Sekiz yön animasyonu eksik: " + direction): return
-    if not _check(game.enemy_nodes.size() == 5, "Beş düşman oluşmadı"): return
+    if not _check(game.enemy_nodes.size() == 15, "İlk katın kalıcı 15 düşmanı oluşmadı"): return
     var archetypes: Array[String] = []
     for enemy in game.enemy_nodes: archetypes.append(enemy.archetype)
-    if not _check(archetypes.has("crawler") and archetypes.has("cultist"), "Düşman çeşitleri eksik"): return
+    if not _check(archetypes.all(func(kind: String): return ["rat","guard","wraith","crawler","cultist"].has(kind)), "Bilinmeyen düşman türü oluştu"): return
     var target = game.enemy_nodes[0]
     target.position = game.player.position + Vector2(28, -15)
     var initial_hp: float = target.health
@@ -49,7 +49,7 @@ func run() -> void:
     if not _check(game.paused, "Duraklatma çalışmadı"): return
     game._toggle_pause()
     if not _check(not game.paused, "Devam et çalışmadı"): return
-    print("SMOKE_TEST_PASS: run, five enemy types, melee hit frame, combo buffer, frost mana, ability pose L3, animation-event damage, unique cue, player damage, pause/resume")
+    print("SMOKE_TEST_PASS: run, 15 persistent enemies, melee hit frame, combo buffer, frost mana, ability pose L3, animation-event damage, unique cue, player damage, pause/resume")
     # Stop the generated ambience playback before the SceneTree is destroyed.
     if is_instance_valid(game.ambient_player):
         game.ambient_player.stop()

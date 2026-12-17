@@ -6,6 +6,7 @@ const HERO_TEXTURE := preload("res://assets/characters/player/hero_v2/hero_portr
 const ABILITY_POSE_DIR := "res://assets/characters/player/hero_v2/abilities/"
 const ABILITY_PROFILES_PATH := "res://resources/catalogs/ability_animation_profiles.json"
 const FLOOR_SCRIPT := preload("res://scripts/dungeon_floor.gd")
+const FLOOR_MANAGER := preload("res://scripts/core/floor_manager.gd")
 const BG_TEXTURE := preload("res://assets/environments/dungeon/forgotten_dungeon_bg.png")
 const FLOOR_ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
 const WORLD_LIMIT := Vector2(3200.0, 3200.0)
@@ -23,6 +24,14 @@ var torch_lights: Array[PointLight2D] = []
 var ambient_player: AudioStreamPlayer
 var ability_sfx_player: AudioStreamPlayer
 var enemy_nodes: Array[DungeonEnemy] = []
+var loot_nodes: Array[Node2D] = []
+var floor_number := 1
+var floor_state: Dictionary = {}
+var stairs_requested := false
+var stairs_prompt_open := false
+var save_timer := 0.0
+var spatial_timer := 0.0
+var enemy_spatial_buckets: Dictionary = {}
 var hud: Control
 var menu_layer: Control
 var health_bar: ProgressBar
@@ -90,7 +99,7 @@ func _build_world() -> void:
     menu_backdrop.modulate = Color(0.65,0.7,0.75,1)
     backdrop_layer.add_child(menu_backdrop)
     dungeon = FLOOR_SCRIPT.new() as LAGDungeonFloor
-    dungeon.generate(19001)
+    dungeon.generate(1)
     dungeon.z_index = -10
     add_child(dungeon)
     _build_dungeon_lights()
@@ -384,6 +393,12 @@ func _process(delta: float) -> void:
         var phase := float(light.get_meta("flicker_phase"))
         light.energy = 0.38 + 0.08 * sin(Time.get_ticks_msec()*0.006 + phase)
     if not running or paused or game_over: return
+    save_timer += delta
+    spatial_timer -= delta
+    if spatial_timer <= 0.0:
+        spatial_timer = 0.35
+        _rebuild_enemy_spatial_index()
+        _record_discovered_area()
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     combo_window = maxf(0.0, combo_window - delta)
     dash_cooldown = maxf(0.0, dash_cooldown - delta)
@@ -412,8 +427,14 @@ func _process(delta: float) -> void:
     if attack_button_down and attack_cooldown <= 0.0: _attack()
     health_bar.value = hp
     mana_bar.value = mana
-    if GameState.has_active_run(): GameState.run_data["player"] = {"health": hp, "mana": mana}
+    if GameState.has_active_run():
+        GameState.run_data["player"] = {"health": hp, "mana": mana, "position": [player.global_position.x, player.global_position.y]}
+        if save_timer >= 4.0:
+            save_timer = 0.0
+            GameState.store_floor_state(floor_state)
+            GameState.save_run()
     if hp <= 0.0: _end_run()
+    _check_stairs_arrival()
     queue_redraw()
 
 func _physics_process(delta: float) -> void:
@@ -444,6 +465,7 @@ func _physics_process(delta: float) -> void:
             invulnerable = maxf(invulnerable, 0.05)
             if randf() < 0.8: _spawn_afterimage()
     player.global_position = player.global_position.clamp(Vector2(8,8), WORLD_LIMIT - Vector2(8,8))
+    _check_stairs_arrival()
 
 func _move_player_safely(movement: Vector2) -> void:
     var next_x := player.global_position + Vector2(movement.x, 0.0)
@@ -492,10 +514,22 @@ func _unhandled_input(event: InputEvent) -> void:
         _toggle_pause()
         return
     if not running or paused or game_over: return
+    var viewport_position := Vector2.ZERO
+    var move_tap := false
     if event is InputEventScreenTouch and event.pressed:
-        navigation.request_move_to(_viewport_to_world(event.position))
-    elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-        navigation.request_move_to(_viewport_to_world(event.position))
+        viewport_position = event.position
+        move_tap = true
+    elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+        viewport_position = event.position
+        move_tap = true
+    if move_tap:
+        var world_position := _viewport_to_world(viewport_position)
+        if world_position.distance_to(dungeon.to_global(dungeon.stairs_position)) <= 40.0:
+            stairs_requested = true
+            navigation.request_move_to(dungeon.to_global(dungeon.stairs_position))
+        else:
+            stairs_requested = false
+            navigation.request_move_to(world_position)
 
 func _viewport_to_world(viewport_position: Vector2) -> Vector2:
     return get_viewport().get_canvas_transform().affine_inverse() * viewport_position
@@ -556,7 +590,7 @@ func _open_inventory() -> void:
     screen.closed.connect(func(): screen.queue_free(); paused = false; _refresh_ability_buttons())
     screen.equipment_changed.connect(func():
         _emit_passive_event("equipment_changed")
-        var totals := GameState.stat_totals()
+        var totals: Dictionary = GameState.stat_totals()
         if float(totals.get("defense", 0.0)) > 0.0: _emit_passive_event("armor_bonus")
         if float(totals.get("max_health", 100.0)) > 100.0: _emit_passive_event("max_health_changed")
     )
@@ -698,43 +732,188 @@ func _cast_fire() -> void:
             _impact(enemy.global_position, true)
     _show_status("ALEV HALKASI", Color(1.0,0.59,0.31))
 
-func _spawn_wave() -> void:
-    for e in enemy_nodes:
-        if is_instance_valid(e): e.queue_free()
+func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> void:
+    floor_number = clampi(target_floor, 1, FLOOR_MANAGER.TOTAL_FLOORS)
+    var floor_seed := FLOOR_MANAGER.floor_seed_for_run(int(GameState.run_data.get("seed", 1)), floor_number)
+    var states: Dictionary = GameState.run_data.get("floor_states", {})
+    floor_state = states.get(str(floor_number), {})
+    if not floor_state.is_empty(): floor_seed = int(floor_state.get("floor_seed", floor_seed))
+    dungeon.generate(floor_seed)
+    if floor_state.is_empty():
+        floor_state = FLOOR_MANAGER.create_floor_state(floor_number, floor_seed, dungeon)
+        GameState.store_floor_state(floor_state)
+    else:
+        dungeon.stairs_position = Vector2(float(floor_state.get("stairs_position", [dungeon.stairs_position.x,dungeon.stairs_position.y])[0]), float(floor_state.get("stairs_position", [dungeon.stairs_position.x,dungeon.stairs_position.y])[1]))
+    GameState.run_data["floor"] = floor_number
+    GameState.run_data["floor_seed"] = floor_seed
+    var player_data: Dictionary = GameState.run_data.get("player", {})
+    var saved_position: Variant = player_data.get("position", null)
+    if restore_player_position and saved_position is Array and saved_position.size() >= 2 and Vector2(float(saved_position[0]),float(saved_position[1])) != Vector2.ZERO:
+        player.global_position = Vector2(float(saved_position[0]),float(saved_position[1]))
+    else:
+        player.global_position = Vector2(float(floor_state.start_position[0]), float(floor_state.start_position[1]))
+        player_data["position"] = [player.global_position.x, player.global_position.y]
+        GameState.run_data["player"] = player_data
+    player.global_position = player.global_position.clamp(Vector2(8,8), WORLD_LIMIT - Vector2(8,8))
+    navigation.configure(player, dungeon)
+    _clear_floor_runtime()
+    _spawn_floor_population()
+    _spawn_floor_loot()
+    stairs_requested = false
+    stairs_prompt_open = false
+    floor_label.text = "KAT %02d  ·  %02d / 30" % [floor_number, floor_number]
+    GameState.store_floor_state(floor_state)
+    GameState.save_run()
+
+func _clear_floor_runtime() -> void:
+    for enemy in enemy_nodes:
+        if is_instance_valid(enemy): enemy.queue_free()
     enemy_nodes.clear()
-    var kinds := ["rat","guard","wraith","crawler","cultist"]
-    var positions := [player.position+Vector2(-118,-76),player.position+Vector2(122,-68),player.position+Vector2(-112,94),player.position+Vector2(118,102),player.position+Vector2(0,-136)]
-    for i in range(kinds.size()):
+    for pickup in loot_nodes:
+        if is_instance_valid(pickup): pickup.queue_free()
+    loot_nodes.clear()
+    enemy_spatial_buckets.clear()
+
+func _spawn_floor_population() -> void:
+    for record: Dictionary in floor_state.get("enemies", []):
+        if not bool(record.get("is_alive", false)): continue
         var enemy := ENEMY_SCRIPT.new() as DungeonEnemy
-        enemy.archetype = kinds[i]
-        enemy.position = positions[i]
-        enemy.cooldown = 2.5
-        enemy.target = player
+        enemy.configure(record, dungeon, player, Callable(self, "_nearby_enemies"))
         enemy.defeated.connect(_on_enemy_defeated)
         add_child(enemy)
         enemy_nodes.append(enemy)
+    _rebuild_enemy_spatial_index()
+
+func _spawn_floor_loot() -> void:
+    for loot_record: Dictionary in floor_state.get("uncollected_loot", []):
+        if bool(loot_record.get("collected", false)): continue
+        _spawn_pickup(loot_record)
+
+func _spawn_pickup(loot_record: Dictionary) -> void:
+    var definition := _item_definition(str(loot_record.get("definition_id", "")))
+    if definition.is_empty(): return
+    var pickup := Node2D.new()
+    pickup.set_script(preload("res://scripts/core/loot_pickup.gd"))
+    pickup.definition = definition
+    pickup.loot_id = str(loot_record.get("loot_id", ""))
+    pickup.player = player
+    var position_data: Array = loot_record.get("position", [0.0,0.0])
+    pickup.position = Vector2(float(position_data[0]),float(position_data[1]))
+    pickup.collected.connect(_on_loot_collected)
+    add_child(pickup)
+    loot_nodes.append(pickup)
 
 func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
-    if is_instance_valid(enemy):
-        kills += 1
-        _emit_passive_event("enemy_killed")
-        if GameState.has_active_run(): GameState.run_data["kills"] = kills
-        mana = minf(100.0, mana + 6.0)
-        _emit_passive_event("resource_gained")
-        _emit_passive_event("mana_restored")
-        if GameState.has_active_run():
-            var rng := RandomNumberGenerator.new(); rng.randomize()
-            var loot := LootService.roll_equipment(rng, "normal", GameState._equipment_catalog)
-            if loot.get("dropped", false):
-                var pickup := Node2D.new(); pickup.set_script(preload("res://scripts/core/loot_pickup.gd")); pickup.definition=loot.definition; pickup.player=player; pickup.position=enemy.global_position; pickup.collected.connect(_on_loot_collected); add_child(pickup)
-    if enemy_nodes.all(func(e): return not is_instance_valid(e) or e.dead):
-        floor_label.text = "KAT 01  ·  ODA TEMİZLENDİ"
-        _show_status("MÜHÜR ÇÖZÜLDÜ  ·  YAKINDA YENİ BİR DALGA", Color(0.8,0.78,0.57))
-        get_tree().create_timer(2.5).timeout.connect(_next_wave)
+    if not is_instance_valid(enemy): return
+    kills += 1
+    _emit_passive_event("enemy_killed")
+    GameState.run_data["kills"] = kills
+    mana = minf(100.0, mana + 6.0)
+    _emit_passive_event("resource_gained")
+    _emit_passive_event("mana_restored")
+    enemy.record["is_alive"] = false
+    enemy.record["current_health"] = 0.0
+    enemy.record["current_position"] = [enemy.global_position.x,enemy.global_position.y]
+    enemy.record["current_state"] = "DEAD"
+    if not bool(enemy.record.get("loot_generated", false)):
+        enemy.record["loot_generated"] = true
+        var loot_seed := hash("%d:%s:loot" % [int(GameState.run_data.get("seed",1)),str(enemy.record.get("enemy_id", ""))])
+        var rng := RandomNumberGenerator.new(); rng.seed = loot_seed
+        var loot := LootService.roll_equipment(rng, "normal", GameState._equipment_catalog)
+        enemy.record["reward_claimed"] = not bool(loot.get("dropped", false))
+        if bool(loot.get("dropped", false)):
+            var definition: Dictionary = loot.definition
+            var loot_id := str(enemy.record.get("enemy_id", "")) + "_L"
+            var loot_record := {"loot_id":loot_id,"definition_id":str(definition.get("id", "")),"position":[enemy.global_position.x,enemy.global_position.y],"collected":false}
+            var uncollected: Array = floor_state.get("uncollected_loot", [])
+            uncollected.append(loot_record)
+            floor_state["uncollected_loot"] = uncollected
+            _spawn_pickup(loot_record)
+    enemy_nodes.erase(enemy)
+    GameState.store_floor_state(floor_state)
+    GameState.save_run()
 
-func _on_loot_collected(definition: Dictionary) -> void:
+func _on_loot_collected(definition: Dictionary, loot_id: String) -> void:
+    var uncollected: Array = floor_state.get("uncollected_loot", [])
+    for loot_record: Dictionary in uncollected:
+        if str(loot_record.get("loot_id", "")) == loot_id:
+            loot_record["collected"] = true
+            var records: Array = floor_state.get("enemies", [])
+            for record: Dictionary in records:
+                if str(record.get("enemy_id", "")) == loot_id.trim_suffix("_L"): record["reward_claimed"] = true
+            break
+    floor_state["uncollected_loot"] = uncollected
+    GameState.store_floor_state(floor_state)
+    GameState.save_run()
     _emit_passive_event("loot_found")
     _show_status("EŞYA BULUNDU  ·  %s" % str(definition.get("name", {}).get("tr", "Eşya")), Color(0.92,0.77,0.43))
+
+func _item_definition(definition_id: String) -> Dictionary:
+    for definition: Variant in GameState._equipment_catalog:
+        if str(definition.get("id", "")) == definition_id: return definition
+    return {}
+
+func _rebuild_enemy_spatial_index() -> void:
+    enemy_spatial_buckets.clear()
+    for enemy in enemy_nodes:
+        if not is_instance_valid(enemy) or enemy.dead: continue
+        var cell := Vector2i(floori(enemy.global_position.x / 128.0),floori(enemy.global_position.y / 128.0))
+        if not enemy_spatial_buckets.has(cell): enemy_spatial_buckets[cell] = []
+        enemy_spatial_buckets[cell].append(enemy)
+
+func _record_discovered_area() -> void:
+    if floor_state.is_empty() or not is_instance_valid(player): return
+    var discovered: Array = floor_state.get("discovered_cells", [])
+    var known := {}
+    for cell: Variant in discovered: known[str(cell)] = true
+    var center := Vector2i(floori(player.global_position.x / 32.0),floori(player.global_position.y / 32.0))
+    for y in range(-3,4):
+        for x in range(-3,4):
+            if Vector2(x,y).length() > 3.5: continue
+            var cell := center + Vector2i(x,y)
+            if dungeon.is_world_walkable(Vector2(cell * 32) + Vector2(16,16)):
+                var key := "%d,%d" % [cell.x,cell.y]
+                if not known.has(key): discovered.append(key); known[key] = true
+    floor_state["discovered_cells"] = discovered
+
+func _nearby_enemies(position: Vector2, radius: float) -> Array:
+    var result: Array = []
+    var center := Vector2i(floori(position.x / 128.0),floori(position.y / 128.0))
+    var cells := ceili(radius / 128.0)
+    for y in range(-cells,cells+1):
+        for x in range(-cells,cells+1):
+            result.append_array(enemy_spatial_buckets.get(center + Vector2i(x,y), []))
+    return result
+
+func _check_stairs_arrival() -> void:
+    if not stairs_requested or stairs_prompt_open or not running or paused: return
+    if player.global_position.distance_to(dungeon.to_global(dungeon.stairs_position)) > 54.0: return
+    stairs_requested = false
+    if FLOOR_MANAGER.is_boss_floor(floor_number) and not bool(floor_state.get("boss_defeated", false)):
+        _show_status("KAT MÜHRÜ KAPALI  ·  BU KATIN MUHAFIZI İÇERİKTE YOK", Color(0.9,0.57,0.4))
+        return
+    stairs_prompt_open = true
+    paused = true
+    var modal := _modal_base()
+    var box := _modal_box(Vector2(350,250), Vector2((room_size.x-350)*0.5,(room_size.y-250)*0.5))
+    modal.add_child(box)
+    var col := VBoxContainer.new(); col.alignment = BoxContainer.ALIGNMENT_CENTER; col.add_theme_constant_override("separation",16); box.add_child(col)
+    col.add_child(_small_label("Bir sonraki kata inmek istiyor musun?",18,Color(0.88,0.79,0.57)))
+    col.add_child(_small_label("Bu kata tekrar dönemeyeceksin.",13,Color(0.7,0.75,0.77)))
+    var next := _make_button("DEVAM ET",Vector2(260,48),15); next.pressed.connect(_advance_floor); col.add_child(next)
+    var cancel := _make_button("VAZGEÇ",Vector2(260,44),13); cancel.pressed.connect(func(): _clear_modal(); paused=false; stairs_prompt_open=false); col.add_child(cancel)
+
+func _advance_floor() -> void:
+    _clear_modal(); paused=false; stairs_prompt_open=false
+    if floor_number >= FLOOR_MANAGER.TOTAL_FLOORS: return
+    GameState.store_floor_state(floor_state)
+    floor_number += 1
+    GameState.run_data["floor"] = floor_number
+    GameState.run_data["player"] = {"health":hp,"mana":mana,"position":[0.0,0.0]}
+    _create_or_load_floor(floor_number,false)
+    navigation.cancel_movement()
+    invulnerable = maxf(invulnerable,1.2)
+    GameState.save_run()
 
 func _tick_passive_animation(delta: float) -> void:
     if passive_animation_id.is_empty(): return
@@ -784,15 +963,10 @@ func _emit_passive_event(event_id: String) -> void:
         if now - int(passive_event_last_time.get(id, -10000)) < 350: continue
         if _start_passive_animation(id): passive_event_last_time[id] = now
 
-func _next_wave() -> void:
-    if running and not paused and not game_over:
-        _spawn_wave()
-        floor_label.text = "KAT 01  ·  YENİ DALGA"
-
-func _start_run() -> void:
+func _start_run(seed_value: int = -1) -> void:
     _clear_modal()
     navigation.cancel_movement()
-    GameState.begin_new_run()
+    GameState.begin_new_run(seed_value)
     running = true
     paused = false
     game_over = false
@@ -806,7 +980,8 @@ func _start_run() -> void:
     player.position = _hero_home()
     hud.show()
     _refresh_ability_buttons()
-    _spawn_wave()
+    floor_number = 1
+    _create_or_load_floor(floor_number, false)
 
 func _continue_run() -> void:
     if not GameState.has_active_run(): return
@@ -818,15 +993,19 @@ func _continue_run() -> void:
     hp = float(GameState.run_data.get("player", {}).get("health", 100.0))
     mana = float(GameState.run_data.get("player", {}).get("mana", 100.0))
     kills = int(GameState.run_data.get("kills", 0))
-    player.position = _hero_home()
+    floor_number = clampi(int(GameState.run_data.get("floor", 1)),1,FLOOR_MANAGER.TOTAL_FLOORS)
     hud.show()
     _refresh_ability_buttons()
-    _spawn_wave()
+    _create_or_load_floor(floor_number, true)
 
 func _toggle_pause() -> void:
     if not running or game_over: return
     paused = not paused
-    if paused: _show_pause()
+    if paused:
+        _show_pause()
+        GameState.run_data["player"] = {"health":hp,"mana":mana,"position":[player.global_position.x,player.global_position.y]}
+        GameState.store_floor_state(floor_state)
+        GameState.save_run()
     else: _clear_modal()
 
 func _end_run() -> void:
@@ -838,6 +1017,9 @@ func _end_run() -> void:
     for enemy in enemy_nodes:
         if is_instance_valid(enemy): enemy.queue_free()
     enemy_nodes.clear()
+    for pickup in loot_nodes:
+        if is_instance_valid(pickup): pickup.queue_free()
+    loot_nodes.clear()
     _show_death()
 
 func _return_to_menu() -> void:
@@ -849,6 +1031,9 @@ func _return_to_menu() -> void:
     for enemy in enemy_nodes:
         if is_instance_valid(enemy): enemy.queue_free()
     enemy_nodes.clear()
+    for pickup in loot_nodes:
+        if is_instance_valid(pickup): pickup.queue_free()
+    loot_nodes.clear()
     _clear_modal()
     _show_main_menu()
 

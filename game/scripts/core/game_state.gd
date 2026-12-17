@@ -6,7 +6,7 @@ const TEMP_PATH := "user://lag_run_save.tmp"
 const ACTIVE := "res://resources/catalogs/active_abilities.json"
 const PASSIVES := "res://resources/catalogs/passive_abilities.json"
 const EQUIPMENT := "res://resources/catalogs/equipment_definitions.json"
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
 const INVENTORY_CAPACITY := 25
 var run_data: Dictionary = {}
 var permanent: Dictionary = {"best_floor": 1, "total_kills": 0, "runs": 0}
@@ -30,17 +30,37 @@ func begin_new_run(seed_value: int = -1) -> Dictionary:
     var rng := RandomNumberGenerator.new()
     if seed_value < 0:
         rng.randomize()
+        seed_value = rng.randi_range(1, 2147483647)
+        rng.seed = seed_value
     else:
         rng.seed = seed_value
     var pair: Array[String] = starting_pair_for_seed(rng.seed, _active_catalog, _passive_catalog)
     var active_id := pair[0]
     var passive_id := pair[1]
-    run_data = {"schema_version": SCHEMA_VERSION, "seed": rng.seed, "active_abilities": [active_id], "passive_abilities": [passive_id], "active_slots": [active_id, ""], "passive_slots": [passive_id, "", "", "", ""], "ability_levels": {active_id: 1, passive_id: 1}, "equipment": {"weapon": "", "helmet": "", "armor": "", "boots": "", "accessory": ""}, "inventory": [], "gold": 0, "souls": 0, "floor": 1, "kills": 0, "player": {"health": 100.0, "mana": 100.0}}
+    run_data = {"schema_version": SCHEMA_VERSION, "seed": rng.seed, "rng_stream_seeds": {"map": hash("MAP:%d" % rng.seed), "population": hash("POP:%d" % rng.seed), "loot": hash("LOOT:%d" % rng.seed), "abilities": hash("ABILITY:%d" % rng.seed)}, "active_abilities": [active_id], "passive_abilities": [passive_id], "active_slots": [active_id, ""], "passive_slots": [passive_id, "", "", "", ""], "ability_levels": {active_id: 1, passive_id: 1}, "equipment": {"weapon": "", "helmet": "", "armor": "", "boots": "", "accessory": ""}, "inventory": [], "claimed_loot_ids": [], "gold": 0, "souls": 0, "floor": 1, "floor_seed": 0, "floor_states": {}, "kills": 0, "player": {"health": 100.0, "mana": 100.0, "position": [0.0,0.0]}}
     save_run()
     return run_data
 
 func has_active_run() -> bool:
     return not run_data.is_empty()
+
+func rng_for_stream(stream_name: String, floor_number: int = 0) -> RandomNumberGenerator:
+    var rng := RandomNumberGenerator.new()
+    var root_seed := int(run_data.get("seed", 1))
+    var stream_seed := int(run_data.get("rng_stream_seeds", {}).get(stream_name, hash("%s:%d" % [stream_name, root_seed])))
+    rng.seed = hash("%d:%d:%s" % [stream_seed, floor_number, stream_name])
+    return rng
+
+func current_floor_state() -> Dictionary:
+    if run_data.is_empty(): return {}
+    var states: Dictionary = run_data.get("floor_states", {})
+    return states.get(str(int(run_data.get("floor", 1))), {})
+
+func store_floor_state(state: Dictionary) -> void:
+    if run_data.is_empty() or state.is_empty(): return
+    var states: Dictionary = run_data.get("floor_states", {})
+    states[str(int(state.get("floor_number", 1)))] = state
+    run_data["floor_states"] = states
 
 func finish_run() -> void:
     if run_data.is_empty(): return
@@ -50,12 +70,30 @@ func finish_run() -> void:
     run_data.clear()
     save_run()
 
-func add_item(definition_id: String) -> String:
+func add_item(definition_id: String, loot_id: String = "") -> String:
     if run_data.is_empty() or run_data["inventory"].size() >= INVENTORY_CAPACITY: return ""
     if _find_definition(definition_id).is_empty(): return ""
+    if not loot_id.is_empty() and run_data.get("claimed_loot_ids", []).has(loot_id): return "already-claimed"
     _instance_counter += 1
     var instance_id := "item_%d_%d" % [int(run_data.get("seed", 0)), _instance_counter]
-    run_data["inventory"].append({"instance_id": instance_id, "definition_id": definition_id, "favorite": false, "acquired_order": _instance_counter})
+    var item := {"instance_id": instance_id, "definition_id": definition_id, "favorite": false, "acquired_order": _instance_counter}
+    if not loot_id.is_empty():
+        item["source_loot_id"] = loot_id
+        var claimed: Array = run_data.get("claimed_loot_ids", [])
+        claimed.append(loot_id)
+        run_data["claimed_loot_ids"] = claimed
+        var state := current_floor_state()
+        var loot_records: Array = state.get("uncollected_loot", [])
+        var collected_items: Array = state.get("collected_items", [])
+        for loot: Dictionary in loot_records:
+            if str(loot.get("loot_id", "")) == loot_id:
+                loot["collected"] = true
+                collected_items.append({"loot_id":loot_id,"definition_id":definition_id})
+        state["collected_items"] = collected_items
+        for enemy: Dictionary in state.get("enemies", []):
+            if str(enemy.get("enemy_id", "")) == loot_id.trim_suffix("_L"): enemy["reward_claimed"] = true
+        store_floor_state(state)
+    run_data["inventory"].append(item)
     save_run()
     return instance_id
 
@@ -121,8 +159,34 @@ func load_saved_run() -> bool:
     if data.is_empty() or int(data.get("schema_version", 0)) > SCHEMA_VERSION: return false
     run_data = data.get("run", {})
     permanent = data.get("permanent", permanent)
+    _migrate_run_data()
     _instance_counter = int(run_data.get("inventory", []).size())
     return not run_data.is_empty()
+
+func _migrate_run_data() -> void:
+    if run_data.is_empty(): return
+    var version := int(run_data.get("schema_version", 1))
+    if version < 2:
+        # Preserve the legacy run and its progression. Its absent floor data is
+        # initialized lazily on Continue; old wave enemies are not resurrected.
+        run_data["floor"] = clampi(int(run_data.get("floor", 1)), 1, 30)
+        run_data["floor_seed"] = 0
+        run_data["floor_states"] = {}
+        var player: Dictionary = run_data.get("player", {})
+        player["position"] = [0.0,0.0]
+        run_data["player"] = player
+        run_data["rng_stream_seeds"] = {"map": hash("MAP:%d" % int(run_data.get("seed", 1))), "population": hash("POP:%d" % int(run_data.get("seed", 1))), "loot": hash("LOOT:%d" % int(run_data.get("seed", 1))), "abilities": hash("ABILITY:%d" % int(run_data.get("seed", 1)))}
+    var run_seed := int(run_data.get("seed", 1))
+    if run_seed > 2147483647 or run_seed < -2147483647:
+        # Older saves used RNG seeds too wide for lossless JSON integers.
+        # The current floor keeps its stored floor seed; only future floor seeds use this normalized lineage.
+        run_seed = int(hash("LAG_LEGACY_RUN:%s" % str(run_data.get("seed", 1)))) & 0x7fffffff
+        if run_seed == 0: run_seed = 1
+        run_data["seed"] = run_seed
+        run_data["rng_stream_seeds"] = {"map": hash("MAP:%d" % run_seed), "population": hash("POP:%d" % run_seed), "loot": hash("LOOT:%d" % run_seed), "abilities": hash("ABILITY:%d" % run_seed)}
+    run_data["schema_version"] = SCHEMA_VERSION
+    if not run_data.has("claimed_loot_ids"): run_data["claimed_loot_ids"] = []
+    save_run()
 
 func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:

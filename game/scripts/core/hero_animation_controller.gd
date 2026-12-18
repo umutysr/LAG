@@ -4,6 +4,7 @@ class_name LAGHeroAnimationController
 const ASSET_ROOT := "res://assets/characters/player/hero_v3/"
 const CLIP_METADATA := "res://assets/characters/player/hero_v3/metadata/turnbased_clips.json"
 const DIRECTIONS: Array[String] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
+const WALK_WORLD_SPEED := 128.0
 static var _shared_sprite_frames: SpriteFrames
 static var _shared_clip_metadata: Dictionary = {}
 static var _shared_clip_atlases: Dictionary = {}
@@ -70,8 +71,13 @@ func play_locomotion(direction: String, moving: bool, move_speed: float) -> void
 	active_direction = direction if direction in DIRECTIONS else "s"
 	var animation := ("walk_" if moving else "idle_") + active_direction
 	if not sprite.sprite_frames.has_animation(animation): animation = "idle_s"
-	if sprite.animation != animation or not sprite.is_playing(): sprite.play(animation)
-	sprite.speed_scale = clampf(move_speed / 165.0, 0.85, 1.25) if moving else 1.0
+	if sprite.animation != animation:
+		sprite.play(animation)
+	elif not sprite.is_playing():
+		# Intermediate turn boundaries pause on a planted-foot pose. Resume that
+		# same gait phase instead of restarting the walk clip for every tile.
+		sprite.play()
+	sprite.speed_scale = clampf(move_speed / WALK_WORLD_SPEED, 0.5, 1.5) if moving else 1.0
 	active_clip = animation
 
 func play_run(direction: String) -> void:
@@ -79,7 +85,7 @@ func play_run(direction: String) -> void:
 	active_direction = direction if direction in DIRECTIONS else "s"
 	var animation := "run_" + active_direction
 	if not sprite.sprite_frames.has_animation(animation):
-		play_locomotion(active_direction, true, 165.0)
+		play_locomotion(active_direction, true, WALK_WORLD_SPEED)
 		return
 	if sprite.animation != animation or not sprite.is_playing(): sprite.play(animation)
 	sprite.speed_scale = 1.0

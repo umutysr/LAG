@@ -99,12 +99,13 @@ func _test_live_floor(state_node: Node) -> bool:
 	if not _check(game.floor_number == 2 and game.enemy_nodes.size() == 18,"Second floor did not create its own 18 records"): return false
 	for enemy in game.enemy_nodes:
 		if not _check(str(enemy.record.enemy_id).begins_with("F02_"),"Floor one enemy carried into floor two"): return false
-	var saved_position: Vector2 = game.player.global_position
 	game.player.global_position += Vector2(40,0)
 	state_node.run_data.player["position"] = [game.player.global_position.x,game.player.global_position.y]
+	var expected_saved_cell: Vector2i = game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position))
+	var expected_saved_center: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(expected_saved_cell))
 	state_node.store_floor_state(game.floor_state)
 	game._continue_run()
-	if not _check(game.floor_number == 2 and game.player.global_position.distance_to(saved_position + Vector2(40,0)) < 1.0,"Continue did not restore the recorded player position"): return false
+	if not _check(game.floor_number == 2 and game.player.global_position.distance_to(expected_saved_center) < 1.0,"Continue did not restore the recorded player tile center"): return false
 	var preserved_hp: float = game.hp
 	var preserved_mana: float = game.mana
 	game.player.global_position = game.dungeon.to_global(game.dungeon.stairs_position) - Vector2(38,0)

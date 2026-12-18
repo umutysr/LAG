@@ -22,8 +22,8 @@ static func create_floor_state(floor_number: int, floor_seed: int, dungeon: LAGD
 	# Room centers are authored on tile boundaries. Actor movement and AStar
 	# waypoints use tile centers, so spawn the player on the center of the same
 	# walkable cell to avoid a misleading half-tile diagonal before a tap route.
-	var start_cell := Vector2i(floori(room_start.x / dungeon.TILE), floori(room_start.y / dungeon.TILE))
-	var start := Vector2(start_cell * dungeon.TILE) + Vector2.ONE * float(dungeon.TILE) * 0.5
+	var start_cell := dungeon.world_to_cell(room_start)
+	var start := dungeon.cell_to_world_center(start_cell)
 	var stairs := dungeon.stairs_position
 	var eligible_rooms: Array[int] = []
 	for room_index in range(1, dungeon.rooms.size()):
@@ -83,7 +83,7 @@ static func create_floor_state(floor_number: int, floor_seed: int, dungeon: LAGD
 static func _position_in_room(room: Rect2i, dungeon: LAGDungeonFloor, stairs: Vector2, placed: Array[Dictionary], rng: RandomNumberGenerator) -> Vector2:
 	for attempt in range(40):
 		var cell := Vector2i(rng.randi_range(room.position.x + 2, room.end.x - 3), rng.randi_range(room.position.y + 2, room.end.y - 3))
-		var position := Vector2(cell * 32) + Vector2(16,16)
+		var position := dungeon.cell_to_world_center(cell)
 		if position.distance_to(dungeon.nearest_room_center(0)) < 8.0 * 32.0: continue
 		if position.distance_to(stairs) < 64.0: continue
 		if dungeon.trap_cells.has(cell): continue

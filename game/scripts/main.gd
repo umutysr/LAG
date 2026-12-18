@@ -18,6 +18,7 @@ const TURN_EFFECTS_SCRIPT := preload("res://scripts/core/turn_effect_manager.gd"
 const BG_TEXTURE := preload("res://assets/environments/dungeon/forgotten_dungeon_bg.png")
 const FLOOR_ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
 const WORLD_LIMIT := Vector2(3200.0, 3200.0)
+const WALK_WORLD_SPEED := 128.0
 var room_size := Vector2(480.0, 854.0)
 func _hero_home() -> Vector2:
     return dungeon.nearest_room_center(0) if is_instance_valid(dungeon) and not dungeon.room_centers.is_empty() else Vector2(384.0,384.0)
@@ -102,6 +103,8 @@ var pending_player_command: Dictionary = {}
 var manual_escape_step := false
 enum HeroVisualState { IDLE, MOVING, ATTACKING, CASTING, HIT_REACTION, DYING, DEAD }
 var hero_visual_state := HeroVisualState.IDLE
+var hero_step_paused := false
+var player_step_tween_active := false
 var ability_cooldown_started_id := ""
 var dash_used_this_action := false
 var _light_update_elapsed := 0.0
@@ -216,7 +219,7 @@ func _build_player() -> void:
     player.add_child(passive_fx)
     var camera := Camera2D.new()
     camera.position_smoothing_enabled = true
-    camera.position_smoothing_speed = 7.0
+    camera.position_smoothing_speed = 16.0
     camera.limit_left = 0
     camera.limit_top = 0
     camera.limit_right = int(WORLD_LIMIT.x)
@@ -514,6 +517,9 @@ func _update_hero_animation() -> void:
     if hero_visual_state in [HeroVisualState.ATTACKING, HeroVisualState.CASTING, HeroVisualState.HIT_REACTION, HeroVisualState.DYING, HeroVisualState.DEAD]:
         equipment_attachment.apply_pose(hero_animation_controller.active_clip, hero_animation_controller.active_direction, hero_sprite.frame)
         return
+    if hero_step_paused and hero_visual_state == HeroVisualState.MOVING:
+        equipment_attachment.apply_pose(hero_animation_controller.active_clip, hero_animation_controller.active_direction, hero_sprite.frame)
+        return
     var direction := "s"
     var angle := wrapf(facing.angle(), -PI, PI)
     if angle >= -PI/8 and angle < PI/8: direction = "e"
@@ -530,7 +536,7 @@ func _update_hero_animation() -> void:
     else:
         var moving := move_dir.length() > 0.12
         hero_visual_state = HeroVisualState.MOVING if moving else HeroVisualState.IDLE
-        hero_animation_controller.play_locomotion(direction, moving, 165.0 * move_dir.length())
+        hero_animation_controller.play_locomotion(direction, moving, WALK_WORLD_SPEED * move_dir.length())
     equipment_attachment.apply_pose(hero_animation_controller.active_clip, direction, hero_sprite.frame)
 
 func _locomotion_animation(direction: String) -> String:
@@ -561,11 +567,15 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode == KEY_SHIFT: _dash(); return
         if event.keycode == KEY_Q: _activate_assigned_slot(0); return
         if event.keycode == KEY_E: _activate_assigned_slot(1); return
-        var direction := Vector2.ZERO
-        if event.keycode in [KEY_W, KEY_UP]: direction = Vector2.UP
-        elif event.keycode in [KEY_S, KEY_DOWN]: direction = Vector2.DOWN
-        elif event.keycode in [KEY_A, KEY_LEFT]: direction = Vector2.LEFT
-        elif event.keycode in [KEY_D, KEY_RIGHT]: direction = Vector2.RIGHT
+        var direction := Vector2(
+            float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
+            float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
+        )
+        if direction == Vector2.ZERO:
+            if event.keycode in [KEY_W, KEY_UP]: direction = Vector2.UP
+            elif event.keycode in [KEY_S, KEY_DOWN]: direction = Vector2.DOWN
+            elif event.keycode in [KEY_A, KEY_LEFT]: direction = Vector2.LEFT
+            elif event.keycode in [KEY_D, KEY_RIGHT]: direction = Vector2.RIGHT
         if direction != Vector2.ZERO:
             _request_manual_step(direction)
             return
@@ -606,7 +616,7 @@ func _queue_player_command(world_position: Vector2) -> void:
     stairs_requested = false
     navigation.cancel_movement()
     combat_controller.clear_target()
-    if not attack_action_active and ability_animation_id.is_empty():
+    if not attack_action_active and ability_animation_id.is_empty() and not player_step_tween_active:
         move_dir = Vector2.ZERO
 
 func _resolve_world_tap(world_position: Vector2) -> void:
@@ -618,6 +628,7 @@ func _resolve_world_tap(world_position: Vector2) -> void:
 
 func _resolve_world_interaction(world_position: Vector2) -> void:
     combat_controller.clear_target()
+    hero_step_paused = false
     var tapped_pickup: Node2D
     var pickup_distance := 38.0
     for pickup in loot_nodes:
@@ -647,6 +658,7 @@ func _resolve_world_interaction(world_position: Vector2) -> void:
 
 func _resolve_move_command(world_position: Vector2) -> void:
     combat_controller.clear_target()
+    hero_step_paused = false
     stairs_requested = false
     attack_after_approach = false
     auto_walk = false
@@ -663,31 +675,17 @@ func _resolve_move_command(world_position: Vector2) -> void:
 
 func _resolve_unoccupied_move_destination(world_position: Vector2) -> Vector2:
     var local_position := dungeon.to_local(world_position)
-    var tile := float(dungeon.TILE)
-    var center_cell := Vector2i(floori(local_position.x / tile), floori(local_position.y / tile))
-    var candidate_cells: Array[Vector2i] = [center_cell]
-    for radius in range(1, 3):
-        for y in range(-radius, radius + 1):
-            for x in range(-radius, radius + 1):
-                if maxi(absi(x), absi(y)) == radius:
-                    candidate_cells.append(center_cell + Vector2i(x, y))
-    candidate_cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-        var a_center := (Vector2(a) + Vector2.ONE * 0.5) * tile
-        var b_center := (Vector2(b) + Vector2.ONE * 0.5) * tile
-        return a_center.distance_squared_to(local_position) < b_center.distance_squared_to(local_position)
-    )
-    for cell in candidate_cells:
-        var local_candidate := (Vector2(cell) + Vector2.ONE * 0.5) * tile
-        var candidate := dungeon.to_global(local_candidate)
-        if not _is_player_position_walkable(candidate) or _enemy_occupies_position(candidate): continue
-        if player.global_position.distance_to(candidate) > float(dungeon.TILE) * 0.75:
-            var candidate_path := navigation.calculate_path(candidate)
-            if candidate_path.is_empty(): continue
-            var first_step := 0
-            while first_step < candidate_path.size() and player.global_position.distance_to(candidate_path[first_step]) <= 5.0: first_step += 1
-            if first_step < candidate_path.size() and _enemy_occupies_position(candidate_path[first_step]): continue
-        return candidate
-    return Vector2.ZERO
+    var target_cell := dungeon.world_to_cell(local_position)
+    if not dungeon.is_world_walkable(dungeon.cell_to_world_center(target_cell)): return Vector2.ZERO
+    var candidate := dungeon.to_global(dungeon.cell_to_world_center(target_cell))
+    if not _is_player_position_walkable(candidate) or _enemy_occupies_position(candidate): return Vector2.ZERO
+    if player.global_position.distance_to(candidate) > float(dungeon.TILE) * 0.75:
+        var candidate_path := navigation.calculate_path(candidate)
+        if candidate_path.is_empty(): return Vector2.ZERO
+        var first_step := 0
+        while first_step < candidate_path.size() and player.global_position.distance_to(candidate_path[first_step]) <= 5.0: first_step += 1
+        if first_step < candidate_path.size() and _enemy_occupies_position(candidate_path[first_step]): return Vector2.ZERO
+    return candidate
 
 func _enemy_occupies_position(world_position: Vector2, except_enemy: DungeonEnemy = null) -> bool:
     for enemy in enemy_nodes:
@@ -759,10 +757,10 @@ func _request_manual_step(direction: Vector2) -> void:
     auto_walk = false
     navigation.cancel_movement()
     combat_controller.clear_target()
-    var tile := float(dungeon.TILE)
-    var cell := Vector2(roundf(player.global_position.x / tile), roundf(player.global_position.y / tile))
-    var destination := (cell + direction) * tile + Vector2.ONE * tile * 0.5
-    if _is_player_position_walkable(destination):
+    var cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
+    var next_cell := cell + Vector2i(roundi(direction.x), roundi(direction.y))
+    var destination := dungeon.to_global(dungeon.cell_to_world_center(next_cell))
+    if dungeon.can_step_between_cells(cell, next_cell) and not _enemy_occupies_position(destination):
         if not turn_manager.is_waiting():
             _queue_player_command(destination)
             return
@@ -777,17 +775,41 @@ func _perform_navigation_step() -> Variant:
     if not navigation.active or navigation.waypoint_index >= navigation.route.size(): return false
     var destination: Vector2 = navigation.route[navigation.waypoint_index]
     if player.global_position.distance_to(destination) > float(dungeon.TILE) * 1.5: return false
-    if not _is_player_position_walkable(destination) or _enemy_occupies_position(destination): navigation.cancel_movement(); return false
+    if not _is_player_position_walkable(destination) or _enemy_occupies_position(destination):
+        navigation.cancel_movement()
+        hero_step_paused = false
+        move_dir = Vector2.ZERO
+        hero_visual_state = HeroVisualState.IDLE
+        _update_hero_animation()
+        return false
     move_dir = player.global_position.direction_to(destination)
+    hero_step_paused = false
     hero_visual_state = HeroVisualState.MOVING
     facing = move_dir
+    player_step_tween_active = true
     var tween := player.create_tween()
-    tween.tween_property(player, "global_position", destination, 0.13).set_trans(Tween.TRANS_SINE)
+    # A 12-frame gait at 24 fps has foot contacts 6 frames apart. Matching a
+    # 32 px tile to those 250 ms keeps the feet in phase at a constant speed.
+    var step_duration := player.global_position.distance_to(destination) / WALK_WORLD_SPEED
+    tween.tween_property(player, "global_position", destination, step_duration).set_trans(Tween.TRANS_LINEAR)
     tween.finished.connect(func():
+        player_step_tween_active = false
         navigation.advance_waypoint()
         _emit_passive_event("moved")
+        move_dir = Vector2.ZERO
+        if navigation.active:
+            # Enemy turns happen at tile boundaries. Hold the last planted-foot
+            # pose through that turn, then resume the same animation phase.
+            if hero_sprite.animation.begins_with("walk_"):
+                var contact_frame := 0 if hero_sprite.frame < 3 or hero_sprite.frame > 8 else 6
+                hero_sprite.frame = contact_frame
+                hero_sprite.frame_progress = 0.0
+                hero_sprite.pause()
+            hero_step_paused = true
+        else:
+            hero_step_paused = false
+            hero_visual_state = HeroVisualState.IDLE
         if not navigation.active:
-            move_dir = Vector2.ZERO
             _update_hero_animation()
     )
     return tween.finished
@@ -799,6 +821,8 @@ func _continue_auto_walk() -> void:
         attack_after_approach = false
         navigation.cancel_movement()
         move_dir = Vector2.ZERO
+        hero_step_paused = false
+        hero_visual_state = HeroVisualState.IDLE
         _update_hero_animation()
         return
     var threat_nearby := _visible_threat_nearby()
@@ -807,6 +831,8 @@ func _continue_auto_walk() -> void:
         auto_walk = false
         navigation.cancel_movement()
         move_dir = Vector2.ZERO
+        hero_step_paused = false
+        hero_visual_state = HeroVisualState.IDLE
         _update_hero_animation()
         return
     if not threat_nearby: manual_escape_step = false
@@ -815,6 +841,8 @@ func _continue_auto_walk() -> void:
         attack_after_approach = false
         navigation.cancel_movement()
         move_dir = Vector2.ZERO
+        hero_step_paused = false
+        hero_visual_state = HeroVisualState.IDLE
         facing = player.global_position.direction_to(combat_controller.target.global_position)
         _update_hero_animation()
         turn_manager.submit("attack", Callable(self, "_perform_target_attack"))
@@ -822,6 +850,8 @@ func _continue_auto_walk() -> void:
     if not navigation.active:
         auto_walk = false
         move_dir = Vector2.ZERO
+        hero_step_paused = false
+        hero_visual_state = HeroVisualState.IDLE
         _update_hero_animation()
         if attack_after_approach and combat_controller.target_is_valid():
             var pos := combat_controller.best_approach_position()
@@ -842,6 +872,8 @@ func _continue_auto_walk() -> void:
         navigation.cancel_movement()
         combat_controller.clear_target()
         move_dir = Vector2.ZERO
+        hero_step_paused = false
+        hero_visual_state = HeroVisualState.IDLE
         _update_hero_animation()
 
 func _on_turn_finished(_number: int) -> void:
@@ -1077,12 +1109,15 @@ func _dash() -> void:
 func _perform_dash() -> Variant:
     var direction := facing.normalized()
     if direction == Vector2.ZERO: direction = Vector2.UP
-    var tile := float(dungeon.TILE)
     var current := player.global_position
     var destination := current
+    var current_cell := dungeon.world_to_cell(dungeon.to_local(current))
+    var step_cell := Vector2i(roundi(direction.x), roundi(direction.y))
     for step in range(2):
-        var candidate := destination + direction * tile
-        if not _is_player_position_walkable(candidate): break
+        var candidate_cell := current_cell + step_cell * (step + 1)
+        var candidate := dungeon.to_global(dungeon.cell_to_world_center(candidate_cell))
+        var previous_cell := current_cell + step_cell * step
+        if not dungeon.can_step_between_cells(previous_cell, candidate_cell) or _enemy_occupies_position(candidate): break
         destination = candidate
     if destination == current: return false
     dash_cooldown = 2.0
@@ -1236,18 +1271,27 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
         floor_state = FLOOR_MANAGER.create_floor_state(floor_number, floor_seed, dungeon)
         GameState.store_floor_state(floor_state)
     else:
-        dungeon.stairs_position = Vector2(float(floor_state.get("stairs_position", [dungeon.stairs_position.x,dungeon.stairs_position.y])[0]), float(floor_state.get("stairs_position", [dungeon.stairs_position.x,dungeon.stairs_position.y])[1]))
+        var saved_stairs: Array = floor_state.get("stairs_position", [dungeon.stairs_position.x,dungeon.stairs_position.y])
+        dungeon.stairs_position = dungeon.world_to_cell_center(Vector2(float(saved_stairs[0]), float(saved_stairs[1])))
+        floor_state["stairs_position"] = [dungeon.stairs_position.x, dungeon.stairs_position.y]
     GameState.run_data["floor"] = floor_number
     GameState.run_data["floor_seed"] = floor_seed
     var player_data: Dictionary = GameState.run_data.get("player", {})
     var saved_position: Variant = player_data.get("position", null)
-    if restore_player_position and saved_position is Array and saved_position.size() >= 2 and Vector2(float(saved_position[0]),float(saved_position[1])) != Vector2.ZERO:
-        player.global_position = Vector2(float(saved_position[0]),float(saved_position[1]))
+    var spawn_local := Vector2(float(floor_state.start_position[0]), float(floor_state.start_position[1]))
+    if restore_player_position and saved_position is Array and saved_position.size() >= 2:
+        var saved_local := dungeon.to_local(Vector2(float(saved_position[0]), float(saved_position[1])))
+        var saved_center := dungeon.cell_to_world_center(dungeon.world_to_cell(saved_local))
+        if dungeon.is_world_position_walkable(saved_center): spawn_local = saved_center
+    var spawn_cell := dungeon.world_to_cell(spawn_local)
+    var spawn_center := dungeon.cell_to_world_center(spawn_cell)
+    if dungeon.is_world_position_walkable(spawn_center):
+        player.global_position = dungeon.to_global(spawn_center)
     else:
-        player.global_position = Vector2(float(floor_state.start_position[0]), float(floor_state.start_position[1]))
-        player_data["position"] = [player.global_position.x, player.global_position.y]
-        GameState.run_data["player"] = player_data
-    player.global_position = player.global_position.clamp(Vector2(8,8), WORLD_LIMIT - Vector2(8,8))
+        var start_local := Vector2(float(floor_state.start_position[0]), float(floor_state.start_position[1]))
+        player.global_position = dungeon.to_global(dungeon.cell_to_world_center(dungeon.world_to_cell(start_local)))
+    player_data["position"] = [player.global_position.x, player.global_position.y]
+    GameState.run_data["player"] = player_data
     navigation.configure(player, dungeon)
     _clear_floor_runtime()
     _spawn_floor_population()
@@ -1296,7 +1340,9 @@ func _spawn_pickup(loot_record: Dictionary) -> void:
     pickup.loot_id = str(loot_record.get("loot_id", ""))
     pickup.player = player
     var position_data: Array = loot_record.get("position", [0.0,0.0])
-    pickup.position = Vector2(float(position_data[0]),float(position_data[1]))
+    var saved_pickup_position := Vector2(float(position_data[0]), float(position_data[1]))
+    pickup.position = dungeon.world_to_cell_center(saved_pickup_position)
+    loot_record["position"] = [pickup.position.x, pickup.position.y]
     pickup.collected.connect(_on_loot_collected)
     add_child(pickup)
     loot_nodes.append(pickup)
@@ -1424,6 +1470,8 @@ func _advance_floor() -> void:
     pending_player_command.clear()
     manual_escape_step = false
     move_dir = Vector2.ZERO
+    hero_step_paused = false
+    player_step_tween_active = false
     _create_or_load_floor(floor_number,false)
     navigation.cancel_movement()
     invulnerable = 1.0
@@ -1486,6 +1534,8 @@ func _start_run(seed_value: int = -1) -> void:
     manual_escape_step = false
     attack_after_approach = false
     auto_walk = false
+    hero_step_paused = false
+    player_step_tween_active = false
     hero_visual_state = HeroVisualState.IDLE
     hero_animation_controller.finish_action()
     GameState.begin_new_run(seed_value)
@@ -1515,6 +1565,8 @@ func _continue_run() -> void:
     manual_escape_step = false
     attack_after_approach = false
     auto_walk = false
+    hero_step_paused = false
+    player_step_tween_active = false
     hero_visual_state = HeroVisualState.IDLE
     hero_animation_controller.finish_action()
     move_dir = Vector2.ZERO

@@ -35,7 +35,8 @@ func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D,
 	target = player
 	nearby_provider = nearby
 	archetype = str(record.get("enemy_type", "rat"))
-	position = _record_position("current_position", _record_position("initial_position", Vector2.ZERO))
+	var saved_position := _record_position("current_position", _record_position("initial_position", Vector2.ZERO))
+	position = world.cell_to_world_center(world.world_to_cell(saved_position))
 	home_position = _record_position("initial_position", position)
 	health = float(record.get("current_health", 42.0))
 	telegraph_turns = int(record.get("telegraph_turns", 0))
@@ -125,7 +126,8 @@ func perform_turn_action() -> Variant:
 			next_local = point
 			break
 	var destination := dungeon.to_global(next_local)
-	if destination.distance_to(global_position) > 34.0: return null
+	# A diagonal neighbor is 45.25 px away; it is still one adjacent tile/turn.
+	if destination.distance_to(global_position) > float(dungeon.TILE) * 1.42: return null
 	if not dungeon.is_world_position_walkable(dungeon.to_local(destination)): return null
 	var nearby: Array = nearby_provider.call(destination, 20.0) if nearby_provider.is_valid() else []
 	for other in nearby:

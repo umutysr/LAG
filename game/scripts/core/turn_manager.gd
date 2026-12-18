@@ -63,17 +63,26 @@ func _finish_action(animation_signal: Variant, cost: float, action_kind: String)
 		await animation_signal
 	state = State.PROCESSING_ENEMIES
 	var ready := scheduler.consume_player_action(cost)
+	var visible_moves_started := false
 	for enemy_id: String in ready:
 		if not bool(game.get("running")) or bool(game.get("game_over")): break
 		var enemy: Node = game.call("get_enemy_by_id", enemy_id)
 		if not is_instance_valid(enemy) or bool(enemy.get("dead")): continue
 		var enemy_result: Variant = game.call("perform_enemy_turn", enemy)
 		if enemy_result is Signal:
-			# Distant actors resolve immediately; only currently visible actions need choreography.
-			if game.call("is_enemy_near_camera", enemy): await enemy_result
+			# Movement is committed logically in scheduler order, while nearby
+			# sprites can finish their short step together. Attacks still resolve
+			# in strict order so their impact windows remain readable.
+			if game.call("is_enemy_near_camera", enemy):
+				if str(enemy.call("_state_name")) == "CHASE":
+					visible_moves_started = true
+				else:
+					await enemy_result
 		if float(game.get("hp")) <= 0.0:
 			game.call("_end_run")
 			break
+	if visible_moves_started:
+		await game.get_tree().create_timer(0.1).timeout
 	state = State.CHECKING_DEATH
 	if bool(game.get("running")) and not bool(game.get("game_over")): game.call("on_turn_effects_advanced", action_kind)
 	if float(game.get("hp")) <= 0.0 and bool(game.get("running")): game.call("_end_run")

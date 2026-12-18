@@ -1,8 +1,9 @@
 # Sonraki çalıştırılabilir görev
 
-1. Aşama 04 Android test sahnesinin beyaz ekran root cause'unu düzelt; normal save verisini koru ve test harness olmadan production APK'yı değişiklikten sonra tekrar başlat.
-2. Unarmed, yay ve asa testlerini gerçek emulator touch olaylarıyla kaydet; fiziksel cihaz yoksa bunu açıkça belirt.
-3. Saldırı/hit/death animasyonlarına 8 yönlü authored pose variantları üret; test raporundaki eksikleri kapat.
-4. Animasyon olaylarını görsel temasla Android slow-motion capture'da doğrula, GIF/video önizlemelerini yenile.
-5. Ekipman attachment art layer'larını mevcut hero clip'lerine bağla ve her animasyon yönünde clipping kontrolü yap.
-6. `./test.sh`, APK imza ve emulator launch regression testlerini çalıştır.
+Stage 04.6.2 doğrulamasını tamamla; Stage 04.7'ye geçme.
+
+1. Android Pixel AVD üzerinde her 8 yön için yürüyüş, saldırı ve kaçışı dokunma ile kaydet; çapraz köşe engeli, uzun diagonal koridor ve karışık rotayı kontrol et.
+2. 100 yürünebilir karo × 9 dokunuş = 900 fiziksel ADB tap otomasyonunu uygula ve her varışın tile center olduğunu ölç. Headless formül testi bunun yerine geçmez.
+3. Aynı Android kamera/zoom/tile üzerinde idle, walk, run runtime capture al; anatomical guide overlay ile ölçek farkını ölç. Debug çizgileri production APK'ya eklenmesin.
+4. Dodge animasyon kaynağının kapsamını belirle; mevcut Hero V3 setinde dodge atlası yok.
+5. Silah menzili, LOS köşe kontrolü, enemy tile occupancy ve 8 yön kaçışını emulator üzerinde doğrula; raporları gerçek test kapsamına göre güncelle.

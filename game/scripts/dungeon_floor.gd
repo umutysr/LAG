@@ -44,7 +44,7 @@ func generate(seed: int = 1, bake_visuals: bool = true) -> void:
 		var h := rng.randi_range(17, 20)
 		var rect := Rect2i(Vector2i(p.x * CELL + 4, p.y * CELL + 4), Vector2i(w,h))
 		rooms.append(rect)
-		room_centers.append(Vector2(rect.position + rect.size / 2) * TILE)
+		room_centers.append(cell_to_world_center(rect.position + rect.size / 2))
 		_carve_rect(rect)
 		if index > 0:
 			var nearest := 0
@@ -135,9 +135,11 @@ func _bake_map_texture() -> void:
 func _build_navigation() -> void:
 	navigation.region = Rect2i(Vector2i.ZERO, MAP_TILES)
 	navigation.cell_size = Vector2(TILE,TILE)
-	navigation.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
-	navigation.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
-	navigation.default_estimate_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+	# Equal cost per turn in all eight directions: Chebyshev heuristic keeps
+	# diagonal steps optimal. ONLY_IF_NO_OBSTACLES forbids corner cutting.
+	navigation.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	navigation.default_compute_heuristic = AStarGrid2D.HEURISTIC_CHEBYSHEV
+	navigation.default_estimate_heuristic = AStarGrid2D.HEURISTIC_CHEBYSHEV
 	navigation.update()
 	for y in range(MAP_TILES.y):
 		for x in range(MAP_TILES.x):
@@ -148,42 +150,43 @@ func _build_navigation() -> void:
 
 func get_world_path(start: Vector2, destination: Vector2) -> PackedVector2Array:
 	if navigation.region.size == Vector2i.ZERO: _build_navigation()
-	var start_cell := Vector2i(floori(start.x / TILE), floori(start.y / TILE))
+	var start_cell := world_to_cell(start)
 	if not _is_open(start_cell): return PackedVector2Array()
 	var resolved_destination := resolve_walkable_destination(start, destination)
 	if resolved_destination.x < 0.0: return PackedVector2Array()
-	var goal := Vector2i(floori(resolved_destination.x / TILE), floori(resolved_destination.y / TILE))
+	var goal := world_to_cell(resolved_destination)
+	if start_cell == goal: return PackedVector2Array()
 	var ids := navigation.get_id_path(start_cell,goal)
 	if ids.is_empty(): return PackedVector2Array()
 	var path := PackedVector2Array()
-	var start_center := Vector2(start_cell * TILE) + Vector2(TILE * 0.5, TILE * 0.5)
-	if start.distance_to(start_center) > 3.0: path.append(start_center)
-	for index in range(1,ids.size()): path.append(Vector2(ids[index] * TILE) + Vector2(TILE*0.5,TILE*0.5))
-	if path.is_empty() or path[path.size()-1].distance_to(resolved_destination) > 3.0:
-		path.append(resolved_destination)
+	for index in range(1, ids.size()): path.append(cell_to_world_center(ids[index]))
 	return path
 
+func world_to_cell(world_position: Vector2) -> Vector2i:
+	return Vector2i(floori(world_position.x / float(TILE)), floori(world_position.y / float(TILE)))
+
+func cell_to_world_center(cell: Vector2i) -> Vector2:
+	return (Vector2(cell) + Vector2.ONE * 0.5) * float(TILE)
+
+func world_to_cell_center(world_position: Vector2) -> Vector2:
+	return cell_to_world_center(world_to_cell(world_position))
+
+func can_step_between_cells(from_cell: Vector2i, to_cell: Vector2i) -> bool:
+	var step := to_cell - from_cell
+	if maxi(absi(step.x), absi(step.y)) != 1: return false
+	if not is_world_position_walkable(cell_to_world_center(to_cell)): return false
+	if step.x != 0 and step.y != 0:
+		if not _is_open(from_cell + Vector2i(step.x, 0)) or not _is_open(from_cell + Vector2i(0, step.y)): return false
+	return true
+
 func resolve_walkable_destination(start: Vector2, destination: Vector2) -> Vector2:
-	var start_cell := Vector2i(floori(start.x / TILE), floori(start.y / TILE))
+	var start_cell := world_to_cell(start)
 	if not _is_open(start_cell): return Vector2(-1.0, -1.0)
-	var target_cell := Vector2i(floori(destination.x / TILE), floori(destination.y / TILE))
-	if is_world_position_walkable(destination) and not navigation.get_id_path(start_cell, target_cell).is_empty():
-		return destination
-	for radius in range(1, 5):
-		var candidates: Array[Vector2i] = []
-		for y in range(-radius, radius + 1):
-			for x in range(-radius, radius + 1):
-				if maxi(absi(x), absi(y)) != radius: continue
-				var candidate := target_cell + Vector2i(x, y)
-				if _is_open(candidate): candidates.append(candidate)
-		candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-			return Vector2(a * TILE).distance_squared_to(destination) < Vector2(b * TILE).distance_squared_to(destination)
-		)
-		for candidate in candidates:
-			var candidate_center := Vector2(candidate * TILE) + Vector2(TILE * 0.5, TILE * 0.5)
-			if is_world_position_walkable(candidate_center) and not navigation.get_id_path(start_cell, candidate).is_empty():
-				return candidate_center
-	return Vector2(-1.0, -1.0)
+	var target_cell := world_to_cell(destination)
+	if not _is_open(target_cell): return Vector2(-1.0, -1.0)
+	if not is_world_position_walkable(cell_to_world_center(target_cell)): return Vector2(-1.0, -1.0)
+	if start_cell != target_cell and navigation.get_id_path(start_cell, target_cell).is_empty(): return Vector2(-1.0, -1.0)
+	return cell_to_world_center(target_cell)
 
 func _extract_tile(source: Image, atlas_cell: Vector2i, cell_size: float) -> Image:
 	var origin := Vector2i(roundi(atlas_cell.x * cell_size) + 5, roundi(atlas_cell.y * cell_size) + 5)
@@ -220,8 +223,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func is_world_walkable(point: Vector2) -> bool:
-	var c := Vector2i(floori(point.x / TILE), floori(point.y / TILE))
-	return _is_open(c)
+	return _is_open(world_to_cell(point))
 
 func is_world_position_walkable(point: Vector2) -> bool:
 	const NAVIGATION_FOOTPRINT := 7.0

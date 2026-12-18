@@ -50,3 +50,10 @@
 - `./test.sh` geçti: hero visual testi dahil, 1000 seed dungeon, persistent population ve combat regressions. Bazı Godot headless testleri çıkışta ObjectDB/RID/audio leak uyarısı veriyor.
 - Debug APK yeniden üretildi; v2/v3 imza doğrulandı; `emulator-5554` üzerine kuruldu ve production oyunu açıldı. FATAL/ANR/script/parse error taraması boş. Gerçek Android emulator gameplay capture 14.77 sn; cihaz fiziksel değil.
 - Android QA combat scene beyaz ekranla sonuçlandığı için unarmed/yay/asa saldırıları Android'de doğrulanamadı. Bu nedenle görev tamamlandı sayılmaz. Tam sekiz yön saldırı/hit/death, skill başına authored body animation ve equipment sprite layer kapsamı da açık.
+
+## 2026-12-18 — Stage 04.6.2 grid movement (kısmi)
+- Gerçek çapraz AStarGrid2D komşuluğu, Chebyshev heuristic ve köşe kesmeyi engelleyen çapraz modu eklendi. Her waypoint tek eylem/tur; tüm rota ve varışlar karo merkezinde.
+- Oyuncu/düşman spawn/restore, stairs, loot ve escape konumları ortak cell/center dönüşümünü kullanıyor. Aynı karo komutu no-op; kapalı karo tıklaması reddedilir.
+- 100 karo × 9 nokta motor testi 900/900 (0 px sapma); açık 5×5 diyagonal rota 5 adım; sekiz yön testi ve köşe engeli geçti.
+- `./test.sh` tam geçti; APK yeniden üretildi/Pixel_10_Pro AVD'ye yüklendi ve oyun sahnesi açıldı. Emulator screen recordings, atlas scale review ve test raporu `REVIEW/stage_04_6_2/` altında.
+- Sınırlı doğrulama: 900 fiziksel ADB dokunuşu, her yönde savaş/kaçış, köşe engeli oyun içi dokunuşu ve Android runtime idle/walk/run overlay testi yapılmadı. `CHARACTER_SCALE_AUDIT.md` atlas/sahne transform denetimidir; canlı kamera ölçek ölçümü değildir. Dodge için ayrı hero_v3 atlası yok.

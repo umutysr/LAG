@@ -33,6 +33,9 @@ func request_move_to(world_position: Vector2) -> bool:
 		return false
 	var local_start := dungeon.to_local(player.global_position)
 	var local_target := dungeon.to_local(world_position)
+	if dungeon.world_to_cell(local_start) == dungeon.world_to_cell(local_target):
+		cancel_movement()
+		return true
 	var candidate_path := dungeon.get_world_path(local_start, local_target)
 	if candidate_path.is_empty():
 		cancel_movement()

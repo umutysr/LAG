@@ -1,0 +1,2 @@
+elapsed_s,fps,process_ms,draw_calls,texture_mib,static_mib,event,event_elapsed_ms
+16.721,1.0,12.973,96.0,141.522006988525,55.4344644546509,scene_ready,12.617

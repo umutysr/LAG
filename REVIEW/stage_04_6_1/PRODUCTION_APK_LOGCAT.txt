@@ -1,0 +1,2 @@
+12-18 12:52:06.910  3587  3659 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-18 12:52:06.910  3587  3659 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:615)

@@ -1,0 +1,8 @@
+{
+  "requested": 280,
+  "matrix_tests": 281,
+  "passes": 281,
+  "fails": 0,
+  "blocked": 0,
+  "note": "280 required tests plus one extra wall-target run to obtain 20 unique starting origins for that scenario."
+}

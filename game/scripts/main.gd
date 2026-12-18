@@ -130,6 +130,7 @@ func _exit_tree() -> void:
         if is_instance_valid(audio_player):
             audio_player.stop()
             audio_player.stream = null
+            audio_player.queue_free()
 
 func _build_world() -> void:
     var backdrop_layer := CanvasLayer.new()
@@ -581,6 +582,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_world_tap(world_position: Vector2) -> void:
     if not running or paused or game_over: return
+    if get_tree().root.has_meta("stage_46_qa_node"):
+        var qa_node: Variant = get_tree().root.get_meta("stage_46_qa_node")
+        if qa_node is Node and is_instance_valid(qa_node): qa_node.call("_record_touch", world_position)
     if not turn_manager.is_waiting():
         _queue_player_command(world_position)
         return
@@ -676,7 +680,12 @@ func _resolve_unoccupied_move_destination(world_position: Vector2) -> Vector2:
         var local_candidate := (Vector2(cell) + Vector2.ONE * 0.5) * tile
         var candidate := dungeon.to_global(local_candidate)
         if not _is_player_position_walkable(candidate) or _enemy_occupies_position(candidate): continue
-        if player.global_position.distance_to(candidate) > float(dungeon.TILE) * 0.75 and navigation.calculate_path(candidate).is_empty(): continue
+        if player.global_position.distance_to(candidate) > float(dungeon.TILE) * 0.75:
+            var candidate_path := navigation.calculate_path(candidate)
+            if candidate_path.is_empty(): continue
+            var first_step := 0
+            while first_step < candidate_path.size() and player.global_position.distance_to(candidate_path[first_step]) <= 5.0: first_step += 1
+            if first_step < candidate_path.size() and _enemy_occupies_position(candidate_path[first_step]): continue
         return candidate
     return Vector2.ZERO
 
@@ -821,6 +830,19 @@ func _continue_auto_walk() -> void:
     var escape_step := manual_escape_step and threat_nearby
     var accepted := turn_manager.submit("move", Callable(self, "_perform_navigation_step"))
     if accepted and escape_step: manual_escape_step = false
+    elif not accepted:
+        # An invalid/occupied next waypoint must not leave automatic walking
+        # armed with an inactive route. Otherwise the hero can remain in a
+        # locomotion clip and ignore later escape commands.
+        if bool(get_tree().root.get_meta("stage_46_qa", false)):
+            print("QA_MOVE_REJECTED position=%s destination=%s waypoint=%d route=%d turn=%s target=%s" % [str(player.global_position),str(navigation.destination),navigation.waypoint_index,navigation.route.size(),str(turn_manager.state),combat_controller.selected_enemy_id])
+        auto_walk = false
+        attack_after_approach = false
+        manual_escape_step = false
+        navigation.cancel_movement()
+        combat_controller.clear_target()
+        move_dir = Vector2.ZERO
+        _update_hero_animation()
 
 func _on_turn_finished(_number: int) -> void:
     if not pending_player_command.is_empty():
@@ -1312,6 +1334,12 @@ func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
     GameState.save_run()
 
 func _on_loot_collected(definition: Dictionary, loot_id: String) -> void:
+    for pickup: Node2D in loot_nodes.duplicate():
+        if not is_instance_valid(pickup):
+            loot_nodes.erase(pickup)
+        elif str(pickup.get("loot_id")) == loot_id:
+            loot_nodes.erase(pickup)
+            break
     var uncollected: Array = floor_state.get("uncollected_loot", [])
     for loot_record: Dictionary in uncollected:
         if str(loot_record.get("loot_id", "")) == loot_id:

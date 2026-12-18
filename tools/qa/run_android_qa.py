@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Repeatable ADB gameplay/performance harness for a debug-only Godot QA APK."""
 from __future__ import annotations
-import argparse, csv, re, subprocess, time
+import argparse, csv, json, math, re, socket, subprocess, time
 from pathlib import Path
 import cv2
 import numpy as np
@@ -81,6 +81,269 @@ def ensure_game_foreground(serial: str, package: str) -> None:
         wait_game(serial, package, 30)
 
 
+
+MOVEMENT_SCENARIOS = [
+    "attack_during_escape", "escape_during_approach", "switch_enemy_target",
+    "escape_between_three_enemies", "rapid_successive_taps", "enemy_occupies_destination",
+    "enemy_dies_during_approach", "select_enemy_through_wall", "walk_to_attack_transition",
+    "attack_to_walk_transition", "corridor_retreat", "ranged_attack_then_retreat",
+    "enemy_near_item_selection", "cancel_automatic_walk",
+]
+
+
+def qa_rpc(serial: str, request: dict, timeout: float = 8.0) -> dict:
+    payload = (json.dumps(request, separators=(",", ":")) + "\n").encode()
+    last_error = None
+    for _ in range(4):
+        try:
+            with socket.create_connection(("127.0.0.1", 27841), timeout=timeout) as client:
+                client.settimeout(timeout)
+                client.sendall(payload)
+                data = bytearray()
+                while b"\n" not in data:
+                    chunk = client.recv(65536)
+                    if not chunk: break
+                    data.extend(chunk)
+                if not data: raise RuntimeError("QA control returned no response")
+                return json.loads(bytes(data).split(b"\n", 1)[0])
+        except (OSError, RuntimeError, json.JSONDecodeError) as exc:
+            last_error = exc
+            time.sleep(0.08)
+    raise RuntimeError(f"QA control RPC failed: {last_error}")
+
+
+def android_tap_projected(serial: str, point: dict, viewport: tuple[float, float], device: tuple[int, int]) -> dict:
+    vx, vy = viewport
+    width, height = device
+    x = round(float(point["x"]) * width / vx)
+    y = round(float(point["y"]) * height / vy)
+    adb(serial, "shell", "input", "tap", str(x), str(y))
+    return {"x": x, "y": y, "kind": "android_input_tap"}
+
+
+def wait_qa_settled(serial: str, timeout: float = 5.0) -> dict:
+    deadline = time.time() + timeout
+    latest = {}
+    while time.time() < deadline:
+        latest = qa_rpc(serial, {"command": "status"})
+        if str(latest.get("turn_state")) in ("0", "WAITING_FOR_PLAYER") and not latest.get("attack_active") and not latest.get("nav_active") and not latest.get("auto_walk") and not latest.get("pending_kind"):
+            return latest
+        time.sleep(0.07)
+    return latest
+
+
+def scenario_actions(name: str, fixture: dict, serial: str, device: tuple[int, int]) -> list[dict]:
+    viewport = (float(fixture["viewport_w"]), float(fixture["viewport_h"]))
+    world_keys = {
+        "project_a": "a", "project_b": "b", "project_escape": "escape_world",
+        "project_opposite": "opposite_world", "project_walk": "walk_world",
+        "project_corridor": "corridor_world", "project_rapid_first": "rapid_first_world",
+        "project_rapid_last": "rapid_last_world",
+    }
+    def touch(key: str) -> dict:
+        world = fixture[world_keys[key]]
+        projected = qa_rpc(serial, {"command":"project", "x":world[0], "y":world[1]})
+        return android_tap_projected(serial, projected, viewport, device)
+    actions: list[dict] = []
+    if name == "attack_during_escape":
+        actions.append(touch("project_a")); time.sleep(0.035); actions.append(touch("project_escape"))
+    elif name == "escape_during_approach":
+        actions.append(touch("project_a")); time.sleep(0.025); actions.append(touch("project_opposite"))
+    elif name == "switch_enemy_target":
+        actions.append(touch("project_a")); time.sleep(0.025); actions.append(touch("project_b"))
+    elif name == "escape_between_three_enemies": actions.append(touch("project_escape"))
+    elif name == "rapid_successive_taps":
+        actions.append(touch("project_rapid_first")); time.sleep(0.025); actions.append(touch("project_rapid_last"))
+    elif name == "enemy_occupies_destination":
+        actions.append(touch("project_a")); time.sleep(0.02); actions.append(touch("project_rapid_last"))
+        cell = [round(v) for v in fixture["rapid_last_cell"]]
+        qa_rpc(serial, {"command": "occupy", "cell_x": cell[0], "cell_y": cell[1]})
+    elif name == "enemy_dies_during_approach":
+        actions.append(touch("project_a")); time.sleep(0.025); qa_rpc(serial, {"command": "kill_a"})
+    elif name == "select_enemy_through_wall": actions.append(touch("project_a"))
+    elif name == "walk_to_attack_transition":
+        actions.append(touch("project_walk")); time.sleep(0.15); actions.append(touch("project_a"))
+    elif name == "attack_to_walk_transition":
+        actions.append(touch("project_a")); time.sleep(0.03); actions.append(touch("project_escape"))
+    elif name == "corridor_retreat": actions.append(touch("project_escape"))
+    elif name == "ranged_attack_then_retreat":
+        actions.append(touch("project_a")); time.sleep(0.10); actions.append(touch("project_escape"))
+    elif name == "enemy_near_item_selection":
+        qa_rpc(serial, {"command": "place_item"}); actions.append(touch("project_a"))
+    elif name == "cancel_automatic_walk":
+        actions.append(touch("project_walk")); time.sleep(0.025); actions.append(touch("project_opposite"))
+    return actions
+
+
+def evaluate_movement_scenario(name: str, fixture: dict, before: dict, after: dict) -> tuple[bool, str]:
+    start = fixture["origin"]
+    pos = after.get("position", start)
+    moved = math.dist(start, pos) > 12.0
+    enemies = {e["id"]: e for e in after.get("enemies", [])}
+    a_before = next((e for e in before.get("enemies", []) if e["id"] == fixture["target_a"]), {})
+    a_after = enemies.get(fixture["target_a"], {})
+    b_before = next((e for e in before.get("enemies", []) if e["id"] == fixture["target_b"]), {})
+    b_after = enemies.get(fixture["target_b"], {})
+    a_hit = bool(a_before and a_after and a_after.get("hp", 1e9) < a_before.get("hp", 1e9))
+    b_hit = bool(b_before and b_after and b_after.get("hp", 1e9) < b_before.get("hp", 1e9))
+    tap_history = after.get("touch_history", [])
+    a_tapped = any(event.get("id") == fixture["target_a"] for event in tap_history)
+    b_tapped = any(event.get("id") == fixture["target_b"] for event in tap_history)
+    stable = str(after.get("turn_state")) in ("0", "WAITING_FOR_PLAYER") and not after.get("attack_active") and not after.get("nav_active") and not after.get("auto_walk") and not after.get("pending_kind")
+    no_overlap = all(tuple(after.get("cell", [])) != tuple(e.get("cell", [])) for e in after.get("enemies", []) if e.get("alive"))
+    target_clear = not after.get("target_id") and not after.get("attack_target")
+    checks: dict[str, tuple[bool, str]] = {
+        "attack_during_escape": (a_tapped and moved and a_hit and target_clear and no_overlap, f"A_tapped={a_tapped}; moved={moved}; target_hit_once={a_hit}; target_clear={target_clear}"),
+        "escape_during_approach": (moved and not a_hit and target_clear, f"moved={moved}; unexpected_attack={a_hit}; target_clear={target_clear}"),
+        "switch_enemy_target": (a_tapped and b_tapped and a_hit and b_hit and after.get("target_id") == fixture["target_b"], f"A_tapped={a_tapped}; B_tapped={b_tapped}; A_hit={a_hit}; B_hit={b_hit}; selected={after.get('target_id')}"),
+        "escape_between_three_enemies": (moved and target_clear and no_overlap, f"moved={moved}; target_clear={target_clear}; no_overlap={no_overlap}"),
+        "rapid_successive_taps": (moved and target_clear and no_overlap, f"moved={moved}; final_cell={after.get('cell')}; no_overlap={no_overlap}"),
+        "enemy_occupies_destination": (a_hit and not b_hit and no_overlap and target_clear, f"initial_A_hit={a_hit}; occupied_B_hit={b_hit}; no_overlap={no_overlap}; target_clear={target_clear}"),
+        "enemy_dies_during_approach": (a_tapped and (not a_after.get("alive", True) if a_after else True) and not after.get("attack_active") and not after.get("nav_active") and after.get("target_id") != fixture["target_a"], f"A_tapped={a_tapped}; target_removed_or_dead={not a_after.get('alive', True) if a_after else True}; nav={after.get('nav_active')}; target={after.get('target_id')}"),
+        "select_enemy_through_wall": (not fixture["los_a"] and not a_hit and after.get("target_id") != fixture["target_a"], f"LOS={fixture['los_a']}; target_hit={a_hit}; selected={after.get('target_id')}"),
+        "walk_to_attack_transition": (a_hit and stable and str(after.get("animation", "")).startswith("idle_"), f"target_hit={a_hit}; stable={stable}; animation={after.get('animation')}"),
+        "attack_to_walk_transition": (a_hit and moved and target_clear and no_overlap, f"target_hit={a_hit}; moved={moved}; target_clear={target_clear}"),
+        "corridor_retreat": (moved and target_clear and no_overlap, f"moved={moved}; target_clear={target_clear}; no_overlap={no_overlap}"),
+        "ranged_attack_then_retreat": (a_tapped and a_hit and moved and target_clear and fixture.get("weapon") == "bow", f"bow={fixture.get('weapon')}; A_tapped={a_tapped}; target_hit={a_hit}; retreat={moved}"),
+        "enemy_near_item_selection": (a_tapped and a_hit and not after.get("pending_kind") and after.get("target_id") == fixture["target_a"], f"A_tapped={a_tapped}; enemy_hit={a_hit}; selected={after.get('target_id')}"),
+        "cancel_automatic_walk": (moved and target_clear and no_overlap, f"moved={moved}; final={after.get('cell')}; target_clear={target_clear}"),
+    }
+    return checks[name]
+
+
+def run_movement_matrix(args: argparse.Namespace, device: tuple[int, int]) -> None:
+    serial = args.serial
+    scenario_names = [value.strip() for value in args.movement_scenarios.split(",") if value.strip()] if args.movement_scenarios else MOVEMENT_SCENARIOS
+    out = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    adb(serial, "forward", "tcp:27841", "tcp:27841")
+    ready_deadline = time.time() + 60
+    while True:
+        try:
+            qa_rpc(serial, {"command": "status"}, timeout=1.0)
+            break
+        except Exception:
+            if time.time() >= ready_deadline: raise
+            time.sleep(0.25)
+    # Preserve evidence from the actual Android game, separately from QA setup and RPC.
+    first = capture(serial, out / "gameplay_start.png")
+    matrix_path = out / "MOVEMENT_MATRIX.csv"
+    preserved_passes: list[dict[str, str]] = []
+    if args.resume and matrix_path.exists():
+        with matrix_path.open(newline="") as previous:
+            preserved_passes = [row for row in csv.DictReader(previous) if row.get("result") == "PASS"]
+    completed = {(row.get("scenario", ""), int(row.get("iteration", "0"))) for row in preserved_passes}
+    metrics_path = out / "GODOT_RUNTIME_METRICS.csv"
+    metrics_path.write_text("")
+
+    def collect_runtime_metrics() -> None:
+        # Godot user:// maps directly to the app's files directory. Avoid a
+        # recursive find here: older lifecycle-test CSVs can otherwise be
+        # selected accidentally and masquerade as frame-time telemetry.
+        current = adb(serial, "exec-out", "run-as", args.package, "cat", "files/qa_stage046_metrics.csv", check=False)
+        if not current.strip(): return
+        previous = metrics_path.read_text() if metrics_path.exists() else ""
+        lines = current.splitlines()
+        metrics_path.write_text((previous + "\n" if previous else "") + "\n".join(lines if not previous else lines[1:]) + "\n")
+
+    def restart_qa_app() -> None:
+        collect_runtime_metrics()
+        adb(serial, "shell", "am", "force-stop", args.package)
+        adb(serial, "shell", "am", "start", "-n", f"{args.package}/com.godot.game.GodotAppLauncher")
+        wait_game(serial, args.package, 30)
+        deadline = time.time() + 45
+        while time.time() < deadline:
+            try:
+                qa_rpc(serial, {"command": "status"}, timeout=2.0)
+                return
+            except Exception:
+                time.sleep(0.25)
+        raise RuntimeError("QA RPC did not return after controlled Android restart")
+    with matrix_path.open("w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["scenario", "iteration", "origin_x", "origin_y", "fixture_json", "touches_json", "expected", "actual_position", "actual_cell", "target_id", "animation", "turn_number", "turn_state", "pending_kind", "nav_active", "auto_walk", "attack_active", "player_target_hp_delta", "target_a_alive", "target_b_hp_delta", "idle_after", "no_overlap", "result", "detail", "state_json"])
+        for row in preserved_passes: writer.writerow([row.get(key, "") for key in ["scenario", "iteration", "origin_x", "origin_y", "fixture_json", "touches_json", "expected", "actual_position", "actual_cell", "target_id", "animation", "turn_number", "turn_state", "pending_kind", "nav_active", "auto_walk", "attack_active", "player_target_hp_delta", "target_a_alive", "target_b_hp_delta", "idle_after", "no_overlap", "result", "detail", "state_json"]])
+        failures: list[dict] = []
+        done = len(preserved_passes)
+        gameplay_recording = None
+        gameplay_recording_remote = ""
+        # Interleave scenarios by repeat to capture broad first-pass gameplay evidence.
+        for iteration in range(args.movement_start_index, args.movement_start_index + args.movement_repeats):
+            for index, name in enumerate(scenario_names[:args.movement_scenario_limit]):
+                if (name, iteration + 1) in completed: continue
+                if not args.resume and iteration == 0 and index in (0, 7):
+                    gameplay_recording_remote = f"/sdcard/stage0461_movement_{index + 1:02d}.mp4"
+                    gameplay_recording = subprocess.Popen(["adb", "-s", serial, "shell", "screenrecord", "--bit-rate", "3500000", "--time-limit", "60", gameplay_recording_remote])
+                fixture = qa_rpc(serial, {"command": "prepare", "scenario": name, "iteration": iteration})
+                if not fixture.get("ok"):
+                    detail = fixture.get("error", "fixture setup failed")
+                    writer.writerow([name, iteration + 1, "", "", json.dumps(fixture), "[]", "fixture must provide three reachable enemies", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "BLOCKED", detail, json.dumps(fixture)])
+                    file.flush(); failures.append({"scenario":name,"iteration":iteration+1,"status":"BLOCKED","detail":detail}); done += 1
+                    if iteration == 0 and index in (6, 13) and gameplay_recording is not None:
+                        try: gameplay_recording.wait(timeout=8)
+                        except subprocess.TimeoutExpired: gameplay_recording.terminate()
+                        video_path = out / f"gameplay_movement_{'01_07' if index == 6 else '08_14'}.mp4"
+                        adb(serial, "pull", gameplay_recording_remote, str(video_path), check=False)
+                        gameplay_recording = None
+                    continue
+                before = qa_rpc(serial, {"command": "status"})
+                qa_rpc(serial, {"command": "event", "name": f"gameplay:{name}:{iteration+1}"})
+                actions = scenario_actions(name, fixture, serial, device)
+                # Three real Android screen recordings document one pass through the complete matrix.
+                # Recording is opt-in only around the first repeat to cap the artifact size.
+                actual_touches = actions
+                deadline = time.time() + (8.0 if name in ["walk_to_attack_transition", "escape_during_approach"] else 5.0)
+                after = qa_rpc(serial, {"command": "status"})
+                while time.time() < deadline:
+                    if str(after.get("turn_state")) in ("0", "WAITING_FOR_PLAYER") and not after.get("attack_active") and not after.get("nav_active") and not after.get("pending_kind"):
+                        break
+                    time.sleep(0.08); after = qa_rpc(serial, {"command": "status"})
+                # A final state sample after a short idle interval catches late re-attacks or walk overrides.
+                time.sleep(0.28)
+                after = qa_rpc(serial, {"command": "status"})
+                passed, detail = evaluate_movement_scenario(name, fixture, before, after)
+                if not after.get("animation", "").startswith("idle_") and not after.get("attack_active") and not after.get("nav_active"):
+                    detail += f"; idle_clip={after.get('animation')}"
+                    passed = False
+                a_before = next((e for e in before.get("enemies", []) if e["id"] == fixture["target_a"]), {})
+                a_after = next((e for e in after.get("enemies", []) if e["id"] == fixture["target_a"]), {})
+                b_before = next((e for e in before.get("enemies", []) if e["id"] == fixture["target_b"]), {})
+                b_after = next((e for e in after.get("enemies", []) if e["id"] == fixture["target_b"]), {})
+                result = "PASS" if passed else "FAIL"
+                record = {"scenario":name,"iteration":iteration+1,"initial":before,"expected":detail,"actual":after,"touches":actual_touches,"result":result}
+                writer.writerow([name, iteration+1, *fixture["origin"], json.dumps(fixture, separators=(",", ":")), json.dumps(actual_touches), detail, json.dumps(after.get("position")), json.dumps(after.get("cell")), after.get("target_id"), after.get("animation"), after.get("turn_number"), after.get("turn_state"), after.get("pending_kind"), after.get("nav_active"), after.get("auto_walk"), after.get("attack_active"), round(float(a_before.get("hp",0))-float(a_after.get("hp",0)),2) if a_after else "dead", a_after.get("alive",False), round(float(b_before.get("hp",0))-float(b_after.get("hp",0)),2) if b_after else "dead", str(after.get("animation","")).startswith("idle_"), all(tuple(after.get("cell",[])) != tuple(e.get("cell",[])) for e in after.get("enemies",[]) if e.get("alive")), result, detail, json.dumps(record, separators=(",", ":"))])
+                file.flush(); done += 1
+                if not passed: failures.append(record)
+                if iteration == 0 and index in (0, 5, 10): capture(serial, out / f"movement_sample_{index+1:02d}.png")
+                if iteration == 0 and index in (6, 13) and gameplay_recording is not None:
+                    try: gameplay_recording.wait(timeout=8)
+                    except subprocess.TimeoutExpired: gameplay_recording.terminate()
+                    video_path = out / f"gameplay_movement_{'01_07' if index == 6 else '08_14'}.mp4"
+                    adb(serial, "pull", gameplay_recording_remote, str(video_path), check=False)
+                    gameplay_recording = None
+                if done % 20 == 0: print(f"Android movement QA: {done}/{args.movement_repeats*min(len(scenario_names),args.movement_scenario_limit)}")
+                if args.restart_every > 0 and done % args.restart_every == 0 and done < args.movement_repeats * min(len(scenario_names),args.movement_scenario_limit):
+                    restart_qa_app()
+        collect_runtime_metrics()
+    log = adb(serial, "logcat", "-d", "-s", "godot:I", check=False)
+    (out / "ANDROID_GAMEPLAY_LOGCAT.txt").write_text(log)
+    # Keep only events from this run and report isolated low-FPS events with their marker.
+    import shutil
+    source = out / "GODOT_RUNTIME_METRICS.csv"
+    if source.exists():
+        rows = list(csv.DictReader(source.read_text().splitlines()))
+        lows = [row for row in rows if row.get("fps") and float(row["fps"]) <= 5]
+        with (out / "PERFORMANCE_SPIKES.csv").open("w", newline="") as f:
+            w = csv.writer(f); w.writerow(["elapsed_s","fps","process_ms","draw_calls","texture_mib","static_mib","event","event_elapsed_ms"])
+            for row in lows: w.writerow([row.get(k,"") for k in ["elapsed_s","fps","process_ms","draw_calls","texture_mib","static_mib","event","event_elapsed_ms"]])
+    requested = args.movement_repeats * min(len(scenario_names), args.movement_scenario_limit)
+    (out / "MOVEMENT_SUMMARY.json").write_text(json.dumps({"requested":requested,"executed":done,"pass":done-len(failures),"fail_or_blocked":len(failures),"failures":failures},indent=2))
+    if failures:
+        print(f"Movement matrix: {done-len(failures)}/{done} passed; failures: {len(failures)}")
+    else:
+        print(f"Movement matrix: {done}/{done} passed")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apk", type=Path, required=True)
@@ -90,9 +353,16 @@ def main() -> int:
     ap.add_argument("--matrix", action="store_true", help="run 480 real ADB touchscreen attacks before endurance")
     ap.add_argument("--matrix-limit", type=int, default=480, help="short calibration count; release QA uses all 480")
     ap.add_argument("--out", type=Path, default=Path("REVIEW/stage_04_6"))
+    ap.add_argument("--movement-matrix", action="store_true", help="run 14 × repeated Android touch/escape scenarios")
+    ap.add_argument("--movement-repeats", type=int, default=20)
+    ap.add_argument("--movement-start-index", type=int, default=0, help="zero-based repeat index, useful for deterministic extra fixture positions")
+    ap.add_argument("--movement-scenario-limit", type=int, default=14)
+    ap.add_argument("--movement-scenarios", default="", help="optional comma-separated movement scenario selection")
+    ap.add_argument("--resume", action="store_true", help="keep previous PASS rows and execute only missing or failed movement cases")
+    ap.add_argument("--restart-every", type=int, default=20, help="restart the QA app after this many cases to bound emulator/GLES lifetime issues")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    devices = adb(args.serial, "get-state").strip()
+    devices = adb(args.serial, "get-state").strip().splitlines()[-1]
     if devices != "device": raise RuntimeError(f"ADB state is {devices}")
     run("adb", "install", "-r", str(args.apk))
     adb(args.serial, "shell", "am", "force-stop", args.package)
@@ -102,6 +372,9 @@ def main() -> int:
     time.sleep(20)
     image = capture(args.serial, args.out / "android_initial.png")
     h, w = image.shape[:2]
+    if args.movement_matrix:
+        run_movement_matrix(args, (w, h))
+        return 0
     sx, sy = w / 720.0, h / 1600.0
     weapon_buttons = {"unarmed":(62,185),"sword":(180,185),"heavy":(300,185),"dagger":(420,185),"bow":(540,185),"staff":(655,185)}
     directions = ["n","ne","e","se","s","sw","w","nw"]

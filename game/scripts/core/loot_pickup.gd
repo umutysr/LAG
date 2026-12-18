@@ -7,6 +7,7 @@ var player: Node2D
 var elapsed := 0.0
 var label: Label
 var icon: Sprite2D
+var collect_requested := false
 
 func _ready() -> void:
     z_index=5
@@ -27,9 +28,12 @@ func _process(delta: float) -> void:
     elapsed+=delta
     icon.position.y=sin(elapsed*3.0)*3.0
 func collect_now() -> bool:
+    if collect_requested: return false
     if not is_instance_valid(player) or global_position.distance_to(player.global_position) >= 38.0: return false
+    collect_requested = true
     var instance_id: String = GameState.add_item(str(definition.get("id", "")), loot_id)
     if instance_id.is_empty():
+        collect_requested = false
         label.text="ENVANTER DOLU"
         return false
     collected.emit(definition, loot_id)

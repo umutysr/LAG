@@ -1,0 +1,2 @@
+elapsed_s,fps,process_ms,physics_ms,draw_calls,texture_mib,static_mib,event,event_elapsed_ms
+16.002,1.0,12.353,0.038,51.0,141.522006988525,55.4350786209106,gameplay:attack_during_escape:20,0.033

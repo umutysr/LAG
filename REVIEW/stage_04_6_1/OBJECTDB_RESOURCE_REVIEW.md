@@ -1,0 +1,9 @@
+# ObjectDB ve resource uyarıları
+
+Stage 04.6 `MEMORY_REPORT.md`, headless smoke/tap/turn/idle testlerinin kapanışında 2–4 ObjectDB nesnesi ve 1–2 resource için uyarı olabildiğini; ayrıntılı leak dökümü alınmadığı için kökün doğrulanmadığını kaydediyor. Bu aşamada 976 başarılı senaryo tekrar edilmedi.
+
+Bu aşamadaki ilk `tap_navigation_test.gd --verbose` koşusu kapanışta dört WAV playback ObjectDB nesnesi ve iki kaynak gösterdi: `forgotten_dungeon_loop.wav` ile `SP01.wav`. Kök neden testten sonra ana sahne ses çalarlarının durdurulmasına karşın çalar node'larının sahne kapanışında açıkça serbest bırakılmamasıydı. `main.gd::_exit_tree()` artık üç AudioStreamPlayer'ı durduruyor, stream referansını bırakıyor ve node'u `queue_free()` ediyor. Aynı verbose tap testi düzeltmeden sonra PASS oldu ve leak/resource uyarısı vermedi.
+
+Son Android QA koşusunun aktif süreç loglarında `SCRIPT ERROR`, `ObjectDB instances leaked`, `resources still in use` veya `Leaked instance` bulunmadı. Üretim APK'sının aşağıda doğrulanan son açılış logu da ayrı kontrol edilecek; cold startup'ta GLES shader cache miss/recompile uyarısı bekleniyor. Önceki QA PID 23921'in tarihsel logunda silinmiş enemy referansına `is` uygulanmasından kaynaklanan script hataları görüldü; QA havuzu referans kontrolü değiştirildi ve güncel QA çalışmasında tekrarlanmadı.
+
+Stage 04.6'daki 20 sahne yükleme/kapama ölçümü korunuyor: statik bellek döngü örnekleri yaklaşık 52,07–52,37 MiB, node sayısı 33, object sayısı 2912–2915 aralığında. QA özetinde belleğin 54,976 MiB'den 55,597 MiB'ye (+0,621 MiB) değiştiği kayıtlı. **Tap-navigation testindeki ses playback leak'i giderildi ve tekrar test edildi.** Diğer headless testlerin tüm kapanışlarının aynı düzeltmeyle temizlendiği bu görevde topluca sınanmadı; buna ilişkin kapsamlı bir iddia yapılmıyor.

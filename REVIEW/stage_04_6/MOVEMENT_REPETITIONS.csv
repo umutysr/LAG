@@ -1,0 +1,15 @@
+scenario,requested_android_runs,observed_android_runs,partial_desktop_evidence,status,reason
+attack_during_escape,20,0,1,BLOCKED,Android repeated gesture script not available
+escape_during_approach,20,0,1,BLOCKED,Android repeated gesture script not available
+switch_target_a_to_b,20,0,1,BLOCKED,Android repeated gesture script not available
+escape_between_three_enemies,20,0,0,BLOCKED,No reproducible Android fixture implemented
+rapid_successive_taps,20,0,1,BLOCKED,Only last-tap-wins regression covered in desktop smoke
+enemy_occupies_destination,20,0,1,BLOCKED,Desktop queue regression passed once; Android repetitions absent
+enemy_dies_during_approach,20,0,0,BLOCKED,No deterministic Android fixture implemented
+select_enemy_through_wall,20,0,1,BLOCKED,LOS combat regression is desktop-only
+walk_to_attack_transition,20,0,50,BLOCKED,50 locomotion-lock calls verified on desktop, not Android transitions
+attack_to_walk_transition,20,0,1,BLOCKED,Queued movement after action covered once in desktop smoke
+corridor_retreat,20,0,1,BLOCKED,Single escape-step desktop regression only
+ranged_attack_then_retreat,20,0,0,BLOCKED,No deterministic Android fixture implemented
+enemy_near_item_selection,20,0,1,BLOCKED,Adjacent empty-cell target selection covered once on desktop
+cancel_automatic_walk,20,0,1,BLOCKED,Single queued command cancellation regression only

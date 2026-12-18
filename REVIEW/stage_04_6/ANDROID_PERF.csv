@@ -1,0 +1,13 @@
+metric,value,unit,samples
+fps_mean,59.18,fps,1152
+fps_min,1.0,fps,1152
+fps_p1_low,28.0,fps,1152
+process_ms_mean,13.361,ms,1152
+physics_ms_mean,0.586,ms,1152
+nodes_mean,88.099,count,1152
+objects_mean,3036.555,count,1152
+draw_calls_mean,93.069,count,1152
+render_objects_mean,508.066,count,1152
+texture_mib_mean,141.33,MiB,1152
+static_mib_mean,54.973,MiB,1152
+static_mib_max,55.024,MiB,1152

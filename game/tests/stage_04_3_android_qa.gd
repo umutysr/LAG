@@ -15,6 +15,9 @@ var perf_elapsed := 0.0
 var metrics_elapsed := 0.0
 var combat_trace_elapsed := 0.0
 var metrics_file: FileAccess
+var selected_weapon := "YUMRUK"
+var selected_direction := "e"
+const DIRECTION_VECTORS := {"n":Vector2.UP,"ne":Vector2(1,-1),"e":Vector2.RIGHT,"se":Vector2(1,1),"s":Vector2.DOWN,"sw":Vector2(-1,1),"w":Vector2.LEFT,"nw":Vector2(-1,-1)}
 
 func _exit_tree() -> void:
 	if metrics_file != null:
@@ -22,7 +25,9 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	if OS.is_debug_build():
-		metrics_file = FileAccess.open("user://stage_04_4_metrics.csv", FileAccess.WRITE)
+		get_tree().root.set_meta("stage_46_qa", true)
+		Engine.time_scale = 2.0
+		metrics_file = FileAccess.open("user://qa_stage046_metrics.csv", FileAccess.WRITE)
 		if metrics_file != null:
 			metrics_file.store_line("elapsed_s,fps,process_ms,physics_ms,nodes,objects,draw_calls,render_objects,texture_mib,static_mib,target_distance,target_health")
 	game = MAIN_SCENE.instantiate()
@@ -34,7 +39,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	combat_trace_elapsed += delta
-	if combat_trace_elapsed >= 0.5 and OS.is_debug_build() and is_instance_valid(game):
+	if combat_trace_elapsed >= 0.1 and OS.is_debug_build() and is_instance_valid(game):
 		combat_trace_elapsed = 0.0
 		var target_id := str(game.combat_controller.selected_enemy_id) if is_instance_valid(game.combat_controller) else ""
 		var pending := str(game.pending_player_command.get("kind", ""))
@@ -104,9 +109,9 @@ func _prepare_target() -> void:
 		fixture.global_position = positions[index]
 		fixture.home_position = positions[index]
 		fixture.visible = true
-		fixture.health = 1000.0
-		fixture.record["maximum_health"] = 1000.0
-		fixture.record["current_health"] = 1000.0
+		fixture.health = 1000000.0
+		fixture.record["maximum_health"] = 1000000.0
+		fixture.record["current_health"] = 1000000.0
 		fixture.detection_range = 0.0
 		fixture.attack_range = 62.0
 		fixture.damage = 18.0
@@ -123,19 +128,22 @@ func _prepare_target() -> void:
 
 func _build_controls() -> void:
 	var layer := CanvasLayer.new(); layer.layer = 20; add_child(layer)
-	var panel := PanelContainer.new(); panel.position = Vector2(6, 102); panel.size = Vector2(468, 130); panel.mouse_filter = Control.MOUSE_FILTER_STOP; layer.add_child(panel)
+	var panel := PanelContainer.new(); panel.position = Vector2(6, 102); panel.size = Vector2(468, 158); panel.mouse_filter = Control.MOUSE_FILTER_STOP; layer.add_child(panel)
 	var rows := VBoxContainer.new(); rows.add_theme_constant_override("separation", 2); panel.add_child(rows)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 3); rows.add_child(row)
 	for label: String in WEAPONS:
 		var button := Button.new(); button.text = label; button.custom_minimum_size = Vector2(73, 44); button.size_flags_horizontal = Control.SIZE_EXPAND_FILL; button.add_theme_font_size_override("font_size", 10); button.pressed.connect(_select_weapon.bind(label)); row.add_child(button)
+	var direction_row := HBoxContainer.new(); direction_row.add_theme_constant_override("separation", 2); rows.add_child(direction_row)
+	for direction: String in ["n","ne","e","se","s","sw","w","nw"]:
+		var direction_button := Button.new(); direction_button.text = direction.to_upper(); direction_button.custom_minimum_size = Vector2(48, 22); direction_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL; direction_button.add_theme_font_size_override("font_size", 8); direction_button.pressed.connect(_select_direction.bind(direction)); direction_row.add_child(direction_button)
 	var size_row := HBoxContainer.new(); size_row.add_theme_constant_override("separation", 4); rows.add_child(size_row)
 	for pair: Array in [["74 px · baz", 1.0], ["81 px · +10%", 1.1], ["89 px · +20%", 1.2]]:
 		var size_button := Button.new(); size_button.text = pair[0]; size_button.custom_minimum_size = Vector2(82, 25); size_button.add_theme_font_size_override("font_size", 9); size_button.pressed.connect(_set_size.bind(float(pair[1]))); size_row.add_child(size_button)
 	var anchor_button := Button.new(); anchor_button.text = "PİVOT"; anchor_button.custom_minimum_size = Vector2(82, 25); anchor_button.add_theme_font_size_override("font_size", 9); anchor_button.pressed.connect(_toggle_anchor); size_row.add_child(anchor_button)
 	var lifecycle_button := Button.new(); lifecycle_button.text = "20× SAHNE"; lifecycle_button.custom_minimum_size = Vector2(82, 25); lifecycle_button.add_theme_font_size_override("font_size", 9); lifecycle_button.pressed.connect(_run_lifecycle_test); size_row.add_child(lifecycle_button)
 	var damage_test := Button.new(); damage_test.text = "QA · CANI 18'E İNDİR (ÖLÜM TESTİ)"; damage_test.custom_minimum_size = Vector2(220, 25); damage_test.add_theme_font_size_override("font_size", 9); damage_test.pressed.connect(_set_death_test_health); rows.add_child(damage_test)
-	status = Label.new(); status.position = Vector2(14, 239); status.size = Vector2(450, 22); status.text = "QA DÜZENEĞİ · Düşmana dokun, test silahını üstten seç"; status.add_theme_font_size_override("font_size", 10); status.add_theme_color_override("font_color", Color(0.92,0.78,0.48)); layer.add_child(status)
-	perf_status = Label.new(); perf_status.position = Vector2(14, 259); perf_status.size = Vector2(450, 18); perf_status.add_theme_font_size_override("font_size", 8); perf_status.add_theme_color_override("font_color", Color(0.58,0.75,0.78)); layer.add_child(perf_status)
+	status = Label.new(); status.position = Vector2(14, 264); status.size = Vector2(450, 22); status.text = "QA DÜZENEĞİ · Düşmana dokun, test silahını üstten seç"; status.add_theme_font_size_override("font_size", 10); status.add_theme_color_override("font_color", Color(0.92,0.78,0.48)); layer.add_child(status)
+	perf_status = Label.new(); perf_status.position = Vector2(14, 284); perf_status.size = Vector2(450, 18); perf_status.add_theme_font_size_override("font_size", 8); perf_status.add_theme_color_override("font_color", Color(0.58,0.75,0.78)); layer.add_child(perf_status)
 
 func _set_death_test_health() -> void:
 	game.call("_on_health_changed", 18.0, Vector2.LEFT)
@@ -188,6 +196,7 @@ func _run_lifecycle_test() -> void:
 
 func _select_weapon(label: String) -> void:
 	if not is_instance_valid(target): return
+	selected_weapon = label
 	var definition_id: String = WEAPONS[label]
 	GameState.unequip_slot("weapon")
 	if not definition_id.is_empty():
@@ -199,13 +208,44 @@ func _select_weapon(label: String) -> void:
 		if instance_id.is_empty() or not GameState.equip_item(instance_id):
 			status.text = "Ekipman yüklenemedi: " + label
 			return
-	var range_tiles := 2
-	if label == "YAY": range_tiles = 4
-	elif label == "ASA": range_tiles = 4
-	elif label != "YUMRUK": range_tiles = 1
-	_move_target_to_test_range(range_tiles)
+		if label == "KILIÇ":
+			for item: Dictionary in GameState._equipment_catalog:
+				if item.id == definition_id:
+					item.tags.erase("heavy_melee")
+					if not item.tags.has("sword"): item.tags.append("sword")
+	_position_target_for_direction()
 	game._refresh_ability_buttons()
 	status.text = "Kuşanıldı: %s · Hedef uzaklığı %.0f px · düşmana dokun" % ["Silahsız" if label == "YUMRUK" else label, game.player.global_position.distance_to(target.global_position)]
+
+func _select_direction(direction: String) -> void:
+	selected_direction = direction
+	_position_target_for_direction()
+	status.text = "QA yön: %s · hedef %.0f px" % [direction.to_upper(), game.player.global_position.distance_to(target.global_position)]
+
+func _position_target_for_direction() -> void:
+	if not is_instance_valid(target): return
+	if is_instance_valid(secondary_target): secondary_target.visible = false
+	var vector: Vector2 = DIRECTION_VECTORS.get(selected_direction, Vector2.RIGHT)
+	vector = vector.normalized()
+	var reach := float(game.combat_controller.current_profile().get("range", 32.0)) + target.target_radius
+	var tile := float(game.dungeon.TILE)
+	var local_player: Vector2 = game.dungeon.to_local(game.player.global_position)
+	var player_cell := Vector2i(floori(local_player.x / tile), floori(local_player.y / tile))
+	var minimum_radius := maxi(3, ceili(96.0 / tile))
+	var preferred_radius := clampi(roundi(reach * 0.78 / tile), minimum_radius, 8)
+	for radius in range(preferred_radius, minimum_radius - 1, -1):
+		var cell := player_cell + Vector2i(roundi(vector.x * radius), roundi(vector.y * radius))
+		var local_candidate := (Vector2(cell) + Vector2.ONE * 0.5) * tile
+		var candidate: Vector2 = game.dungeon.to_global(local_candidate)
+		if not game.dungeon.is_world_position_walkable(local_candidate): continue
+		if not game.dungeon.has_line_of_sight(local_player, local_candidate): continue
+		target.global_position = candidate
+		target.home_position = candidate
+		target.visible = true
+		target._sync_record()
+		var viewport_point: Vector2 = get_viewport().get_canvas_transform() * target.global_position
+		print("QA_TARGET_SCREEN dir=%s world=(%.1f,%.1f) viewport=(%.1f,%.1f) viewport_size=(%.1f,%.1f)" % [selected_direction,target.global_position.x,target.global_position.y,viewport_point.x,viewport_point.y,get_viewport_rect().size.x,get_viewport_rect().size.y])
+		return
 
 func _move_target_to_test_range(range_tiles: int) -> void:
 	if not is_instance_valid(target): return

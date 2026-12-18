@@ -1,0 +1,402 @@
+--------- beginning of main
+12-18 10:02:47.093   994  1155 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-18 10:02:47.093   994  1155 V SatelliteController: satelliteConfigParser is not ready
+12-18 10:02:47.093   994  1155 D SatelliteController: getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-18 10:02:47.093   994  1155 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-18 10:02:47.093   994  1155 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-18 10:02:47.093   994  1155 V SatelliteController: satelliteConfigParser is not ready
+12-18 10:02:47.093   994  1155 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-18 10:02:47.097  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.148  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.197  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.249  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.297  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.349  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.397  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.448  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.497  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.552  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.597  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.648  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.698  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.749  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.798  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.848  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.897  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.948  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:47.997  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.051  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.097  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.138   627   781 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-18 10:02:48.147  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.197  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.249  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.297  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.348  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.397  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.448  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.499  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.550  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.598  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.648  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.666   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:dumpsys window'
+12-18 10:02:48.698  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.712   489   489 I adbd    : adbd service requested 'exec:screencap '-p''
+12-18 10:02:48.747  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.760 12142 12142 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-18 10:02:48.760 12142 12142 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-18 10:02:48.761 12142 12142 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-18 10:02:48.762   484   567 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-18 10:02:48.769 12142 12143 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-18 10:02:48.798  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.847  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.897  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.948  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:48.998  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.048  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.071   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 420 185'
+12-18 10:02:49.100  7340  7406 I godot   : QA_TARGET_SCREEN dir=e world=(208.0,432.0) viewport=(208.0,432.0) viewport_size=(480.0,1066.0)
+12-18 10:02:49.102  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.147  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.197  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.248  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.298  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.349  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.371   489   489 I adbd    : adbd service requested 'exec:screencap '-p''
+12-18 10:02:49.397  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.419 12151 12151 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-18 10:02:49.419 12151 12151 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-18 10:02:49.419 12151 12151 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-18 10:02:49.420   484   567 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-18 10:02:49.425 12151 12152 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-18 10:02:49.447  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.497  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.547  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.597  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.647  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.698  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(144.0,432.0)
+12-18 10:02:49.721   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 311 631'
+12-18 10:02:49.749  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(1.00,0.00) nav=true target=F01_E001 turn=3 pending= player=(144.0,432.0)
+12-18 10:02:49.798  7340  7406 I godot   : STAGE45_TRACE anim=walk_e frame=2 attack=false timer=-0.07 move=(1.00,0.00) nav=true target=F01_E001 turn=3 pending= player=(172.0,432.0)
+12-18 10:02:49.848  7340  7406 I godot   : STAGE45_TRACE anim=dagger_attack_1_e frame=1 attack=true timer=0.50 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:49.897  7340  7406 I godot   : STAGE45_TRACE anim=dagger_attack_1_e frame=3 attack=true timer=0.40 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:49.916  7340  7406 I godot   : QA_CONTACT target_valid=true target=F01_E001 distance=32.00 range=63.60 los=true
+12-18 10:02:49.916  7340  7406 I godot   : QA_DAMAGE enemy=F01_E001 amount=9.00 health=997697.00
+12-18 10:02:49.949  7340  7406 I godot   : STAGE45_TRACE anim=dagger_attack_1_e frame=5 attack=true timer=0.30 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:49.998  7340  7406 I godot   : STAGE45_TRACE anim=dagger_attack_1_e frame=7 attack=true timer=0.20 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:50.049  7340  7406 I godot   : STAGE45_TRACE anim=dagger_attack_1_e frame=9 attack=true timer=0.10 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:50.097  7340  7406 I godot   : STAGE45_TRACE anim=dagger_attack_1_e frame=11 attack=true timer=0.00 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:50.147  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.198  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.252  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.298  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.349  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.397  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.447  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.497  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.548  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.597  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.648  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.698  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.753  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.802  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.848  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.897  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.947  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:50.997  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.047  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.097  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.141   627   781 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-18 10:02:51.148  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.197  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.248  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.297  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.348  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.397  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.448  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.498  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.547  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.597  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.649  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.697  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.748  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.772   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:dumpsys window'
+12-18 10:02:51.797  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.816   489   489 I adbd    : adbd service requested 'exec:screencap '-p''
+12-18 10:02:51.848  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.863 12165 12165 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-18 10:02:51.863 12165 12165 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-18 10:02:51.864 12165 12165 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-18 10:02:51.866   484   567 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-18 10:02:51.873 12165 12166 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-18 10:02:51.898  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.948  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:51.965   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:dumpsys package com.google.android.gms'
+12-18 10:02:52.023  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.038  3276  3278 I artd    : GetBestInfo: odex next to the dex file (/data/app/~~RJ3IzebplIG7mFSpG7btXg==/com.google.android.gms-k9hbJJmHh5xMley9OQKVAw==/oat/arm64/base.odex) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.040  3276  3278 I artd    : GetBestInfo: dm (/data/app/~~RJ3IzebplIG7mFSpG7btXg==/com.google.android.gms-k9hbJJmHh5xMley9OQKVAw==/split_AdsDynamite_installtime.dm) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.041  3276  3278 I artd    : GetBestInfo: dm (/data/app/~~RJ3IzebplIG7mFSpG7btXg==/com.google.android.gms-k9hbJJmHh5xMley9OQKVAw==/split_CronetDynamite_installtime.dm) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.043  3276  3278 I artd    : GetBestInfo: dm (/data/app/~~RJ3IzebplIG7mFSpG7btXg==/com.google.android.gms-k9hbJJmHh5xMley9OQKVAw==/split_DynamiteLoader_installtime.dm) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.044  3276  3278 I artd    : GetBestInfo: dm (/data/app/~~RJ3IzebplIG7mFSpG7btXg==/com.google.android.gms-k9hbJJmHh5xMley9OQKVAw==/split_DynamiteModulesA_installtime.dm) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.048  3276  3278 I artd    : GetBestInfo: dm (/data/app/~~RJ3IzebplIG7mFSpG7btXg==/com.google.android.gms-k9hbJJmHh5xMley9OQKVAw==/split_DynamiteModulesC_installtime.dm) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.049  3276  3278 I artd    : GetBestInfo: dm (/data/app/~~RJ3IzebplIG7mFSpG7btXg==/com.google.android.gms-k9hbJJmHh5xMley9OQKVAw==/split_GoogleCertificates_installtime.dm) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.050  3276  3278 I artd    : GetBestInfo: dm (/data/app/~~RJ3IzebplIG7mFSpG7btXg==/com.google.android.gms-k9hbJJmHh5xMley9OQKVAw==/split_MapsDynamite_installtime.dm) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.051  3276  3278 I artd    : GetBestInfo: dm (/data/app/~~RJ3IzebplIG7mFSpG7btXg==/com.google.android.gms-k9hbJJmHh5xMley9OQKVAw==/split_MeasurementDynamite_installtime.dm) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.051  3276  3954 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000018/dl-PlayCloudSearch.optional_264965100000.apk has no usable artifacts
+12-18 10:02:52.052  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000000f/dl-VisionOcr.optional_261136100000.apk has no usable artifacts
+12-18 10:02:52.052  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk has no usable artifacts
+12-18 10:02:52.052  3276  3954 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.apk has no usable artifacts
+12-18 10:02:52.053  3276  3277 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000001c/dl-Appsearch.optional_264965100400.apk has no usable artifacts
+12-18 10:02:52.054  3276  3278 I artd    : GetBestInfo: vdex next to the dex file (/data/user/0/com.google.android.gms/app_dg_cache/4649CC62441432C82B6AB570127A388D61F331E7/oat/arm64/the.vdex) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.055  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.apk has no usable artifacts
+12-18 10:02:52.056  3276  3278 I artd    : GetBestInfo: vdex next to the dex file (/data/user/0/com.google.android.gms/app_dg_cache/95D18CA2AB3796263A81495A676A815A478D0767/oat/arm64/the.vdex) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.057  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000001b/dl-VisionOcr.optional_264965100000.apk has no usable artifacts
+12-18 10:02:52.057  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000017/dl-Appsearch.optional_264864100400.apk has no usable artifacts
+12-18 10:02:52.058  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000009/dl-Appsearch.optional_261136100400.apk has no usable artifacts
+12-18 10:02:52.059  3276  3278 I artd    : GetBestInfo: vdex next to the dex file (/data/user/0/com.google.android.gms/app_dg_cache/B793C3510B601C36846F6484DC6066524724AC59/oat/arm64/the.vdex) is kOatUpToDate with filter 'verify' executable 'false'
+12-18 10:02:52.060  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000000b/dl-TfliteDynamiteDynamite.integ_264010405100400.apk has no usable artifacts
+12-18 10:02:52.061  3276  3277 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000010/dl-PlayCloudSearch.optional_261136100000.apk has no usable artifacts
+12-18 10:02:52.061  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000015/dl-IdentityCredentialsPlatform.optional_264864100400.apk has no usable artifacts
+12-18 10:02:52.061  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000016/dl-VisionOcr.optional_264864100000.apk has no usable artifacts
+12-18 10:02:52.062  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000000d/dl-MlkitOcrCommon.optional_261136100400.apk has no usable artifacts
+12-18 10:02:52.063  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000019/dl-IdentityCredentialsPlatform.optional_264965100400.apk has no usable artifacts
+12-18 10:02:52.064  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000000e/dl-MlkitBarcodeUi.optional_261136100400.apk has no usable artifacts
+12-18 10:02:52.064  3276  3277 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000014/dl-PlayCloudSearch.optional_264864100000.apk has no usable artifacts
+12-18 10:02:52.064  3276  3277 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000013/dl-MlkitBarcodeUi.optional_264864100400.apk has no usable artifacts
+12-18 10:02:52.065  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.069  3276  3277 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000008/dl-IdentityCredentialsPlatform.optional_261136100400.apk has no usable artifacts
+12-18 10:02:52.070  3276  3278 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/00000007/MeasurementDynamite.apk has no usable artifacts
+12-18 10:02:52.071  3276  3954 I artd    : GetBestInfo: /data/user_de/0/com.google.android.gms/app_chimera/m/0000001e/dl-MlkitBarcodeUi.optional_264965100400.apk has no usable artifacts
+12-18 10:02:52.114  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.164  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.199   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 540 185'
+12-18 10:02:52.217  7340  7406 I godot   : QA_TARGET_SCREEN dir=e world=(304.0,432.0) viewport=(304.0,432.0) viewport_size=(480.0,1066.0)
+12-18 10:02:52.221  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.264  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.320  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.364  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.414  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.468  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.496   489   489 I adbd    : adbd service requested 'exec:screencap '-p''
+12-18 10:02:52.514  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.547 12179 12179 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-18 10:02:52.548 12179 12179 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-18 10:02:52.548 12179 12179 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-18 10:02:52.549   484   567 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-18 10:02:52.555 12179 12180 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-18 10:02:52.565  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.614  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.664  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.715  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.764  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.815  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.06 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:52.849   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 455 631'
+12-18 10:02:52.865  7340  7406 I godot   : STAGE45_TRACE anim=bow_attack_e frame=0 attack=true timer=0.80 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:52.890   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 650 1490'
+12-18 10:02:52.916  7340  7406 I godot   : STAGE45_TRACE anim=bow_attack_e frame=1 attack=true timer=0.70 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:52.964  7340  7406 I godot   : STAGE45_TRACE anim=bow_attack_e frame=2 attack=true timer=0.60 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:53.014  7340  7406 I godot   : STAGE45_TRACE anim=bow_attack_e frame=4 attack=true timer=0.50 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:53.064  7340  7406 I godot   : STAGE45_TRACE anim=bow_attack_e frame=5 attack=true timer=0.40 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:53.114  7340  7406 I godot   : STAGE45_TRACE anim=bow_attack_e frame=7 attack=true timer=0.30 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:53.115  7340  7406 I godot   : QA_CONTACT target_valid=true target=F01_E001 distance=128.00 range=342.00 los=true
+12-18 10:02:53.164  7340  7406 I godot   : STAGE45_TRACE anim=bow_attack_e frame=8 attack=true timer=0.20 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:53.214  7340  7406 I godot   : STAGE45_TRACE anim=bow_attack_e frame=10 attack=true timer=0.10 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:53.214  7340  7406 I godot   : QA_DAMAGE enemy=F01_E001 amount=10.00 health=997687.00 projectile=arrow
+12-18 10:02:53.265  7340  7406 I godot   : STAGE45_TRACE anim=bow_attack_e frame=11 attack=true timer=0.00 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:53.315  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+--------- beginning of system
+12-18 10:02:53.330   627   723 D ActivityManager: freezing 1084 com.android.settings
+12-18 10:02:53.331   627   723 D ActivityManager: freezing 1668 com.android.keychain
+12-18 10:02:53.331   627   723 D ActivityManager: freezing 2671 com.android.dynsystem:dynsystem
+12-18 10:02:53.331   627   723 D ActivityManager: freezing 2617 com.android.dynsystem
+12-18 10:02:53.331   627   723 D ActivityManager: freezing 2293 com.android.localtransport
+12-18 10:02:53.365  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.414  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.464  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.514  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.565  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.614  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.665  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.714  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.764  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.814  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.864  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.914  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:53.964  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.015  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.064  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.114  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.148   627   781 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-18 10:02:54.164  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.214  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.266  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.314  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.365  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.416  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.464  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.515  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.564  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.614  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.665  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.714  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.765  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.814  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.864  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.915  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.937   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:dumpsys window'
+12-18 10:02:54.966  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:54.982   489   489 I adbd    : adbd service requested 'exec:screencap '-p''
+12-18 10:02:55.015  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.032 12198 12198 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-18 10:02:55.032 12198 12198 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-18 10:02:55.032 12198 12198 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-18 10:02:55.034   484   567 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-18 10:02:55.041 12198 12199 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-18 10:02:55.064  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.115  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.165  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.214  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.264  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.314  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.327   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 655 185'
+12-18 10:02:55.349  7340  7406 I godot   : QA_TARGET_SCREEN dir=e world=(304.0,432.0) viewport=(304.0,432.0) viewport_size=(480.0,1066.0)
+12-18 10:02:55.364  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.414  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.466  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.515  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.565  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.615  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.627   489   489 I adbd    : adbd service requested 'exec:screencap '-p''
+12-18 10:02:55.664  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.677 12207 12207 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-18 10:02:55.677 12207 12207 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-18 10:02:55.677 12207 12207 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-18 10:02:55.679   484   567 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-18 10:02:55.685 12207 12208 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-18 10:02:55.714  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.765  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.815  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.865  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.914  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.966  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:55.974   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 455 631'
+12-18 10:02:56.014  7340  7406 I godot   : STAGE45_TRACE anim=staff_attack_e frame=0 attack=true timer=0.77 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:56.065  7340  7406 I godot   : STAGE45_TRACE anim=staff_attack_e frame=1 attack=true timer=0.67 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:56.115  7340  7406 I godot   : STAGE45_TRACE anim=staff_attack_e frame=3 attack=true timer=0.57 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:56.164  7340  7406 I godot   : STAGE45_TRACE anim=staff_attack_e frame=4 attack=true timer=0.47 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:56.215  7340  7406 I godot   : STAGE45_TRACE anim=staff_attack_e frame=6 attack=true timer=0.37 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:56.248  7340  7406 I godot   : QA_CONTACT target_valid=true target=F01_E001 distance=128.00 range=246.00 los=true
+12-18 10:02:56.264  7340  7406 I godot   : STAGE45_TRACE anim=staff_attack_e frame=7 attack=true timer=0.27 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:56.314  7340  7406 I godot   : STAGE45_TRACE anim=staff_attack_e frame=9 attack=true timer=0.17 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:56.365  7340  7406 I godot   : STAGE45_TRACE anim=staff_attack_e frame=10 attack=true timer=0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:56.381  7340  7406 I godot   : QA_DAMAGE enemy=F01_E001 amount=9.00 health=997678.00 projectile=arcane
+12-18 10:02:56.415  7340  7406 I godot   : STAGE45_TRACE anim=staff_attack_e frame=11 attack=true timer=-0.03 move=(0.00,0.00) nav=false target=F01_E001 turn=3 pending= player=(176.0,432.0)
+12-18 10:02:56.466  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.514  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.565  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.615  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.665  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.714  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.764  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.816  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.864  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.914  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:56.966  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.014  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.064  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.095   994  1155 D SatelliteController: isInCarrierRoamingNbIotNtn: satellite is disabled
+12-18 10:02:57.095   994  1155 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 1
+12-18 10:02:57.095   994  1155 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-18 10:02:57.095   994  1155 V SatelliteController: satelliteConfigParser is not ready
+12-18 10:02:57.095   994  1155 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-18 10:02:57.095   994  1155 D SatelliteController: getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-18 10:02:57.095   994  1155 D SatelliteController: getCarrierRoamingNtnConnectType: config: null
+12-18 10:02:57.095   994  1155 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-18 10:02:57.095   994  1155 V SatelliteController: satelliteConfigParser is not ready
+12-18 10:02:57.095   994  1155 D SatelliteController: getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-18 10:02:57.095   994  1155 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-18 10:02:57.095   994  1155 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-18 10:02:57.095   994  1155 V SatelliteController: satelliteConfigParser is not ready
+12-18 10:02:57.095   994  1155 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-18 10:02:57.095   994  1155 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 1
+12-18 10:02:57.095   994  1155 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-18 10:02:57.095   994  1155 V SatelliteController: satelliteConfigParser is not ready
+12-18 10:02:57.095   994  1155 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-18 10:02:57.095   994  1155 D SatelliteController: getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-18 10:02:57.095   994  1155 D SatelliteController: getCarrierRoamingNtnConnectType: config: null
+12-18 10:02:57.095   994  1155 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-18 10:02:57.095   994  1155 V SatelliteController: satelliteConfigParser is not ready
+12-18 10:02:57.095   994  1155 D SatelliteController: getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-18 10:02:57.095   994  1155 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-18 10:02:57.095   994  1155 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-18 10:02:57.095   994  1155 V SatelliteController: satelliteConfigParser is not ready
+12-18 10:02:57.095   994  1155 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-18 10:02:57.114  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.154   627   781 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-18 10:02:57.165  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.214  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.265  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.315  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.365  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.416  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.464  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.514  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.566  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.614  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.664  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.714  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.765  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.814  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.865  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.914  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:57.964  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.015  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.024   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:dumpsys window'
+12-18 10:02:58.064  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.082   489   489 I adbd    : adbd service requested 'exec:screencap '-p''
+12-18 10:02:58.114  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.131 12221 12221 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-18 10:02:58.131 12221 12221 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-18 10:02:58.131 12221 12221 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-18 10:02:58.133   484   567 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-18 10:02:58.140 12221 12222 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-18 10:02:58.164  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.214  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.264  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.315  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.364  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.415  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.417   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 62 185'
+12-18 10:02:58.450  7340  7406 I godot   : QA_TARGET_SCREEN dir=e world=(208.0,432.0) viewport=(208.0,432.0) viewport_size=(480.0,1066.0)
+12-18 10:02:58.464  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.517  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.564  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.615  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=5 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.664  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.714  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=8 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.718   489   489 I adbd    : adbd service requested 'exec:screencap '-p''
+12-18 10:02:58.766  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.767 12230 12230 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-18 10:02:58.768 12230 12230 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-18 10:02:58.768 12230 12230 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-18 10:02:58.770   484   567 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-18 10:02:58.775 12230 12231 W libc    : Access denied finding property "vendor.mesa.virtgpu.kumquat"
+12-18 10:02:58.776   627   714 W system_server: Unknown chunk type '200'.
+12-18 10:02:58.777   627   714 W system_server: Unknown chunk type '200'.
+12-18 10:02:58.777   627   714 W system_server: Unknown chunk type '200'.
+12-18 10:02:58.815  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=11 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:58.957   430  7421 W android.hardware.audio@7.1-impl.ranchu: consumeThread: timeout waiting for tinyalsa, error: ''
+12-18 10:02:59.003  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:59.058  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=6 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:59.125  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=7 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:59.126   430  7421 W android.hardware.audio@7.1-impl.ranchu: consumeThread: timeout waiting for tinyalsa, error: ''
+12-18 10:02:59.172  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=9 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:59.217  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=10 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:59.269  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:59.318  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:59.367  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=3 attack=false timer=-0.07 move=(0.00,0.00) nav=false target=F01_E001 turn=0 pending= player=(176.0,432.0)
+12-18 10:02:59.398   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 190 640'
+12-18 10:02:59.421  7340  7406 I godot   : STAGE45_TRACE anim=idle_e frame=4 attack=false timer=-0.07 move=(-1.00,0.00) nav=true target= turn=3 pending= player=(176.0,432.0)
+12-18 10:02:59.555  7340  7406 I godot   : STAGE45_TRACE anim=walk_w frame=3 attack=false timer=-0.07 move=(-1.00,0.00) nav=true target= turn=3 pending= player=(144.0,432.0)
+12-18 10:02:59.613  7340  7406 I godot   : STAGE45_TRACE anim=idle_w frame=1 attack=false timer=-0.07 move=(0.00,0.00) nav=false target= turn=0 pending= player=(144.0,432.0)
+12-18 10:02:59.626   489   489 I adbd    : adbd service requested 'shell,v2,TERM=dumb:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-t' '400''

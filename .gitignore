@@ -1,7 +1,14 @@
 .DS_Store
 .godot/
+.venv/
+tools/qa/.venv/
+tools/qa/__pycache__/
+tools/qa/.pytest_cache/
 builds/android/*.apk
 builds/android/*.aab
 builds/android/*.idsig
+/game/builds/android/*.apk
+/game/builds/android/*.aab
+/game/builds/android/*.idsig
 *.keystore
 *.jks

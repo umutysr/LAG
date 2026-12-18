@@ -28,7 +28,8 @@ func _build_sprite_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
 	for direction: String in DIRECTIONS:
-		_add_clip(frames, "idle", direction, 15.0, true)
+		var idle_fps := float(clip_metadata.get("idle_*direction", {}).get("fps", 2.4))
+		_add_clip(frames, "idle", direction, idle_fps, true)
 		_add_clip(frames, "walk", direction, 24.0, true)
 		_add_clip(frames, "run", direction, 18.0, true)
 		for clip: String in ["unarmed_attack_1", "unarmed_attack_2", "unarmed_attack_3", "sword_attack_1", "heavy_attack_1", "dagger_attack_1", "bow_attack", "staff_attack", "spell_cast", "hit_reaction", "death"]:
@@ -40,8 +41,9 @@ func _build_sprite_frames() -> SpriteFrames:
 
 func _add_clip(frames: SpriteFrames, clip: String, direction: String, fps: float, loop: bool) -> void:
 	var animation_name := clip + "_" + direction
-	var atlas_path := ASSET_ROOT + "atlases/" + clip + ".png"
-	var folder := ASSET_ROOT + clip + "/" + direction
+	var asset_clip := "idle_calm" if clip == "idle" else clip
+	var atlas_path := ASSET_ROOT + "atlases/" + asset_clip + ".png"
+	var folder := ASSET_ROOT + asset_clip + "/" + direction
 	if frames.has_animation(animation_name):
 		return
 	var use_atlas := ResourceLoader.exists(atlas_path)

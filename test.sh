@@ -2,6 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 python3 "$ROOT/tools/animation/validate_animation_assets.py"
+"$ROOT/tools/qa/.venv/bin/python" "$ROOT/tools/animation/validate_calm_idle.py"
 godot --headless --path "$ROOT/game" --editor --quit
 godot --headless --path "$ROOT/game" --script res://tests/smoke_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/tap_navigation_test.gd
@@ -12,3 +13,4 @@ godot --headless --path "$ROOT/game" --script res://tests/persistent_population_
 godot --headless --path "$ROOT/game" --script res://tests/combat_system_test.gd
 
 godot --headless --path "$ROOT/game" --script res://tests/turn_system_test.gd
+godot --headless --path "$ROOT/game" --script res://tests/hero_idle_test.gd

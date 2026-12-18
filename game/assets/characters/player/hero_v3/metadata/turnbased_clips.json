@@ -1,8 +1,8 @@
 {
   "idle_*direction": {
-    "source": "art_source/hero/generated/turnbased/idle_8way_source.png",
+    "source": "game/assets/characters/player/hero_v3/idle_calm/{direction}/frame_XX.png",
     "frame_count": 12,
-    "fps": 15,
+    "fps": 2.4,
     "loop": true,
     "contact_frame": 0,
     "release_frame": 0,
@@ -30,7 +30,14 @@
       "WeaponHand",
       "FrontCloth",
       "Effects"
-    ]
+    ],
+    "atlas": "game/assets/characters/player/hero_v3/atlases/idle_calm.png",
+    "duration_seconds": 5.0,
+    "locked_feet_rows": [
+      82,
+      95
+    ],
+    "motion": "five-second restrained idle; body and arms geometrically fixed; chest/cape highlight changes <=2 intensity levels; tiny eye glow"
   },
   "unarmed_attack_1_*direction": {
     "source": "art_source/hero/generated/turnbased/unarmed_attack_8way_source.png",

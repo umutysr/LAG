@@ -1,0 +1,190 @@
+arm64-v8a
+
+Physical size: 1344x2992
+Override size: 720x1600
+
+ure(dimensions=720x123, internalColorType: 4, )))
+- 0x3e80000003c (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x48, internalColorType: 4, )))
+- 0x37500000003 (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x123, internalColorType: 4, )))
+- 0x3e80000003d (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x48, internalColorType: 4, )))
+- 0x3e80000003b (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x48, internalColorType: 4, )))
+- 0x1cac0000002b (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x1600, internalColorType: 4, )))
+- 0x3750000000a (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x104, internalColorType: 4, )))
+- 0x37500000008 (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x104, internalColorType: 4, )))
+- 0x1e400000018 (isOutputBuffer=true, GaneshBackendTexture(dimensions=216x8, internalColorType: 4, )))
+- 0x37500000006 (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x123, internalColorType: 4, )))
+- 0x37500000000 (isOutputBuffer=false, GaneshBackendTexture(dimensions=922x1024, internalColorType: 4, )))
+- 0x37500000005 (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x123, internalColorType: 4, )))
+- 0x1cac0000002a (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x1600, internalColorType: 4, )))
+- 0x37500000009 (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x104, internalColorType: 4, )))
+- 0x1e40000000e (isOutputBuffer=true, GaneshBackendTexture(dimensions=1344x2992, internalColorType: 4, )))
+- 0x37500000004 (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x123, internalColorType: 4, )))
+- 0x37500000007 (isOutputBuffer=false, GaneshBackendTexture(dimensions=720x123, internalColorType: 4, )))
+- 0x1e40000000c (isOutputBuffer=true, GaneshBackendTexture(dimensions=1344x2992, internalColorType: 4, )))
+
+ClientCache state:
+ Cache owner: 0xb4000072650179f0
+ Cache owner: 0xb400007265019570
+	ID: 4294967296060, size: 720x48
+	ID: 4294967296061, size: 720x48
+	ID: 4294967296059, size: 720x48
+ Cache owner: 0xb40000726501c6f0
+	ID: 3801046056969, size: 720x104
+	ID: 3801046056970, size: 720x104
+	ID: 3801046056968, size: 720x104
+	ID: 3801046056967, size: 720x123
+	ID: 3801046056964, size: 720x123
+	ID: 3801046056966, size: 720x123
+	ID: 3801046056963, size: 720x123
+	ID: 3801046056962, size: 720x123
+	ID: 3801046056965, size: 720x123
+	ID: 3801046056960, size: 922x1024
+ Cache owner: 0xb40000726501c850
+ Cache owner: 0xb4000072650284b0
+ Cache owner: 0xb4000072650298a0
+	ID: 31525059952687, size: 720x1600
+	ID: 31525059952686, size: 720x1600
+	ID: 31525059952684, size: 720x1600
+	ID: 31525059952685, size: 720x1600
+	ID: 31525059952683, size: 720x1600
+	ID: 31525059952682, size: 720x1600
+  Region undefinedRegion (this=0xb40000715501b378, count=2)
+    [  0,   0, 1344,   3]
+    [  0, 2989, 1344, 2992]
+  orientation=ROTATION_0, isPoweredOn=1
+  transaction-flags         : 00000010
+  peak-refresh-rate         : 60.00 Hz
+  x-dpi                     : 480.00
+  y-dpi                     : 480.00
+  transaction time: 0.000000 us
+
+Transaction tracing: disabled
+
+Planner is disabled
+h/w composer state:
+  h/w composer enabled
+android.hardware.graphics.composer3.IComposer version:5 hash:07c2ff93a65553c0f274ab0f688fd55f42402facTODOOverlayProperties:
+OverlayProperties{combinations: [], supportMixedColorSpaces: false, lutProperties: (null)}
+GraphicBufferAllocator buffers:
+            Handle |         Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
+0xb4000070e5008db0 |      unknown |  748 (   0) x  748 |      1 |        1 | 0x     300 | KawaseBlurDualFilterV2
+0xb4000070e50090c0 |      unknown |  374 (   0) x  374 |      1 |        1 | 0x     300 | KawaseBlurDualFilterV2
+0xb4000070e5009ec0 |      unknown |  187 (   0) x  187 |      1 |        1 | 0x     300 | KawaseBlurDualFilterV2
+0xb4000070e500a0f0 |      unknown |   93 (   0) x   93 |      1 |        1 | 0x     300 | KawaseBlurDualFilterV2
+0xb4000070e5014570 |      unknown | 1344 (   0) x 2992 |      1 |        1 | 0x    1b00 | LegacyFramebufferSurface
+0xb4000070e5015f40 |      unknown | 1344 (   0) x 2992 |      1 |        1 | 0x    1b00 | LegacyFramebufferSurface
+0xb4000070e5017980 |     6.75 KiB |  216 ( 216) x    8 |      1 |        1 | 0x     303 | RegionSamplingThread
+Total allocated by GraphicBufferAllocator (estimate): 6.75 KB
+Imported gralloc buffers:
++ name:1ff8068 SurfaceView[com.umutyasar.lag.stage046qa/com.godot.game.GodotAppLauncher]#13(BLAST Consumer)13, id:2818, size:4510.31KiB, w/h:720x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:VRI[GodotAppLauncher]#12(BLAST Consumer)12, id:2816, size:4510.31KiB, w/h:720x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:1ff8068 SurfaceView[com.umutyasar.lag.stage046qa/com.godot.game.GodotAppLauncher]#13(BLAST Consumer)13, id:2817, size:4510.31KiB, w/h:720x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:1ff8068 SurfaceView[com.umutyasar.lag.stage046qa/com.godot.game.GodotAppLauncher]#13(BLAST Consumer)13, id:2815, size:4510.31KiB, w/h:720x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[GodotAppLauncher]#12(BLAST Consumer)12, id:2814, size:4510.31KiB, w/h:720x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[Taskbar]#4(BLAST Consumer)4, id:93, size:145.31KiB, w/h:720x48, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[Taskbar]#4(BLAST Consumer)4, id:92, size:145.31KiB, w/h:720x48, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[StatusBar]#3(BLAST Consumer)3, id:45, size:302.81KiB, w/h:720x104, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[StatusBar]#3(BLAST Consumer)3, id:43, size:302.81KiB, w/h:720x104, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[ScreenDecorOverlay]#1(BLAST Consumer)1, id:27, size:356.25KiB, w/h:720x123, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[ScreenDecorOverlayBottom]#2(BLAST Consumer)2, id:31, size:356.25KiB, w/h:720x123, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[Taskbar]#4(BLAST Consumer)4, id:94, size:145.31KiB, w/h:720x48, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[ScreenDecorOverlayBottom]#2(BLAST Consumer)2, id:29, size:356.25KiB, w/h:720x123, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[GodotAppLauncher]#12(BLAST Consumer)12, id:2819, size:4510.31KiB, w/h:720x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[ScreenDecorOverlayBottom]#2(BLAST Consumer)2, id:30, size:356.25KiB, w/h:720x123, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:LegacyFramebufferSurface, id:21, size:15718.31KiB, w/h:1344x2992, usage: 0x1b00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:VRI[ScreenDecorOverlay]#1(BLAST Consumer)1, id:26, size:356.25KiB, w/h:720x123, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:Wallpaper#0(BLAST Consumer)0, id:23, size:3698.31KiB, w/h:922x1024, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:LegacyFramebufferSurface, id:20, size:15718.31KiB, w/h:1344x2992, usage: 0x1b00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:KawaseBlurDualFilterV2, id:9, size:44.10KiB, w/h:93x93, usage: 0x300, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:KawaseBlurDualFilterV2, id:8, size:146.91KiB, w/h:187x187, usage: 0x300, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:KawaseBlurDualFilterV2, id:6, size:2195.88KiB, w/h:748x748, usage: 0x300, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:KawaseBlurDualFilterV2, id:7, size:556.70KiB, w/h:374x374, usage: 0x300, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:VRI[StatusBar]#3(BLAST Consumer)3, id:42, size:302.81KiB, w/h:720x104, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:RegionSamplingThread, id:41, size:23.81KiB, w/h:216x8, usage: 0x303, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:VRI[ScreenDecorOverlay]#1(BLAST Consumer)1, id:28, size:356.25KiB, w/h:720x123, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
+Total imported by gralloc: 68646.09KiB
+FlagManager values:
+debug.sf.disable_sched_fifo_sf: false
+debug.sf.disable_sched_fifo_sf_binder: false
+debug.sf.disable_sched_fifo_sf_sched: false
+debug.sf.disable_sched_fifo_re: false
+debug.sf.disable_sched_fifo_composer: false
+debug.sf.disable_sched_fifo_composer_callback: false
+debug.sf.force_agtm_without_luts: false
+debug.sf.invalid_hdr_type_for_force_sdr_optin: false
+debug.sf.productionize_readback_screenshot: false
+debug.sf.stable_edid_ids_for_external_displays_optin: false
+test_flag: false
+use_adpf_cpu_hint: false
+use_skia_tracing: false
+adpf_gpu_sf: true
+align_adpf_with_sf_opt_policy: true
+bugfix_virtual_display_refresh_rate: true
+color_transform_translation: true
+color_transform_box_shadows_and_border: false
+configure_work_duration: true
+debug_gpu_present_times: false
+disable_transparent_region_hint: true
+enable_color_correction_bugfix: false
+force_sdr_invalid_hdr_type: false
+frontend_caching_v0: false
+frametimeline_boottime_in_lambda: true
+get_display_known_vsync_sample_enabled: true
+graphite_renderengine_preview_rollout: false
+graphite_renderengine_preview2_rollout: false
+graphite_renderengine_desktop_rollout: true
+hwc_buffer_override_skip: false
+luts_api: true
+md_degrade_hdr: true
+mirror_uid_filtering: false
+mirror_with_crop: false
+monitor_buffer_fences: false
+mrr_full_frame_rate_list: false
+offload_gpu_composition: true
+readback_screenshot: true
+re_powered_off_displays_inform_cache_budgets: true
+refresh_rate_overlay_on_external_display: true
+set_power_mode_async: false
+use_content_priority_for_jank_classification: true
+use_experimental_jank_classification: true
+use_last_vsync_predict: false
+vd_aware_scheduler: false
+bugfix_layer_caching_color_inversion_flickering: true
+bugfix_resize_virtual_display_surfaces: false
+cache_when_source_crop_layer_only_moved: false
+connected_display_hdr_v2: false
+connected_display_hdr_v3: true
+correct_dpi_with_display_size: true
+display_command_modeset: true
+enable_user_preferred_hdr_mode: true
+fence_handling: false
+follower_arbitrary_refresh_rate_selection: false
+follower_arbitrary_refresh_rate_selection_platform: true
+follower_display_backpressure: false
+follower_display_backpressure_platform: true
+force_slower_follower_gpu_composition: false
+force_slower_follower_gpu_composition_platform: true
+frame_rate_category_mrr: false
+graphite_renderengine: false
+local_tonemap_screenshots: true
+modeset_multi_display: false
+modeset_state_machine: true
+no_vsyncs_on_screen_off: false
+parse_edid_version_and_input_type_v2: true
+protected_if_client: true
+renderable_buffer_usage: false
+restore_blur_step: true
+shader_disk_cache: true
+small_blur_region_improvements: false
+skip_invisible_windows_in_input: false
+stable_edid_ids: true
+synced_resolution_switch: true
+true_hdr_screenshots: true
+virtual_display_content_filtering: false
+vulkan_renderengine: false
+wb_framebuffersurface2: false
+wb_virtualdisplay2: false
+window_blur_kawase2_preallocate_buffers: true
+TimeStats miniDump:
+Number of layers currently being tracked is 0
+Number of layers in the stats pool is 0

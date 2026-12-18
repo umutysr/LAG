@@ -48,7 +48,7 @@ func run() -> void:
     target.visible = false
     target.detection_range = 0.0
     var destination_one := _walkable_world_point(game, Vector2(1,0))
-    var destination_two := _walkable_world_point(game, Vector2(2,0))
+    var destination_two := _walkable_world_point(game, Vector2(0,1))
     if not _check(destination_one != Vector2.ZERO and destination_two != Vector2.ZERO, "Could not find pending tap destinations"): return
     game.combat_controller.select_target(target)
     game.auto_walk = true
@@ -57,10 +57,26 @@ func run() -> void:
     game.turn_manager.state = 4 # PLAYING_ANIMATION
     game._handle_world_tap(destination_one)
     game._handle_world_tap(destination_two)
-    if not _check(game.pending_player_command.get("position", Vector2.ZERO) == destination_two and not game.auto_walk and not game.attack_after_approach and not game.navigation.active and not game.combat_controller.target_is_valid(), "Latest tap did not replace and cancel the old target intent"): return
+    if not _check(game.pending_player_command.get("kind", "") == "move" and game.pending_player_command.get("position", Vector2.ZERO) == destination_two and not game.auto_walk and not game.attack_after_approach and not game.navigation.active and not game.combat_controller.target_is_valid(), "Latest tap did not replace and cancel the old target intent"): return
     game.turn_manager.state = 0 # WAITING_FOR_PLAYER
     game._on_turn_finished(0)
     if not _check(game.navigation.active and game.navigation.destination.distance_to(destination_two) < 5.0, "Queued movement did not apply on the next player turn"): return
+    game.navigation.cancel_movement()
+    game.turn_manager.state = 4 # Simulate another action resolving while a movement tap is queued.
+    game._handle_world_tap(destination_two)
+    var tile := float(game.dungeon.TILE)
+    var local_blocked: Vector2 = game.dungeon.to_local(destination_two)
+    var blocked_cell := Vector2i(floori(local_blocked.x / tile), floori(local_blocked.y / tile))
+    var occupied_world: Vector2 = game.dungeon.to_global((Vector2(blocked_cell) + Vector2.ONE * 0.5) * tile)
+    target.global_position = occupied_world
+    target.home_position = occupied_world
+    target.visible = true
+    target._sync_record()
+    game.turn_manager.state = 0
+    game._on_turn_finished(0)
+    if not _check(game.pending_player_command.is_empty() and not game.combat_controller.target_is_valid() and (not game.navigation.active or game.navigation.destination.distance_to(occupied_world) > 5.0), "Queued move intent became an attack when an enemy occupied its destination"): return
+    game.navigation.cancel_movement()
+    target.visible = false
     for _frame in range(360):
         if game.turn_manager.is_waiting() and not game.navigation.active: break
         await process_frame
@@ -120,5 +136,5 @@ func _check(condition: bool, message: String) -> bool:
 func _walkable_world_point(game: Node2D, direction: Vector2) -> Vector2:
     for distance in range(1, 10):
         var candidate: Vector2 = game.player.global_position + direction * float(game.dungeon.TILE * distance)
-        if game.dungeon.is_world_position_walkable(game.dungeon.to_local(candidate)): return candidate
+        if game.dungeon.is_world_position_walkable(game.dungeon.to_local(candidate)) and not game._enemy_occupies_position(candidate): return candidate
     return Vector2.ZERO

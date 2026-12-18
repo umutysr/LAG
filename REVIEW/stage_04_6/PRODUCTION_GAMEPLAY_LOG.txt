@@ -1,0 +1,30 @@
+12-18 10:33:57.164 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:57.280 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:57.397 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=0 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:57.518 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:57.606 14211 14211 V Godot   : OnPause: GodotFragment{8adb3e1} (e761e488-b0b1-46ca-b073-6a60352cdf7e id=0x7f07002c)
+12-18 10:33:57.655 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:57.748 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:57.849 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=1 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:57.946 14843 14843 V Godot   : Initializing Godot plugin registry
+12-18 10:33:57.948 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:57.955 14843 14843 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-18 10:33:57.995 14843 14843 V Godot   : Godot native layer initialization completed: true
+12-18 10:33:57.995 14843 14843 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-18 10:33:58.065 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:58.084 14843 14843 V Godot   : Godot native layer setup completed
+12-18 10:33:58.084 14843 14843 V Godot   : OnInitRenderView: GodotFragment{8adb3e1} (8c980b53-02c3-45b3-90ce-b5ed1595f68b id=0x7f07002c)
+12-18 10:33:58.103 14843 14843 D Godot   : Render view should be transparent: false
+12-18 10:33:58.104 14843 14843 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-18 10:33:58.104 14843 14843 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-18 10:33:58.126 14843 14843 V Godot   : OnStart: GodotFragment{8adb3e1} (8c980b53-02c3-45b3-90ce-b5ed1595f68b id=0x7f07002c)
+12-18 10:33:58.133 14843 14843 V Godot   : OnResume: GodotFragment{8adb3e1} (8c980b53-02c3-45b3-90ce-b5ed1595f68b id=0x7f07002c)
+12-18 10:33:58.188 14211 14281 I godot   : STAGE45_TRACE anim=idle_e frame=2 attack=false timer=0.00 move=(0.00,0.00) nav=false target= turn=0 pending= player=(464.0,464.0)
+12-18 10:33:58.189 14843 14920 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-18 10:33:58.228 14211 14211 V Godot   : OnStop: GodotFragment{8adb3e1} (e761e488-b0b1-46ca-b073-6a60352cdf7e id=0x7f07002c)
+12-18 10:33:58.352 14843 14920 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-18 10:33:58.352 14843 14920 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:615)
+12-18 10:34:01.327 14843 14920 I godot   : OpenGL API OpenGL ES 3.0 (4.1 Metal - 91.7) - Compatibility - Using Device: Google (Apple) - Android Emulator OpenGL ES Translator (Apple M2 Max)
+12-18 10:34:01.334 14843 14920 I godot   :
+12-18 10:34:01.894 14843 14920 V Godot   : OnGodotSetupCompleted
+12-18 10:34:02.291 14843 14920 V Godot   : OnGodotMainLoopStarted

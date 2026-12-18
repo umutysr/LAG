@@ -123,6 +123,14 @@ func _ready() -> void:
     get_viewport().size_changed.connect(_on_viewport_resized)
     _layout_for_viewport()
 
+func _exit_tree() -> void:
+    # Stop stream playback before the scene releases its audio players. This
+    # keeps WAV playback references from surviving test and scene teardown.
+    for audio_player: AudioStreamPlayer in [ambient_player, ability_sfx_player, combat_sfx_player]:
+        if is_instance_valid(audio_player):
+            audio_player.stop()
+            audio_player.stream = null
+
 func _build_world() -> void:
     var backdrop_layer := CanvasLayer.new()
     backdrop_layer.layer = -1
@@ -469,6 +477,8 @@ func _tick_basic_attack_visual(delta: float) -> void:
 func _resolve_basic_attack_contact() -> void:
     if attack_contact_done: return
     attack_contact_done = true
+    if bool(get_tree().root.get_meta("stage_46_qa", false)):
+        print("QA_CONTACT target_valid=%s target=%s distance=%.2f range=%.2f los=%s" % [str(is_instance_valid(pending_attack_enemy)), str(pending_attack_enemy.record.get("enemy_id", "") if is_instance_valid(pending_attack_enemy) else ""), player.global_position.distance_to(pending_attack_enemy.global_position) if is_instance_valid(pending_attack_enemy) else -1.0, float(pending_attack_profile.get("range", 0.0)) + (pending_attack_enemy.target_radius if is_instance_valid(pending_attack_enemy) else 0.0), str(is_instance_valid(pending_attack_enemy) and dungeon.has_line_of_sight(dungeon.to_local(player.global_position), dungeon.to_local(pending_attack_enemy.global_position)))])
     if pending_attack_profile.get("projectile", "").is_empty():
         _apply_basic_damage(pending_attack_enemy, pending_attack_profile)
     else:
@@ -578,7 +588,12 @@ func _handle_world_tap(world_position: Vector2) -> void:
 
 func _queue_player_command(world_position: Vector2) -> void:
     var selected := TARGET_SELECTOR.select_at(world_position, player, enemy_nodes, dungeon)
-    pending_player_command = {"kind": "enemy", "enemy_id": str(selected.record.get("enemy_id", ""))} if is_instance_valid(selected) else {"kind": "world", "position": world_position}
+    if is_instance_valid(selected):
+        pending_player_command = {"kind": "attack", "enemy_id": str(selected.record.get("enemy_id", ""))}
+    else:
+        # Preserve the original intent. A floor tap queued during an action is
+        # never reinterpreted as an attack after enemies have moved.
+        pending_player_command = {"kind": "move", "position": world_position}
     # Keep the executing attack's captured target/profile intact; only cancel its
     # follow-up intent and navigation. The last tap replaces this single slot.
     auto_walk = false
@@ -595,6 +610,9 @@ func _resolve_world_tap(world_position: Vector2) -> void:
     if is_instance_valid(selected):
         _command_attack_target(selected)
         return
+    _resolve_world_interaction(world_position)
+
+func _resolve_world_interaction(world_position: Vector2) -> void:
     combat_controller.clear_target()
     var tapped_pickup: Node2D
     var pickup_distance := 38.0
@@ -622,6 +640,51 @@ func _resolve_world_tap(world_position: Vector2) -> void:
         manual_escape_step = _visible_threat_nearby()
         auto_walk = navigation.request_move_to(world_position)
         _continue_auto_walk()
+
+func _resolve_move_command(world_position: Vector2) -> void:
+    combat_controller.clear_target()
+    stairs_requested = false
+    attack_after_approach = false
+    auto_walk = false
+    manual_escape_step = false
+    var destination := _resolve_unoccupied_move_destination(world_position)
+    if destination == Vector2.ZERO:
+        navigation.cancel_movement()
+        move_dir = Vector2.ZERO
+        _update_hero_animation()
+        return
+    manual_escape_step = _visible_threat_nearby()
+    auto_walk = navigation.request_move_to(destination)
+    _continue_auto_walk()
+
+func _resolve_unoccupied_move_destination(world_position: Vector2) -> Vector2:
+    var local_position := dungeon.to_local(world_position)
+    var tile := float(dungeon.TILE)
+    var center_cell := Vector2i(floori(local_position.x / tile), floori(local_position.y / tile))
+    var candidate_cells: Array[Vector2i] = [center_cell]
+    for radius in range(1, 3):
+        for y in range(-radius, radius + 1):
+            for x in range(-radius, radius + 1):
+                if maxi(absi(x), absi(y)) == radius:
+                    candidate_cells.append(center_cell + Vector2i(x, y))
+    candidate_cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+        var a_center := (Vector2(a) + Vector2.ONE * 0.5) * tile
+        var b_center := (Vector2(b) + Vector2.ONE * 0.5) * tile
+        return a_center.distance_squared_to(local_position) < b_center.distance_squared_to(local_position)
+    )
+    for cell in candidate_cells:
+        var local_candidate := (Vector2(cell) + Vector2.ONE * 0.5) * tile
+        var candidate := dungeon.to_global(local_candidate)
+        if not _is_player_position_walkable(candidate) or _enemy_occupies_position(candidate): continue
+        if player.global_position.distance_to(candidate) > float(dungeon.TILE) * 0.75 and navigation.calculate_path(candidate).is_empty(): continue
+        return candidate
+    return Vector2.ZERO
+
+func _enemy_occupies_position(world_position: Vector2, except_enemy: DungeonEnemy = null) -> bool:
+    for enemy in enemy_nodes:
+        if not is_instance_valid(enemy) or enemy.dead or enemy == except_enemy: continue
+        if enemy.global_position.distance_to(world_position) <= maxf(14.0, enemy.target_radius * 0.72): return true
+    return false
 
 func _command_attack_target(selected: DungeonEnemy) -> void:
     if not is_instance_valid(selected) or selected.dead: return
@@ -705,7 +768,7 @@ func _perform_navigation_step() -> Variant:
     if not navigation.active or navigation.waypoint_index >= navigation.route.size(): return false
     var destination: Vector2 = navigation.route[navigation.waypoint_index]
     if player.global_position.distance_to(destination) > float(dungeon.TILE) * 1.5: return false
-    if not _is_player_position_walkable(destination): navigation.cancel_movement(); return false
+    if not _is_player_position_walkable(destination) or _enemy_occupies_position(destination): navigation.cancel_movement(); return false
     move_dir = player.global_position.direction_to(destination)
     hero_visual_state = HeroVisualState.MOVING
     facing = move_dir
@@ -730,7 +793,8 @@ func _continue_auto_walk() -> void:
         _update_hero_animation()
         return
     var threat_nearby := _visible_threat_nearby()
-    if threat_nearby and not manual_escape_step:
+    var deliberate_attack_approach := attack_after_approach and combat_controller.target_is_valid()
+    if threat_nearby and not manual_escape_step and not deliberate_attack_approach:
         auto_walk = false
         navigation.cancel_movement()
         move_dir = Vector2.ZERO
@@ -762,12 +826,14 @@ func _on_turn_finished(_number: int) -> void:
     if not pending_player_command.is_empty():
         var command := pending_player_command
         pending_player_command = {}
-        if str(command.get("kind", "")) == "enemy":
+        if str(command.get("kind", "")) == "attack":
             var target := get_enemy_by_id(str(command.get("enemy_id", "")))
             if is_instance_valid(target) and TARGET_SELECTOR.is_visible_target(target, player, dungeon):
                 _command_attack_target(target)
+        elif str(command.get("kind", "")) == "move":
+            _resolve_move_command(command.get("position", Vector2.ZERO))
         else:
-            _resolve_world_tap(command.get("position", Vector2.ZERO))
+            _resolve_world_interaction(command.get("position", Vector2.ZERO))
         return
     if _collect_adjacent_pickup(): return
     if auto_walk: _continue_auto_walk()
@@ -901,11 +967,16 @@ func _roll_basic_damage(profile: Dictionary) -> Array:
 
 func _apply_basic_damage(enemy: DungeonEnemy, profile: Dictionary) -> void:
     if not is_instance_valid(enemy) or enemy.dead: return
-    if not TARGET_SELECTOR.can_attack(player.global_position, enemy, profile, dungeon): return
+    if not TARGET_SELECTOR.can_attack(player.global_position, enemy, profile, dungeon):
+        if bool(get_tree().root.get_meta("stage_46_qa", false)):
+            print("QA_DAMAGE_REJECT target=%s distance=%.2f range=%.2f los=%s" % [str(enemy.record.get("enemy_id", "")), player.global_position.distance_to(enemy.global_position), float(profile.get("range", 0.0)) + enemy.target_radius, str(dungeon.has_line_of_sight(dungeon.to_local(player.global_position), dungeon.to_local(enemy.global_position)))])
+        return
     var rolled := _roll_basic_damage(profile)
     var amount := maxf(1.0, float(rolled[0]) - float(enemy.defense))
     var knockback := player.global_position.direction_to(enemy.global_position) * (9.0 if not bool(rolled[1]) else 15.0)
     enemy.take_damage(amount, knockback)
+    if bool(get_tree().root.get_meta("stage_46_qa", false)):
+        print("QA_DAMAGE enemy=%s amount=%.2f health=%.2f" % [str(enemy.record.get("enemy_id", "")), amount, enemy.health])
     _impact(enemy.global_position, str(profile.get("kind", "unarmed")) == "great_sword", bool(rolled[1]))
     _show_damage_number(enemy.global_position, amount, bool(rolled[1]))
     _emit_combat_hit_events(profile)
@@ -930,6 +1001,8 @@ func _spawn_combat_projectile(enemy: DungeonEnemy, profile: Dictionary) -> bool:
 func _apply_projectile_damage(enemy: DungeonEnemy, damage: float, critical: bool, projectile_type: String) -> void:
     if not is_instance_valid(enemy) or enemy.dead: return
     enemy.take_damage(damage, player.global_position.direction_to(enemy.global_position) * 5.0)
+    if bool(get_tree().root.get_meta("stage_46_qa", false)):
+        print("QA_DAMAGE enemy=%s amount=%.2f health=%.2f projectile=%s" % [str(enemy.record.get("enemy_id", "")), damage, enemy.health, projectile_type])
     _impact(enemy.global_position, false, critical)
     _show_damage_number(enemy.global_position, damage, critical)
     var profile := _equipped_weapon_definition()

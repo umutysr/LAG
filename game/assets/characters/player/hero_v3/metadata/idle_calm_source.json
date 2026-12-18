@@ -1,0 +1,72 @@
+{
+  "source": "Existing original hero_v3 directional idle poses, frames 00-03",
+  "license": "Original L.A.G. project artwork; no third-party content",
+  "directions": [
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw"
+  ],
+  "canvas": [
+    96,
+    96
+  ],
+  "frame_count": 12,
+  "fps": 2.4,
+  "cycle_seconds": 5.0,
+  "pose_source_indices": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "breath_value_steps": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    0,
+    0
+  ],
+  "eye_glow_intensity_steps": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    4,
+    3,
+    2,
+    1,
+    0,
+    0,
+    0
+  ],
+  "locked_feet_rows": [
+    82,
+    95
+  ],
+  "feet_anchor": [
+    48,
+    92
+  ],
+  "method": "Deterministic sprite-frame re-authoring from the authored neutral pose; arms, weapon, hood silhouette and feet remain fixed; chest/cape pixel highlights change by at most two intensity levels."
+}

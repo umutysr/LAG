@@ -1,0 +1,18 @@
+{
+  "test": "production_idle_wait",
+  "apk": "builds/android/LAG_04_6_Verified.apk",
+  "runtime": "ARM64 Android emulator, OpenGL ES 3.0 over Apple M2 Max Metal host",
+  "no_input_seconds_recorded": 35,
+  "qa_trace_seconds_verified": 30,
+  "qa_trace_sample_count": 300,
+  "animation": "idle_e",
+  "world_position_before_after": [464.0, 464.0],
+  "move_vector": [0.0, 0.0],
+  "navigation_active": false,
+  "attack_active": false,
+  "turn_action_number": 0,
+  "enemies_unchanged_during_production_wait": true,
+  "pass": true,
+  "video": "production_idle.mp4",
+  "before_after_image": "idle_runtime_before_after.png"
+}

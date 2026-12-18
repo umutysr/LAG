@@ -1,0 +1,17 @@
+equipment,direction,clip,armed,turn,position,status,screenshot
+unarmed,n,idle_n,false,0,"464.0, 464.0",PASS,idle_android_unarmed_n.png
+unarmed,ne,idle_ne,false,0,"464.0, 464.0",PASS,idle_android_unarmed_ne.png
+unarmed,e,idle_e,false,0,"464.0, 464.0",PASS,idle_android_unarmed_e.png
+unarmed,se,idle_se,false,0,"464.0, 464.0",PASS,idle_android_unarmed_se.png
+unarmed,s,idle_s,false,0,"464.0, 464.0",PASS,idle_android_unarmed_s.png
+unarmed,sw,idle_sw,false,0,"464.0, 464.0",PASS,idle_android_unarmed_sw.png
+unarmed,w,idle_w,false,0,"464.0, 464.0",PASS,idle_android_unarmed_w.png
+unarmed,nw,idle_nw,false,0,"464.0, 464.0",PASS,idle_android_unarmed_nw.png
+sword,n,idle_n,true,0,"464.0, 464.0",PASS,idle_android_sword_n.png
+sword,ne,idle_ne,true,0,"464.0, 464.0",PASS,idle_android_sword_ne.png
+sword,e,idle_e,true,0,"464.0, 464.0",PASS,idle_android_sword_e.png
+sword,se,idle_se,true,0,"464.0, 464.0",PASS,idle_android_sword_se.png
+sword,s,idle_s,true,0,"464.0, 464.0",PASS,idle_android_sword_s.png
+sword,sw,idle_sw,true,0,"464.0, 464.0",PASS,idle_android_sword_sw.png
+sword,w,idle_w,true,0,"464.0, 464.0",PASS,idle_android_sword_w.png
+sword,nw,idle_nw,true,0,"464.0, 464.0",PASS,idle_android_sword_nw.png

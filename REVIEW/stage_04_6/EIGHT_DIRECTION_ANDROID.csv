@@ -1,0 +1,9 @@
+direction,observed_clip,target_screen_xy,result,evidence
+n,unarmed_attack_1_n,"(360, 648)",PASS,QA_DAMAGE enemy=F01_E001 amount=8.00 health=999992.00
+ne,unarmed_attack_1_ne,"(408, 648)",PASS,QA_DAMAGE enemy=F01_E001 amount=8.00 health=999992.00
+e,unarmed_attack_1_e,"(408, 696)",PASS,QA_DAMAGE enemy=F01_E001 amount=8.00 health=999992.00
+se,unarmed_attack_1_se,"(408, 744)",PASS,QA_DAMAGE enemy=F01_E001 amount=8.00 health=999992.00
+s,unarmed_attack_1_s,"(360, 744)",PASS,QA_DAMAGE enemy=F01_E001 amount=8.00 health=999992.00
+sw,unarmed_attack_1_sw,"(312, 744)",PASS,QA_DAMAGE enemy=F01_E001 amount=8.00 health=999992.00
+w,unarmed_attack_1_w,"(312, 696)",PASS,QA_DAMAGE enemy=F01_E001 amount=8.00 health=999992.00
+nw,unarmed_attack_1_nw,"(312, 648)",PASS,QA_DAMAGE enemy=F01_E001 amount=8.00 health=999992.00

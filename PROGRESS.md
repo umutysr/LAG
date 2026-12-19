@@ -1,5 +1,11 @@
 # İlerleme
 
+## 2026-12-19 — Stage 04.7 ilk menü teslimi (kısmi, performans engeli açık)
+- Başlangıç: `7cbb120efb60fb0453b0509b3f42efd1d71edabf`. Yeni Android başlık sahnesi, L.A.G. ikon katmanları, Türkçe serif fontlar, menü/ayar/arşiv/yeni karakter arayüzleri, ölüm varyantı ve özgün menü müziği eklendi.
+- `LAG_04_7_CinematicMenu.apk` tekrar dışa aktarıldı, debug v2/v3 imzası doğrulandı. Başlık, ayarlar, arşiv ve isim oluşturma ekranları Android 16 emülatöründe görüntülendi. Mevcut Pixel_10_Pro emülatöründeki canlı kayıt SHA-256'sı değişmedi.
+- Menüdeki tam ekran shader'lar hafif sis dokularına çevrildi ve sis katmanının yanlış z-order referansı düzeltildi. Buna rağmen AVD `screenrecord` kare hızı 04.7 hedefi için yetersiz ölçüldü. 10 dakikalık performans, farklı oranlar, yeni oyun/Continue/ölüm uçtan uca akışları tamamlanmadı.
+- `REVIEW/stage_04_7/` raporları ve gerçek Android kayıtları kısıtları açıklar. Dikey referans 1 ekli değildi; dünya sahnesinin 16 bağımsız animasyon katmanı henüz üretilmedi. 04.8'e geçilmedi.
+
 ## 2026-12-16 — İlk dikey oda ve Android açılış kilometre taşı
 - Makine: macOS 27.3, arm64 Apple M2 Max GPU, 32 GiB RAM, 585 GiB boş disk. Metal 4 var; Xcode Metal Toolchain CLI bileşeni yok.
 - Godot 4.7.2 stable; eşleşen Android export şablonları mevcut. OpenJDK 17.0.21 ve Android SDK/NDK/Build Tools mevcut. Godot 4.7 Android dışa aktarma gereksinimleriyle eşleşen platform 35, build-tools 35.0.1, NDK 28.1.13356709, CMake 3.10.2.4988404 yüklü.

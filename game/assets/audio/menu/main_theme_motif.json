@@ -1,0 +1,28 @@
+{
+  "tempo_bpm": 54,
+  "beats_per_bar": 4,
+  "bars": 32,
+  "base_key": "D minor",
+  "chord_roots_midi": [38, 34, 41, 36, 38, 36, 34, 38],
+  "chord_tones_midi": [
+    [50, 53, 57],
+    [50, 53, 58],
+    [48, 53, 57],
+    [48, 52, 55],
+    [50, 53, 57],
+    [48, 52, 55],
+    [50, 53, 58],
+    [50, 53, 57]
+  ],
+  "melody_midi": [
+    62, null, 65, 69, null, 67, 65, null,
+    62, null, 60, 62, null, 65, 69, null,
+    70, null, 69, 65, null, 62, 65, null,
+    67, null, 65, 62, null, 60, 62, null,
+    65, null, 69, 72, null, 69, 67, null,
+    65, null, 62, 65, null, 69, 72, null,
+    67, null, 64, 67, null, 72, 71, null,
+    67, null, 64, 62, null, 60, 62, null
+  ],
+  "loop_note": "Ending returns to the D-minor tonic; the renderer crossfades the final three seconds into the opening."
+}

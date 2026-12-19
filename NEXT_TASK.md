@@ -1,5 +1,3 @@
 # Sonraki görev
 
-Stage 04.6.3 görsel/hareket denetimi tamamlandı. Bu teslimatın APK, regresyon ve GitHub `main` doğrulamasını kapat; 04.7 aşamasına geçme.
-
-Stage 04.7 için yeni iş başlatma; kullanıcıdan yeni aşama isteği bekleniyor.
+Stage 04.7 ana menü teslimi kısmi; kare hızı ve uzun Android performans testi açık engel. Mevcut çalışmayı tamamla, emulator performansını çözmeden 04.7'yi tamamlandı olarak işaretleme. Yeni özellik ekleme ve 04.8'e geçme.

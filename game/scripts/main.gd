@@ -1,8 +1,17 @@
 extends Node2D
 
+@export var title_mode: bool = false
+
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const NAVIGATION_SCRIPT := preload("res://scripts/core/player_navigation.gd")
 const HERO_TEXTURE := preload("res://assets/characters/player/hero_v3/hero_portrait.png")
+const MENU_TEXTURE := preload("res://assets/menu/dungeon_menu.png")
+const DEATH_TEXTURE := preload("res://assets/menu/dungeon_death.png")
+const MENU_FONT := preload("res://assets/fonts/NotoSerif.ttf")
+const CINZEL_FONT := preload("res://assets/fonts/Cinzel.ttf")
+const MENU_THEME := preload("res://assets/audio/menu/main_theme.ogg")
+const DEATH_THEME := preload("res://assets/audio/menu/death_theme.ogg")
+const MENU_AMBIENCE := preload("res://assets/audio/menu/menu_ambience.ogg")
 const HERO_ANIMATION_CONTROLLER := preload("res://scripts/core/hero_animation_controller.gd")
 const HERO_VISUAL_PROFILE := preload("res://scripts/core/hero_visual_profile.gd")
 const EQUIPMENT_ATTACHMENT := preload("res://scripts/core/equipment_attachment.gd")
@@ -24,6 +33,9 @@ func _hero_home() -> Vector2:
     return dungeon.nearest_room_center(0) if is_instance_valid(dungeon) and not dungeon.room_centers.is_empty() else Vector2(384.0,384.0)
 
 var player: Node2D
+var game_camera: Camera2D
+var gameplay_initialized: bool = false
+var new_character_name: String = "Gezgin"
 var hero_sprite: AnimatedSprite2D
 var hero_animation_controller: LAGHeroAnimationController
 var equipment_attachment: LAGEquipmentAttachment
@@ -32,10 +44,16 @@ var combat_controller: LAGCombatController
 var turn_manager: LAGTurnManager
 var turn_effects: LAGTurnEffectManager = TURN_EFFECTS_SCRIPT.new()
 var dungeon: LAGDungeonFloor
+var game_backdrop_layer: CanvasLayer
+var game_atmosphere_layer: CanvasLayer
 var fog_overlay: ColorRect
 var menu_backdrop: TextureRect
 var torch_lights: Array[PointLight2D] = []
 var ambient_player: AudioStreamPlayer
+var menu_music_player: AudioStreamPlayer
+var menu_ambience_player: AudioStreamPlayer
+var menu_ambience_layers: Array[AudioStreamPlayer] = []
+var menu_ambience_delays: Array[float] = []
 var ability_sfx_player: AudioStreamPlayer
 var combat_sfx_player: AudioStreamPlayer
 var enemy_nodes: Array[DungeonEnemy] = []
@@ -54,6 +72,7 @@ var health_bar: ProgressBar
 var mana_bar: ProgressBar
 var floor_label: Label
 var status_label: Label
+var hero_name_label: Label
 var ability_buttons: Array[Button] = []
 var move_dir := Vector2.ZERO
 var facing := Vector2.UP
@@ -118,27 +137,40 @@ var _last_discovery_cell := Vector2i(-1, -1)
 func _ready() -> void:
     y_sort_enabled = true
     room_size = get_viewport_rect().size
+    _apply_frame_limit()
+    get_viewport().size_changed.connect(_on_viewport_resized)
+    if title_mode:
+        _show_main_menu()
+    else:
+        _initialize_gameplay()
+
+func _initialize_gameplay() -> void:
+    if gameplay_initialized: return
+    gameplay_initialized = true
     _load_ability_animation_profiles()
     _build_world()
     _build_player()
     _build_hud()
-    _show_main_menu()
-    get_viewport().size_changed.connect(_on_viewport_resized)
     _layout_for_viewport()
 
 func _exit_tree() -> void:
     # Stop stream playback before the scene releases its audio players. This
     # keeps WAV playback references from surviving test and scene teardown.
-    for audio_player: AudioStreamPlayer in [ambient_player, ability_sfx_player, combat_sfx_player]:
+    for audio_player: AudioStreamPlayer in [ambient_player, ability_sfx_player, combat_sfx_player, menu_music_player, menu_ambience_player]:
         if is_instance_valid(audio_player):
             audio_player.stop()
             audio_player.stream = null
             audio_player.queue_free()
+    for ambience_layer: AudioStreamPlayer in menu_ambience_layers:
+        if is_instance_valid(ambience_layer):
+            ambience_layer.stop()
+            ambience_layer.stream = null
+            ambience_layer.queue_free()
 
 func _build_world() -> void:
-    var backdrop_layer := CanvasLayer.new()
-    backdrop_layer.layer = -1
-    add_child(backdrop_layer)
+    game_backdrop_layer = CanvasLayer.new()
+    game_backdrop_layer.layer = -1
+    add_child(game_backdrop_layer)
     menu_backdrop = TextureRect.new()
     menu_backdrop.texture = BG_TEXTURE
     menu_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -146,15 +178,15 @@ func _build_world() -> void:
     menu_backdrop.stretch_mode = TextureRect.STRETCH_SCALE
     menu_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     menu_backdrop.modulate = Color(0.65,0.7,0.75,1)
-    backdrop_layer.add_child(menu_backdrop)
+    game_backdrop_layer.add_child(menu_backdrop)
     dungeon = FLOOR_SCRIPT.new() as LAGDungeonFloor
     dungeon.generate(1)
     dungeon.z_index = -10
     add_child(dungeon)
     _build_dungeon_lights()
-    var atmosphere := CanvasLayer.new()
-    atmosphere.layer = 1
-    add_child(atmosphere)
+    game_atmosphere_layer = CanvasLayer.new()
+    game_atmosphere_layer.layer = 1
+    add_child(game_atmosphere_layer)
     fog_overlay = ColorRect.new()
     fog_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     fog_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -164,8 +196,9 @@ func _build_world() -> void:
     var fog_material := ShaderMaterial.new()
     fog_material.shader = fog_shader
     fog_overlay.material = fog_material
-    atmosphere.add_child(fog_overlay)
+    game_atmosphere_layer.add_child(fog_overlay)
     ambient_player = AudioStreamPlayer.new()
+    ambient_player.bus = "Ambience"
     var ambience := load("res://assets/audio/ambience/forgotten_dungeon_loop.wav") as AudioStreamWAV
     ambience.loop_mode = AudioStreamWAV.LOOP_FORWARD
     ambience.loop_begin = 0
@@ -175,9 +208,11 @@ func _build_world() -> void:
     add_child(ambient_player)
     ambient_player.play()
     ability_sfx_player = AudioStreamPlayer.new()
+    ability_sfx_player.bus = "SFX"
     ability_sfx_player.volume_db = -7.0
     add_child(ability_sfx_player)
     combat_sfx_player = AudioStreamPlayer.new()
+    combat_sfx_player.bus = "SFX"
     combat_sfx_player.volume_db = -8.0
     add_child(combat_sfx_player)
 
@@ -218,6 +253,7 @@ func _build_player() -> void:
     passive_fx.hide()
     player.add_child(passive_fx)
     var camera := Camera2D.new()
+    game_camera = camera
     camera.position_smoothing_enabled = true
     camera.position_smoothing_speed = 16.0
     camera.limit_left = 0
@@ -311,7 +347,8 @@ func _build_hud() -> void:
     var bars := VBoxContainer.new()
     bars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    bars.add_child(_small_label("YOLCU  ·  SEV. 1", 12, Color(0.81,0.86,0.85)))
+    hero_name_label = _small_label("%s  ·  SEV. 1" % str(GameState.run_data.get("character_name","YOLCU")).to_upper(),12,Color(0.81,0.86,0.85))
+    bars.add_child(hero_name_label)
     health_bar = _make_bar(Color(0.76,0.23,0.27))
     mana_bar = _make_bar(Color(0.22,0.72,0.81))
     bars.add_child(health_bar)
@@ -356,26 +393,277 @@ func _build_hud() -> void:
     hud.hide()
 
 func _show_main_menu() -> void:
+    _clear_modal()
     menu_layer = _modal_base()
-    var box := _modal_box(Vector2(365,410), Vector2((room_size.x-365)*0.5, (room_size.y-410)*0.5))
+    var bg := TextureRect.new()
+    var in_memorial_state: bool = not GameState.has_living_run() and not (GameState.permanent.get("history", []) as Array).is_empty()
+    bg.texture = DEATH_TEXTURE if in_memorial_state else MENU_TEXTURE
+    bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    menu_layer.add_child(bg)
+    menu_layer.move_child(bg, 0)
+    var veil: ColorRect = menu_layer.get_child(1) as ColorRect
+    veil.color = Color(0.008,0.015,0.023,0.32 if in_memorial_state else 0.24)
+    var reduced_motion := bool(GameState.settings.get("reduced_motion",false))
+    var fog_texture := load("res://assets/menu/menu_fog.png") as Texture2D
+    for index in 2:
+        var fog := TextureRect.new()
+        fog.name = "AnimatedMist%d" % index
+        fog.texture = fog_texture
+        fog.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        fog.stretch_mode = TextureRect.STRETCH_SCALE
+        fog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+        fog.size = Vector2(room_size.x * 1.34, room_size.y * (0.20 if index == 0 else 0.16))
+        fog.position = Vector2(-room_size.x * 0.16, room_size.y * (0.66 if index == 0 else 0.78))
+        fog.modulate = Color(0.12,0.66,0.69,0.62 if index == 0 else 0.43)
+        fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        menu_layer.add_child(fog)
+        if not reduced_motion:
+            var drift := create_tween().set_loops()
+            var start_x := fog.position.x
+            var drift_x := 34.0 if index == 0 else -28.0
+            var duration := 13.0 + index * 5.0
+            drift.tween_property(fog,"position:x",start_x + drift_x,duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+            drift.tween_property(fog,"position:x",start_x,duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    if not in_memorial_state:
+        var torch_glow := TextureRect.new()
+        torch_glow.name = "TorchGlow"
+        torch_glow.texture = fog_texture
+        torch_glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        torch_glow.stretch_mode = TextureRect.STRETCH_SCALE
+        torch_glow.position = Vector2(room_size.x * 0.66,room_size.y * 0.42)
+        torch_glow.size = Vector2(room_size.x * 0.42,room_size.y * 0.18)
+        torch_glow.modulate = Color(1.0,0.42,0.13,0.70)
+        torch_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        menu_layer.add_child(torch_glow)
+        if not reduced_motion:
+            var flicker := create_tween().set_loops()
+            flicker.tween_property(torch_glow,"modulate:a",0.52,0.72)
+            flicker.tween_property(torch_glow,"modulate:a",0.74,0.55)
+    var dust := CPUParticles2D.new()
+    dust.name="DustMotes"; dust.position=Vector2(room_size.x*.5,room_size.y*.76); dust.emitting=not bool(GameState.settings.get("reduced_motion",false))
+    dust.amount=8 if int(GameState.settings.get("quality",1))==0 else 20
+    dust.lifetime=7.2; dust.preprocess=1.2; dust.direction=Vector2(-.18,-1); dust.spread=22
+    dust.initial_velocity_min=2.0; dust.initial_velocity_max=8.0; dust.gravity=Vector2(-1,-1.5)
+    dust.scale_amount_min=.35; dust.scale_amount_max=1.1; dust.color=Color(.72,.83,.76,.42)
+    dust.emission_shape=CPUParticles2D.EMISSION_SHAPE_RECTANGLE; dust.emission_rect_extents=Vector2(room_size.x*.48,room_size.y*.12)
+    dust.texture=ImageTexture.create_from_image(_soft_particle_image())
+    menu_layer.add_child(dust)
+    var title := _small_label("L . A . G .", 38, Color(0.91,0.82,0.59))
+    title.add_theme_font_override("font", CINZEL_FONT)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.position = Vector2(22, 54)
+    title.size = Vector2(room_size.x-44, 56)
+    menu_layer.add_child(title)
+    var subtitle := _small_label("UNUTULMUŞ DERİNLİKLER", 13, Color(0.66,0.82,0.79))
+    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    subtitle.position = Vector2(22, 109)
+    subtitle.size = Vector2(room_size.x-44, 28)
+    menu_layer.add_child(subtitle)
+    var box_height := 294.0
+    var box_y := clampf(room_size.y * 0.29, 220.0, room_size.y - box_height - 38.0)
+    var box := _modal_box(Vector2(minf(360.0, room_size.x - 40.0),box_height), Vector2((room_size.x-minf(360.0, room_size.x - 40.0))*0.5, box_y))
+    box.add_theme_stylebox_override("panel", _panel_style(Color(0.012,0.022,0.03,0.79),Color(0.73,0.52,0.25,0.82)))
     menu_layer.add_child(box)
     var col := VBoxContainer.new()
     col.alignment = BoxContainer.ALIGNMENT_CENTER
-    col.add_theme_constant_override("separation", 17)
+    col.add_theme_constant_override("separation", 10)
     box.add_child(col)
-    col.add_child(_small_label("L . A . G .", 34, Color(0.65,0.88,0.88)))
-    col.add_child(_small_label("UNUTULMUŞ DERİNLİKLER", 12, Color(0.78,0.72,0.57)))
-    col.add_child(_small_label("Otuz katın gölgesi seni çağırıyor.", 12, Color(0.64,0.7,0.73)))
-    if GameState.has_active_run():
-        var resume := _make_button("YOLCULUĞA DEVAM ET", Vector2(280,54), 16)
+    col.add_child(_small_label("DERİNLİĞE İN", 19, Color(0.83,0.73,0.52)))
+    if GameState.has_living_run():
+        var resume := _make_button("DEVAM ET", Vector2(300,44), 15)
         resume.pressed.connect(_continue_run)
         col.add_child(resume)
-    if not GameState.has_active_run():
-        var start := _make_button("YENİ YOLCULUK", Vector2(280,54), 15)
-        start.pressed.connect(_start_run)
-        col.add_child(start)
-    col.add_child(_small_label("ZEMİNE DOKUN: YÜRÜ  ·  DÜŞMANA DOKUN: SALDIR", 10, Color(0.55,0.65,0.69)))
-    col.add_child(_small_label("BEKLE: DÜŞMAN TURUNU İLERLET  ·  Q / E / R BECERİ", 10, Color(0.55,0.65,0.69)))
+    var start := _make_button("YENİ OYUN", Vector2(300,44), 15)
+    start.pressed.connect(_request_new_run)
+    col.add_child(start)
+    var archive := _make_button("YASAK ARŞİV", Vector2(300,42), 14)
+    archive.pressed.connect(_show_archive)
+    col.add_child(archive)
+    var settings := _make_button("AYARLAR", Vector2(300,42), 14)
+    settings.pressed.connect(_show_settings)
+    col.add_child(settings)
+    var hint := _small_label("IŞIKLAR SÖNMEDEN ÖNCE.", 11, Color(0.61,0.71,0.69))
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    col.add_child(hint)
+    if not is_instance_valid(menu_music_player):
+        menu_music_player = AudioStreamPlayer.new()
+        menu_music_player.name = "MenuMusic"
+        menu_music_player.bus = "Music"
+        add_child(menu_music_player)
+    var score := (DEATH_THEME if in_memorial_state else MENU_THEME) as AudioStreamOggVorbis
+    score.loop=true; score.loop_offset=0.0
+    if not is_instance_valid(menu_music_player.stream) or menu_music_player.stream.resource_path != score.resource_path:
+        menu_music_player.stop(); menu_music_player.stream=score
+    menu_music_player.volume_db = -8.0
+    if not menu_music_player.playing and float(GameState.settings.get("music", 0.7)) > 0.001:
+        menu_music_player.play()
+    if is_instance_valid(ambient_player): ambient_player.stop()
+    if not is_instance_valid(menu_ambience_player):
+        menu_ambience_player = AudioStreamPlayer.new(); menu_ambience_player.name="MenuAmbience"; menu_ambience_player.bus="Ambience"; var ambience_loop := MENU_AMBIENCE as AudioStreamOggVorbis; ambience_loop.loop=true; menu_ambience_player.stream=ambience_loop; add_child(menu_ambience_player)
+    if not menu_ambience_player.playing and float(GameState.settings.get("ambience",0.65)) > 0.001: menu_ambience_player.play()
+    _ensure_menu_ambience_layers()
+    _play_intro_if_needed()
+
+func _ensure_menu_ambience_layers() -> void:
+    if not menu_ambience_layers.is_empty(): return
+    var paths: Array[String] = ["torch_crackle","chain_sway","water_drip","wind","far_cry"]
+    for index in paths.size():
+        var player_audio := AudioStreamPlayer.new()
+        player_audio.name = "MenuAmbience_%s" % paths[index]
+        player_audio.bus = "Ambience"
+        player_audio.stream = load("res://assets/audio/menu/%s.ogg" % paths[index]) as AudioStream
+        player_audio.volume_db = [-15.0,-19.0,-18.0,-22.0,-28.0][index]
+        add_child(player_audio)
+        menu_ambience_layers.append(player_audio)
+        menu_ambience_delays.append(randf_range(1.0,8.0) if index < 4 else randf_range(28.0,55.0))
+
+func _tick_menu_ambience(delta: float) -> void:
+    if menu_ambience_layers.is_empty() or float(GameState.settings.get("ambience",0.65)) <= 0.001: return
+    for index in menu_ambience_layers.size():
+        var audio_layer := menu_ambience_layers[index]
+        menu_ambience_delays[index] -= delta
+        if menu_ambience_delays[index] <= 0.0:
+            if not audio_layer.playing: audio_layer.play()
+            menu_ambience_delays[index] = randf_range(11.0,24.0) if index < 4 else randf_range(45.0,80.0)
+
+func _request_new_run() -> void:
+    if GameState.has_living_run():
+        _show_confirm_new_run()
+    else:
+        _show_character_creation()
+
+func _show_confirm_new_run() -> void:
+    _clear_modal()
+    menu_layer = _modal_base()
+    var box := _modal_box(Vector2(350,260), Vector2((room_size.x-350)*0.5,(room_size.y-260)*0.5))
+    menu_layer.add_child(box)
+    var col := VBoxContainer.new(); col.alignment=BoxContainer.ALIGNMENT_CENTER; col.add_theme_constant_override("separation",16); box.add_child(col)
+    col.add_child(_small_label("YENİ BİR YOL",22,Color(0.89,0.75,0.52)))
+    var warning := _small_label("Yaşayan karakterin kaydı silinecek.\nBu karar geri alınamaz.",14,Color(0.84,0.81,0.74)); warning.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; col.add_child(warning)
+    var confirm := _make_button("KAYDI SİL VE DEVAM ET",Vector2(285,48),14); confirm.pressed.connect(func(): GameState.run_data.clear(); GameState.save_run(); _show_character_creation()); col.add_child(confirm)
+    var cancel := _make_button("VAZGEÇ",Vector2(285,44),14); cancel.pressed.connect(_show_main_menu); col.add_child(cancel)
+
+func _show_character_creation() -> void:
+    _clear_modal(); menu_layer=_modal_base(); _add_modal_backdrop()
+    var box := _modal_box(Vector2(minf(380.0,room_size.x-32.0),330),Vector2((room_size.x-minf(380.0,room_size.x-32.0))*0.5,room_size.y*0.31)); menu_layer.add_child(box)
+    box.add_theme_stylebox_override("panel",_panel_style(Color(0.018,0.026,0.029,0.95),Color(0.73,0.52,0.25,0.9)))
+    var col := VBoxContainer.new(); col.alignment=BoxContainer.ALIGNMENT_CENTER; col.add_theme_constant_override("separation",14); box.add_child(col)
+    col.add_child(_small_label("YENİ YOLCU",22,Color(0.88,0.75,0.51)))
+    col.add_child(_small_label("Adını arşive yaz.",14,Color(0.69,0.77,0.74)))
+    var name_entry := LineEdit.new(); name_entry.text="Gezgin"; name_entry.max_length=20; name_entry.placeholder_text="Yolcu adı"; name_entry.add_theme_font_override("font",MENU_FONT); name_entry.add_theme_color_override("font_color",Color(0.86,0.86,0.79)); name_entry.add_theme_stylebox_override("normal",_panel_style(Color(0.035,0.045,0.047,0.98),Color(0.55,0.45,0.3,0.9))); name_entry.custom_minimum_size=Vector2(280,48); name_entry.text_submitted.connect(func(value: String): _begin_named_run(value)); col.add_child(name_entry)
+    var begin := _make_button("YOLCULUĞA BAŞLA",Vector2(290,48),14); begin.pressed.connect(func(): _begin_named_run(name_entry.text)); col.add_child(begin)
+    var cancel := _make_button("GERİ",Vector2(290,44),14); cancel.pressed.connect(_show_main_menu); col.add_child(cancel)
+
+func _begin_named_run(name: String) -> void:
+    new_character_name=name.strip_edges()
+    if new_character_name.is_empty(): new_character_name="Gezgin"
+    _start_run()
+
+func _show_archive() -> void:
+    _clear_modal(); menu_layer = _modal_base()
+    _add_modal_backdrop()
+    var box := _modal_box(Vector2(minf(390,room_size.x-28),minf(620,room_size.y-80)),Vector2((room_size.x-minf(390,room_size.x-28))*0.5,40)); menu_layer.add_child(box)
+    box.add_theme_stylebox_override("panel",_panel_style(Color(0.025,0.022,0.019,0.96),Color(0.53,0.40,0.24,0.95)))
+    var col := VBoxContainer.new(); col.add_theme_constant_override("separation",10); box.add_child(col)
+    col.add_child(_small_label("YASAK ARŞİV",24,Color(0.87,0.73,0.48)))
+    col.add_child(_small_label("GEÇMİŞ YOLCULUKLAR",13,Color(0.67,0.77,0.75)))
+    var permanent: Dictionary = GameState.permanent
+    col.add_child(_small_label("En derin kat   %02d" % int(permanent.get("best_floor",1)),15,Color(0.81,0.83,0.78)))
+    col.add_child(_small_label("Düşmanlar      %d" % int(permanent.get("total_kills",0)),15,Color(0.81,0.83,0.78)))
+    col.add_child(_small_label("Yolculuklar     %d" % int(permanent.get("runs",0)),15,Color(0.81,0.83,0.78)))
+    var history: Array = permanent.get("history", [])
+    if history.is_empty(): col.add_child(_small_label("Henüz arşive düşen bir yolculuk yok.",13,Color(0.56,0.64,0.62)))
+    for index in range(history.size()-1,maxi(-1,history.size()-7),-1):
+        var record: Dictionary = history[index]
+        col.add_child(_small_label("%s  ·  %s  ·  Kat %02d  ·  %d düşman" % [str(record.get("name","Gezgin")),str(record.get("outcome","Yolculuk")),int(record.get("floor",1)),int(record.get("kills",0))],12,Color(0.73,0.75,0.69)))
+    col.add_child(_small_label("Kayıp kayıtlar kilitli kalır.",12,Color(0.48,0.54,0.53)))
+    var back := _make_button("GERİ",Vector2(300,44),14); back.pressed.connect(_show_main_menu); col.add_child(back)
+
+func _show_settings() -> void:
+    _clear_modal(); menu_layer = _modal_base()
+    _add_modal_backdrop()
+    var box := _modal_box(Vector2(minf(400,room_size.x-24),minf(710,room_size.y-48)),Vector2((room_size.x-minf(400,room_size.x-24))*0.5,24)); menu_layer.add_child(box)
+    var scroll := ScrollContainer.new(); scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL; box.add_child(scroll)
+    var col := VBoxContainer.new(); col.add_theme_constant_override("separation",8); col.custom_minimum_size.x=box.size.x-32; scroll.add_child(col)
+    col.add_child(_small_label("AYARLAR",24,Color(0.87,0.73,0.48)))
+    for setting: Array in [["Ana ses","master"],["Müzik","music"],["Ses efektleri","sfx"],["Ortam sesleri","ambience"]]:
+        var row := VBoxContainer.new(); row.add_child(_small_label(str(setting[0]),13,Color(0.78,0.80,0.75))); var slider := HSlider.new(); slider.min_value=0; slider.max_value=1; slider.step=0.01; slider.value=float(GameState.settings.get(str(setting[1]),1.0)); slider.value_changed.connect(func(value: float): GameState.set_setting(str(setting[1]),value)); row.add_child(slider); col.add_child(row)
+    _add_toggle_setting(col,"Titreşim","vibration")
+    _add_toggle_setting(col,"Kamera sarsıntısı","camera_shake")
+    _add_toggle_setting(col,"Açılışı geç","skip_intro")
+    _add_toggle_setting(col,"Hareket azaltma","reduced_motion")
+    var quality := OptionButton.new(); quality.add_item("Grafik: Düşük"); quality.add_item("Grafik: Yüksek"); quality.select(int(GameState.settings.get("quality",1))); quality.item_selected.connect(func(value: int): GameState.set_setting("quality",value); _apply_graphics_quality()); col.add_child(quality)
+    var fps := OptionButton.new(); fps.add_item("Kare sınırı: 30 FPS"); fps.add_item("Kare sınırı: 60 FPS"); fps.select(1 if int(GameState.settings.get("fps_limit",60)) >= 60 else 0); fps.item_selected.connect(func(value: int): GameState.set_setting("fps_limit",30 if value==0 else 60); _apply_frame_limit()); col.add_child(fps)
+    var back := _make_button("GERİ",Vector2(300,42),14); back.pressed.connect(_show_main_menu); col.add_child(back)
+
+func _add_modal_backdrop() -> void:
+    var bg := TextureRect.new()
+    bg.texture=MENU_TEXTURE; bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); bg.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; bg.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED; bg.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST; bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    menu_layer.add_child(bg); menu_layer.move_child(bg,0)
+
+func _add_toggle_setting(parent: VBoxContainer, title: String, key: String) -> void:
+    var toggle := _make_button("",Vector2(300,42),13)
+    toggle.toggle_mode=true
+    toggle.button_pressed=bool(GameState.settings.get(key,false))
+    toggle.text="%s   %s" % [title,"AÇIK" if toggle.button_pressed else "KAPALI"]
+    toggle.toggled.connect(func(value: bool): GameState.set_setting(key,value); toggle.text="%s   %s" % [title,"AÇIK" if value else "KAPALI"]; if key=="reduced_motion": _apply_motion_settings())
+    parent.add_child(toggle)
+
+func _apply_graphics_quality() -> void:
+    if not is_instance_valid(menu_layer): return
+    var dust := menu_layer.find_child("DustMotes",true,false) as CPUParticles2D
+    if is_instance_valid(dust): dust.amount=8 if int(GameState.settings.get("quality",1))==0 else 20
+
+func _apply_motion_settings() -> void:
+    if not is_instance_valid(menu_layer): return
+    var motion_enabled := not bool(GameState.settings.get("reduced_motion",false))
+    var dust := menu_layer.find_child("DustMotes",true,false) as CPUParticles2D
+    if is_instance_valid(dust): dust.emitting=motion_enabled
+    for node_name in ["AnimatedMist0","AnimatedMist1","TorchGlow"]:
+        var visual := menu_layer.find_child(node_name,true,false) as CanvasItem
+        if is_instance_valid(visual): visual.visible=motion_enabled
+
+func _apply_frame_limit() -> void:
+    Engine.max_fps = int(GameState.settings.get("fps_limit",60))
+
+func _soft_particle_image() -> Image:
+    var image := Image.create(16,16,false,Image.FORMAT_RGBA8)
+    for y in range(16):
+        for x in range(16):
+            var alpha := pow(maxf(0.0,1.0-Vector2(x-7.5,y-7.5).length()/8.0),2.0)
+            image.set_pixel(x,y,Color(1.0,0.92,0.68,alpha))
+    return image
+
+func _play_intro_if_needed() -> void:
+    if bool(GameState.settings.get("skip_intro",false)):
+        GameState.set_setting("intro_seen",true); return
+    var was_seen := bool(GameState.settings.get("intro_seen",false))
+    if was_seen: return
+    var intro := ColorRect.new(); intro.color=Color.BLACK; intro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); intro.z_index=20; intro.mouse_filter=Control.MOUSE_FILTER_STOP; menu_layer.add_child(intro)
+    var tap := _small_label("DOKUNARAK GEÇ",12,Color(0.75,0.68,0.52)); tap.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; tap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); tap.position.y=-58; intro.add_child(tap)
+    var eyes := TextureRect.new(); eyes.texture=load("res://assets/menu/intro_eyes.png"); eyes.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; eyes.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED; eyes.size=Vector2(170,48); eyes.position=Vector2((room_size.x-170)*0.5,room_size.y*0.48); eyes.modulate=Color(0.42,1.0,0.96,0.0); eyes.mouse_filter=Control.MOUSE_FILTER_IGNORE; intro.add_child(eyes)
+    intro.gui_input.connect(_on_intro_input.bind(intro))
+    var duration := 2.3 if bool(GameState.settings.get("reduced_motion",false)) else 3.9
+    var reveal := create_tween(); reveal.tween_interval(0.6); reveal.tween_property(eyes,"modulate:a",1.0,0.55); reveal.tween_interval(0.25); reveal.tween_property(intro,"color:a",0.0,duration-1.4); reveal.tween_callback(_finish_intro_reveal.bind(intro))
+    get_tree().create_timer(duration).timeout.connect(_dismiss_intro.bind(intro))
+
+func _on_intro_input(event: InputEvent, intro: ColorRect) -> void:
+    if event is InputEventScreenTouch and event.pressed or event is InputEventMouseButton and event.pressed:
+        _dismiss_intro(intro)
+
+func _dismiss_intro(intro: ColorRect) -> void:
+    if not is_instance_valid(intro) or bool(intro.get_meta("dismissed",false)): return
+    intro.set_meta("dismissed",true)
+    GameState.set_setting("intro_seen",true)
+    var tw := create_tween(); tw.tween_property(intro,"modulate:a",0.0,0.65); tw.tween_callback(intro.queue_free); GameState.set_setting("intro_seen",true)
+
+func _finish_intro_reveal(intro: ColorRect) -> void:
+    if is_instance_valid(intro): intro.queue_free()
+    GameState.set_setting("intro_seen",true)
 
 func _show_pause() -> void:
     _clear_modal()
@@ -416,6 +704,10 @@ func _process(delta: float) -> void:
     if is_instance_valid(menu_backdrop) and menu_backdrop.visible == running: menu_backdrop.visible = not running
     if is_instance_valid(dungeon) and dungeon.visible != (running or game_over): dungeon.visible = running or game_over
     if is_instance_valid(player) and player.visible != (running or game_over): player.visible = running or game_over
+    if not running:
+        _tick_menu_ambience(delta)
+        return
+    if paused or game_over: return
     _light_update_elapsed += delta
     if _light_update_elapsed >= 0.05:
         _light_update_elapsed = fmod(_light_update_elapsed, 0.05)
@@ -423,7 +715,6 @@ func _process(delta: float) -> void:
         for light in torch_lights:
             var phase := float(light.get_meta("flicker_phase"))
             light.energy = 0.38 + 0.08 * sin(light_time + phase)
-    if not running or paused or game_over: return
     save_timer += delta
     spatial_timer -= delta
     if spatial_timer <= 0.0:
@@ -1528,6 +1819,11 @@ func _emit_passive_event(event_id: String) -> void:
         if _start_passive_animation(id): passive_event_last_time[id] = now
 
 func _start_run(seed_value: int = -1) -> void:
+    _initialize_gameplay()
+    if is_instance_valid(menu_music_player): menu_music_player.stop()
+    if is_instance_valid(menu_ambience_player): menu_ambience_player.stop()
+    for ambient_layer: AudioStreamPlayer in menu_ambience_layers: ambient_layer.stop()
+    if is_instance_valid(ambient_player): ambient_player.play()
     _clear_modal()
     navigation.cancel_movement()
     pending_player_command.clear()
@@ -1539,6 +1835,9 @@ func _start_run(seed_value: int = -1) -> void:
     hero_visual_state = HeroVisualState.IDLE
     hero_animation_controller.finish_action()
     GameState.begin_new_run(seed_value)
+    GameState.run_data["character_name"] = new_character_name
+    GameState.save_run()
+    if is_instance_valid(hero_name_label): hero_name_label.text="%s  ·  SEV. 1" % new_character_name.to_upper()
     turn_manager.configure(self)
     turn_effects.restore({})
     _sync_action_speed()
@@ -1560,6 +1859,11 @@ func _start_run(seed_value: int = -1) -> void:
 
 func _continue_run() -> void:
     if not GameState.has_active_run(): return
+    _initialize_gameplay()
+    if is_instance_valid(menu_music_player): menu_music_player.stop()
+    if is_instance_valid(menu_ambience_player): menu_ambience_player.stop()
+    for ambient_layer: AudioStreamPlayer in menu_ambience_layers: ambient_layer.stop()
+    if is_instance_valid(ambient_player): ambient_player.play()
     _clear_modal()
     pending_player_command.clear()
     manual_escape_step = false
@@ -1607,9 +1911,11 @@ func _end_run() -> void:
     if is_instance_valid(player): player.visible = true
     if is_instance_valid(combat_controller): combat_controller.clear_target()
     navigation.cancel_movement()
+    GameState.run_data["outcome"] = "Düştü"
     GameState.finish_run()
     game_over = true
     running = false
+    if is_instance_valid(player): player.hide()
     hud.hide()
     for enemy in enemy_nodes:
         if is_instance_valid(enemy): enemy.queue_free()
@@ -1666,18 +1972,56 @@ func _return_to_menu() -> void:
     for projectile in projectile_nodes:
         if is_instance_valid(projectile): projectile.queue_free()
     projectile_nodes.clear()
+    GameState.save_run()
     _clear_modal()
+    _release_gameplay()
     _show_main_menu()
+
+func _release_gameplay() -> void:
+    for node: Node in [player,dungeon,navigation,turn_manager,hud,game_backdrop_layer,game_atmosphere_layer,ambient_player,ability_sfx_player,combat_sfx_player]:
+        if is_instance_valid(node): node.queue_free()
+    player=null; game_camera=null; hero_sprite=null; hero_animation_controller=null; equipment_attachment=null
+    dungeon=null; navigation=null; combat_controller=null; turn_manager=null; hud=null
+    game_backdrop_layer=null; game_atmosphere_layer=null; menu_backdrop=null; fog_overlay=null
+    ambient_player=null; ability_sfx_player=null; combat_sfx_player=null; gameplay_initialized=false
+    enemy_nodes.clear(); projectile_nodes.clear(); loot_nodes.clear(); torch_lights.clear()
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_PAUSED:
+        for audio_player: AudioStreamPlayer in [menu_music_player,menu_ambience_player,ambient_player,ability_sfx_player,combat_sfx_player]:
+            if is_instance_valid(audio_player): audio_player.stream_paused=true
+        for ambience_layer: AudioStreamPlayer in menu_ambience_layers:
+            if is_instance_valid(ambience_layer): ambience_layer.stream_paused=true
+        if is_instance_valid(menu_layer):
+            var dust := menu_layer.find_child("DustMotes",true,false) as CPUParticles2D
+            if is_instance_valid(dust): dust.emitting=false
+        GameState.save_run()
+    elif what == NOTIFICATION_APPLICATION_RESUMED:
+        for audio_player: AudioStreamPlayer in [menu_music_player,menu_ambience_player,ambient_player,ability_sfx_player,combat_sfx_player]:
+            if is_instance_valid(audio_player): audio_player.stream_paused=false
+        for ambience_layer: AudioStreamPlayer in menu_ambience_layers:
+            if is_instance_valid(ambience_layer): ambience_layer.stream_paused=false
+        if is_instance_valid(menu_layer):
+            var dust := menu_layer.find_child("DustMotes",true,false) as CPUParticles2D
+            if is_instance_valid(dust): dust.emitting=true
 
 func _on_health_changed(value: float, source_direction: Vector2 = Vector2.ZERO) -> void:
     var previous_hp := hp
     hp = clampf(value, 0.0, 100.0)
+    if hp < previous_hp and bool(GameState.settings.get("camera_shake",true)) and not bool(GameState.settings.get("reduced_motion",false)):
+        _trigger_camera_shake(minf(5.0,(previous_hp-hp)*0.12))
     health_bar.value = hp
     if hp < previous_hp and hp > 0.0 and running and not paused:
         hit_reaction_time = 0.58
         hero_visual_state = HeroVisualState.HIT_REACTION
         hero_animation_controller.set_hit(_direction_for_vector(source_direction) if source_direction.length_squared() > 0.01 else _hero_direction())
     if hp <= 30.0: _emit_passive_event("low_health")
+
+func _trigger_camera_shake(intensity: float) -> void:
+    if not is_instance_valid(game_camera): return
+    game_camera.offset = Vector2(randf_range(-intensity,intensity),randf_range(-intensity,intensity))
+    var shake := create_tween()
+    shake.tween_property(game_camera,"offset",Vector2.ZERO,0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _direction_for_vector(direction: Vector2) -> String:
     if direction.length_squared() < 0.0001: return _hero_direction()
@@ -1761,6 +2105,7 @@ func _small_label(text: String, size: int, color: Color) -> Label:
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     label.text = text
     label.add_theme_font_size_override("font_size", size)
+    label.add_theme_font_override("font", MENU_FONT)
     label.add_theme_color_override("font_color", color)
     label.add_theme_color_override("font_shadow_color", Color(0,0,0,0.9))
     label.add_theme_constant_override("shadow_offset_x",1)
@@ -1772,12 +2117,14 @@ func _make_button(text: String, dimensions: Vector2, size: int) -> Button:
     button.text = text
     button.custom_minimum_size = dimensions
     button.add_theme_font_size_override("font_size", size)
+    button.add_theme_font_override("font", MENU_FONT)
     button.add_theme_color_override("font_color", Color(0.86,0.89,0.85))
     button.add_theme_color_override("font_hover_color", Color(0.97,0.93,0.79))
-    button.add_theme_stylebox_override("normal", _panel_style(Color(0.07,0.11,0.15,0.96),Color(0.39,0.59,0.63,0.72)))
-    button.add_theme_stylebox_override("hover", _panel_style(Color(0.12,0.22,0.26,0.98),Color(0.58,0.82,0.84,0.96)))
-    button.add_theme_stylebox_override("pressed", _panel_style(Color(0.15,0.28,0.29,1),Color(0.69,0.9,0.84,1)))
-    button.add_theme_stylebox_override("focus", _panel_style(Color(0.09,0.17,0.2,0.98),Color(0.48,0.74,0.79,1)))
+    button.add_theme_stylebox_override("normal", _panel_style(Color(0.018,0.027,0.034,0.91),Color(0.58,0.42,0.22,0.86)))
+    button.add_theme_stylebox_override("hover", _panel_style(Color(0.085,0.075,0.043,0.96),Color(0.9,0.7,0.36,1)))
+    button.add_theme_stylebox_override("pressed", _panel_style(Color(0.16,0.12,0.062,1),Color(1,0.81,0.46,1)))
+    button.add_theme_stylebox_override("focus", _panel_style(Color(0.07,0.065,0.045,0.98),Color(0.82,0.68,0.4,1)))
+    button.pressed.connect(_haptic_feedback)
     return button
 
 func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
@@ -1807,6 +2154,10 @@ func _modal_base() -> Control:
     canvas.add_child(layer)
     layer.set_meta("canvas_layer",canvas)
     return layer
+
+func _haptic_feedback() -> void:
+    if bool(GameState.settings.get("vibration",true)) and OS.has_feature("android"):
+        Input.vibrate_handheld(16)
 
 func _modal_box(dimensions: Vector2, position: Vector2) -> PanelContainer:
     var box := PanelContainer.new()

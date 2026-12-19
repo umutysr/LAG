@@ -7,9 +7,11 @@ const ACTIVE := "res://resources/catalogs/active_abilities.json"
 const PASSIVES := "res://resources/catalogs/passive_abilities.json"
 const EQUIPMENT := "res://resources/catalogs/equipment_definitions.json"
 const SCHEMA_VERSION := 3
+const PROFILE_PATH := "user://lag_profile.json"
 const INVENTORY_CAPACITY := 25
 var run_data: Dictionary = {}
 var permanent: Dictionary = {"best_floor": 1, "total_kills": 0, "runs": 0}
+var settings: Dictionary = {"master": 1.0, "music": 0.7, "sfx": 0.8, "ambience": 0.65, "vibration": true, "camera_shake": true, "quality": 1, "fps_limit": 60, "skip_intro": false, "reduced_motion": false, "intro_seen": false}
 var _instance_counter := 0
 var _active_catalog: Array = []
 var _passive_catalog: Array = []
@@ -19,6 +21,9 @@ func _ready() -> void:
     _active_catalog = _read_json(ACTIVE)
     _passive_catalog = _read_json(PASSIVES)
     _equipment_catalog = _read_json(EQUIPMENT)
+    load_profile()
+    _ensure_audio_buses()
+    _apply_audio_settings()
     load_saved_run()
 
 static func starting_pair_for_seed(seed_value: int, active_catalog: Array, passive_catalog: Array) -> Array[String]:
@@ -67,8 +72,48 @@ func finish_run() -> void:
     permanent["best_floor"] = maxi(int(permanent.get("best_floor", 1)), int(run_data.get("floor", 1)))
     permanent["total_kills"] = int(permanent.get("total_kills", 0)) + int(run_data.get("kills", 0))
     permanent["runs"] = int(permanent.get("runs", 0)) + 1
+    var history: Array = permanent.get("history", [])
+    history.append({"name": str(run_data.get("character_name", "Gezgin")), "seed": int(run_data.get("seed", 0)), "floor": int(run_data.get("floor", 1)), "kills": int(run_data.get("kills", 0)), "outcome": str(run_data.get("outcome", "Düştü")), "date": Time.get_datetime_string_from_system(false, true)})
+    permanent["history"] = history
     run_data.clear()
     save_run()
+
+func has_living_run() -> bool:
+    return has_active_run() and float(run_data.get("player", {}).get("health", 100.0)) > 0.0
+
+func load_profile() -> void:
+    if not FileAccess.file_exists(PROFILE_PATH): return
+    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PROFILE_PATH))
+    if parsed is Dictionary:
+        var stored: Dictionary = parsed.get("settings", {})
+        for key: String in settings:
+            if stored.has(key): settings[key] = stored[key]
+
+func save_profile() -> bool:
+    var file := FileAccess.open(PROFILE_PATH, FileAccess.WRITE)
+    if file == null: return false
+    file.store_string(JSON.stringify({"settings": settings}))
+    return true
+
+func set_setting(key: String, value: Variant) -> void:
+    if not settings.has(key): return
+    settings[key] = value
+    save_profile()
+    _apply_audio_settings()
+
+func _apply_audio_settings() -> void:
+    for pair: Array in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"], ["Ambience", "ambience"]]:
+        var bus_index := AudioServer.get_bus_index(str(pair[0]))
+        if bus_index >= 0:
+            var amount := clampf(float(settings.get(str(pair[1]), 1.0)), 0.0, 1.0)
+            AudioServer.set_bus_volume_db(bus_index, linear_to_db(amount) if amount > 0.001 else -80.0)
+
+func _ensure_audio_buses() -> void:
+    for bus_name: String in ["Music", "SFX", "Ambience"]:
+        if AudioServer.get_bus_index(bus_name) >= 0: continue
+        var index := AudioServer.bus_count
+        AudioServer.add_bus(index)
+        AudioServer.set_bus_name(index, bus_name)
 
 func add_item(definition_id: String, loot_id: String = "") -> String:
     if run_data.is_empty() or run_data["inventory"].size() >= INVENTORY_CAPACITY: return ""

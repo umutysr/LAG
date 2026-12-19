@@ -3,9 +3,12 @@ config_version=5
 [application]
 config/name="L.A.G."
 config/icon="res://assets/ui/app_icon.png"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/description="L.A.G. — Unutulmuş Derinlikler"
+boot_splash/image="res://assets/menu/dungeon_menu.png"
+boot_splash/fullsize=true
+boot_splash/bg_color=Color(0.008, 0.02, 0.027, 1)
 
 [autoload]
 GameState="*res://scripts/core/game_state.gd"

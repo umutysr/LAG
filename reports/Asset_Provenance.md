@@ -8,7 +8,7 @@
 | `wanderer_idle.png` | Kahraman konseptinin ortadaki tasarımı | Kırpım, arka plan anahtarlama, nearest 96×180'e ölçekleme; prototip tek karesi |
 | İlk üç düşman PNG'si | Düşman konsept sayfası | Kırpım, %3 renk toleranslı arka plan temizleme ve nearest ölçekleme |
 | `bone_crawler_lantern_cultist.png` | Şeffaf arka planlı image generation | İki sprite ayrılarak oran korunarak küçültüldü |
-| `app_icon.png` | Özgün Gezgin konsepti | Yüz/üst gövde kırpımı, özgün çerçeve ve uygulama simgesi |
+| `app_icon.png` | Kullanıcının 04.7 görevinde sağladığı kapüşonlu karakter referansı | Kare kırpım ve adaptive icon katmanları türetildi |
 
 Konseptler elle katmanlanmış animasyon dosyaları değildir; üretilen görsellerin oyunda kullanımı ve türetimleri kaydedilmiştir.
 | `rare_sword_benchmark.png` | OpenAI image generation, özgün 3 silah konsept sayfası | Üç ayrı hücre kırpımı, şeffaf 64×64 nearest icon; küçük ölçekte görsel incelendi |
@@ -21,3 +21,9 @@ Konseptler elle katmanlanmış animasyon dosyaları değildir; üretilen görsel
 | `art_source/hero/generated/*_pose_sheet.png` | Bu oturumda image generation ile özgün poz çizimleri | 12 pozlu yön/aksiyon sayfaları; image reference palet ve kimlik standardı |
 | `game/assets/characters/player/hero_v3/` | Yukarıdaki özgün poz sayfaları | Pillow ile alpha kırpım, ortak 96×96 frame, feet pivot ve sprite atlası; Godot AnimatedSprite2D gerçek runtime |
 | `REVIEW/stage_04/*.gif` | Runtime `hero_v3` frame PNG'leri | GIF önizleme; frame art aynen production kaynaklarından |
+| `game/assets/icons/hooded_reference.png` | Kullanıcının 04.7 görevinde sağladığı uygulama ikonu referansı | Orijinal PNG saklandı; kare ikon ve adaptive katmanlar türetildi |
+| `game/assets/menu/dungeon_master.png` | 04.7 için image generation; sağlanan ikon yalnız kimlik/palet referansı | Yeni dikey hapishane sahnesi; kaynak master korunuyor |
+| `game/assets/menu/dungeon_death_master.png` | 04.7 için image edit; aynı üretilen zindan sahnesi | Kahraman kaldırıldı, basamaklarda pelerinli ölüm varyantı üretildi |
+| `game/assets/menu/dungeon_menu.png`, `dungeon_death.png` | Yukarıdaki iki kaynak master | 384×576'e downsample, 72 renkli palette quantization, nearest upsample 768×1152 |
+| `game/assets/audio/menu/main_theme.ogg`, `main_theme_sample.ogg` | `tools/audio/build_menu_audio.py` içinde özgün deterministik nota ve sentez düzeni | 142,22 saniyelik stereo tema ve 24 saniyelik örnek; üçüncü taraf kayıt/sesfon yok |
+| `game/assets/audio/menu/*_*.ogg` atmosfer sesleri | `tools/audio/build_menu_audio.py` içinde procedural ses sentezi | Meşale, zincir, damla, rüzgâr, uzak çığlık; sample/kayıt kullanılmadı |

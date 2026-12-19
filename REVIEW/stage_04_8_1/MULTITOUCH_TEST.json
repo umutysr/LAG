@@ -1,0 +1,35 @@
+{
+  "before": {
+    "position": [
+      336.0,
+      1104.0
+    ],
+    "turn_number": 45,
+    "touch_count": 39,
+    "camera_columns": 10.0,
+    "camera_setting": 10.0
+  },
+  "zoom_out": {
+    "position": [
+      336.0,
+      1104.0
+    ],
+    "turn_number": 45,
+    "touch_count": 39,
+    "camera_columns": 10.0,
+    "camera_setting": 10.0
+  },
+  "zoom_in": {
+    "position": [
+      336.0,
+      1104.0
+    ],
+    "turn_number": 45,
+    "touch_count": 39,
+    "camera_columns": 10.0,
+    "camera_setting": 10.0
+  },
+  "no_unintended_movement_or_turn_consumption": true,
+  "zoom_changed": false,
+  "pass": false
+}

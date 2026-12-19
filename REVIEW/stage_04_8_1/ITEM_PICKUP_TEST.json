@@ -1,0 +1,21 @@
+{
+  "before_count": 1,
+  "after_spawn_count": 2,
+  "after_android_tap_count": 0,
+  "before_position": [
+    336.0,
+    1104.0
+  ],
+  "item_position": [
+    336.0,
+    1104.0
+  ],
+  "after_position": [
+    336.0,
+    1104.0
+  ],
+  "before_turn": 43,
+  "after_turn": 45,
+  "collected": true,
+  "removed_items": 2
+}

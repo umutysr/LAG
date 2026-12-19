@@ -1,0 +1,13 @@
+{
+  "window_seconds": 599.567,
+  "fps_samples": 1162,
+  "frame_time_samples": 35916,
+  "fps_mean": 59.859,
+  "fps_p1_low": 58.0,
+  "fps_min": 50.0,
+  "frame_time_mean_ms": 16.7061,
+  "frame_time_p95_ms": 17.857,
+  "frame_time_p99_ms": 19.3561,
+  "frame_time_max_ms": 113.829,
+  "engine_fps_at_frame_sample_mean": 59.859
+}

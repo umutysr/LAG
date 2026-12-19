@@ -1,0 +1,711 @@
+{
+  "before": {
+    "animation": "idle_s",
+    "attack_active": false,
+    "attack_approach": false,
+    "attack_target": "",
+    "auto_walk": false,
+    "camera_columns": 10.0,
+    "camera_setting": 10.0,
+    "camera_zoom": [
+      1.5,
+      1.5
+    ],
+    "cell": [
+      7.0,
+      33.0
+    ],
+    "center_error": 0.0,
+    "enemies": [
+      {
+        "alive": true,
+        "cell": [
+          9.0,
+          33.0
+        ],
+        "hp": 40.0,
+        "id": "F01_E001",
+        "position": [
+          304.0,
+          1072.0
+        ]
+      },
+      {
+        "alive": true,
+        "cell": [
+          5.0,
+          7.0
+        ],
+        "hp": 1000000.0,
+        "id": "F01_E003",
+        "position": [
+          176.0,
+          240.0
+        ]
+      }
+    ],
+    "event": "scene_ready",
+    "event_elapsed_ms": 18616,
+    "facing": [
+      0.0,
+      1.0
+    ],
+    "frame": 4,
+    "game_over": false,
+    "history_count": 0,
+    "iteration": 0,
+    "last_tapped_enemy_id": "",
+    "live_pickups": 1,
+    "living_save": true,
+    "move_dir": [
+      0.0,
+      0.0
+    ],
+    "nav_active": false,
+    "ok": true,
+    "pending_enemy_id": "",
+    "pending_kind": "",
+    "player_hp": 100.0,
+    "position": [
+      240.0,
+      1072.0
+    ],
+    "scenario": "",
+    "target_id": "",
+    "touch_count": 0,
+    "touch_history": [],
+    "turn_number": 4,
+    "turn_state": "0",
+    "viewport_h": 854.0,
+    "viewport_w": 480.0
+  },
+  "after": {
+    "animation": "idle_nw",
+    "attack_active": false,
+    "attack_approach": false,
+    "attack_target": "",
+    "auto_walk": false,
+    "camera_columns": 10.0,
+    "camera_setting": 10.0,
+    "camera_zoom": [
+      1.5,
+      1.5
+    ],
+    "cell": [
+      10.0,
+      34.0
+    ],
+    "center_error": 0.0,
+    "enemies": [
+      {
+        "alive": true,
+        "cell": [
+          9.0,
+          33.0
+        ],
+        "hp": 32.0,
+        "id": "F01_E001",
+        "position": [
+          304.0,
+          1072.0
+        ]
+      },
+      {
+        "alive": true,
+        "cell": [
+          5.0,
+          7.0
+        ],
+        "hp": 1000000.0,
+        "id": "F01_E003",
+        "position": [
+          176.0,
+          240.0
+        ]
+      }
+    ],
+    "event": "android_world_touch",
+    "event_elapsed_ms": 51497,
+    "facing": [
+      -0.70710676908493,
+      -0.70710676908493
+    ],
+    "frame": 6,
+    "game_over": false,
+    "history_count": 0,
+    "iteration": 0,
+    "last_tapped_enemy_id": "",
+    "live_pickups": 1,
+    "living_save": true,
+    "move_dir": [
+      0.0,
+      0.0
+    ],
+    "nav_active": false,
+    "ok": true,
+    "pending_enemy_id": "",
+    "pending_kind": "",
+    "player_hp": 100.0,
+    "position": [
+      336.0,
+      1104.0
+    ],
+    "scenario": "",
+    "target_id": "",
+    "touch_count": 38,
+    "touch_history": [
+      {
+        "animation": "idle_s",
+        "id": "",
+        "player": [
+          240.0,
+          1072.0
+        ],
+        "state": "0",
+        "turn": 4,
+        "world": [
+          240.0,
+          1039.97485351562
+        ]
+      },
+      {
+        "animation": "idle_n",
+        "id": "",
+        "player": [
+          240.0,
+          1040.0
+        ],
+        "state": "0",
+        "turn": 5,
+        "world": [
+          272.0,
+          1040.0
+        ]
+      },
+      {
+        "animation": "idle_e",
+        "id": "",
+        "player": [
+          272.0,
+          1040.0
+        ],
+        "state": "0",
+        "turn": 6,
+        "world": [
+          272.0,
+          1072.02490234375
+        ]
+      },
+      {
+        "animation": "idle_s",
+        "id": "",
+        "player": [
+          272.0,
+          1072.0
+        ],
+        "state": "0",
+        "turn": 7,
+        "world": [
+          303.999969482422,
+          1104.02490234375
+        ]
+      },
+      {
+        "animation": "idle_se",
+        "id": "",
+        "player": [
+          304.0,
+          1104.0
+        ],
+        "state": "0",
+        "turn": 8,
+        "world": [
+          336.0,
+          1136.02490234375
+        ]
+      },
+      {
+        "animation": "idle_se",
+        "id": "",
+        "player": [
+          336.0,
+          1136.0
+        ],
+        "state": "0",
+        "turn": 9,
+        "world": [
+          367.999969482422,
+          1168.02490234375
+        ]
+      },
+      {
+        "animation": "idle_se",
+        "id": "",
+        "player": [
+          368.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 10,
+        "world": [
+          335.999969482422,
+          1200.02490234375
+        ]
+      },
+      {
+        "animation": "idle_sw",
+        "id": "",
+        "player": [
+          336.0,
+          1200.0
+        ],
+        "state": "0",
+        "turn": 11,
+        "world": [
+          303.999969482422,
+          1167.97485351562
+        ]
+      },
+      {
+        "animation": "idle_nw",
+        "id": "",
+        "player": [
+          304.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 12,
+        "world": [
+          336.0,
+          1168.0
+        ]
+      },
+      {
+        "animation": "idle_e",
+        "id": "",
+        "player": [
+          336.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 13,
+        "world": [
+          336.0,
+          1200.02490234375
+        ]
+      },
+      {
+        "animation": "idle_s",
+        "id": "",
+        "player": [
+          336.0,
+          1200.0
+        ],
+        "state": "0",
+        "turn": 14,
+        "world": [
+          367.999969482422,
+          1167.97485351562
+        ]
+      },
+      {
+        "animation": "idle_ne",
+        "id": "",
+        "player": [
+          368.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 15,
+        "world": [
+          399.999969482422,
+          1135.97485351562
+        ]
+      },
+      {
+        "animation": "idle_ne",
+        "id": "",
+        "player": [
+          400.0,
+          1136.0
+        ],
+        "state": "0",
+        "turn": 16,
+        "world": [
+          431.999969482422,
+          1168.02490234375
+        ]
+      },
+      {
+        "animation": "idle_se",
+        "id": "",
+        "player": [
+          432.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 17,
+        "world": [
+          432.0,
+          1200.02490234375
+        ]
+      },
+      {
+        "animation": "idle_s",
+        "id": "",
+        "player": [
+          432.0,
+          1200.0
+        ],
+        "state": "0",
+        "turn": 18,
+        "world": [
+          400.0,
+          1200.0
+        ]
+      },
+      {
+        "animation": "idle_w",
+        "id": "",
+        "player": [
+          400.0,
+          1200.0
+        ],
+        "state": "0",
+        "turn": 19,
+        "world": [
+          367.999969482422,
+          1167.97485351562
+        ]
+      },
+      {
+        "animation": "idle_nw",
+        "id": "",
+        "player": [
+          368.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 20,
+        "world": [
+          368.0,
+          1200.02490234375
+        ]
+      },
+      {
+        "animation": "idle_s",
+        "id": "",
+        "player": [
+          368.0,
+          1200.0
+        ],
+        "state": "0",
+        "turn": 21,
+        "world": [
+          335.999969482422,
+          1200.0
+        ]
+      },
+      {
+        "animation": "idle_w",
+        "id": "",
+        "player": [
+          336.0,
+          1200.0
+        ],
+        "state": "0",
+        "turn": 22,
+        "world": [
+          367.999969482422,
+          1167.97485351562
+        ]
+      },
+      {
+        "animation": "idle_ne",
+        "id": "",
+        "player": [
+          368.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 23,
+        "world": [
+          399.999969482422,
+          1200.02490234375
+        ]
+      },
+      {
+        "animation": "idle_se",
+        "id": "",
+        "player": [
+          400.0,
+          1200.0
+        ],
+        "state": "0",
+        "turn": 24,
+        "world": [
+          400.0,
+          1167.97485351562
+        ]
+      },
+      {
+        "animation": "idle_n",
+        "id": "",
+        "player": [
+          400.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 25,
+        "world": [
+          400.0,
+          1135.97485351562
+        ]
+      },
+      {
+        "animation": "idle_n",
+        "id": "",
+        "player": [
+          400.0,
+          1136.0
+        ],
+        "state": "0",
+        "turn": 26,
+        "world": [
+          431.999969482422,
+          1136.0
+        ]
+      },
+      {
+        "animation": "idle_e",
+        "id": "",
+        "player": [
+          432.0,
+          1136.0
+        ],
+        "state": "0",
+        "turn": 27,
+        "world": [
+          400.0,
+          1103.97485351562
+        ]
+      },
+      {
+        "animation": "idle_nw",
+        "id": "",
+        "player": [
+          400.0,
+          1104.0
+        ],
+        "state": "0",
+        "turn": 28,
+        "world": [
+          367.999969482422,
+          1104.0
+        ]
+      },
+      {
+        "animation": "idle_nw",
+        "id": "",
+        "player": [
+          368.0,
+          1072.0
+        ],
+        "state": "0",
+        "turn": 30,
+        "world": [
+          399.999969482422,
+          1039.97485351562
+        ]
+      },
+      {
+        "animation": "idle_ne",
+        "id": "",
+        "player": [
+          400.0,
+          1040.0
+        ],
+        "state": "0",
+        "turn": 31,
+        "world": [
+          431.999969482422,
+          1072.02490234375
+        ]
+      },
+      {
+        "animation": "idle_se",
+        "id": "",
+        "player": [
+          432.0,
+          1072.0
+        ],
+        "state": "0",
+        "turn": 32,
+        "world": [
+          400.0,
+          1104.02490234375
+        ]
+      },
+      {
+        "animation": "idle_sw",
+        "id": "",
+        "player": [
+          400.0,
+          1104.0
+        ],
+        "state": "0",
+        "turn": 33,
+        "world": [
+          400.0,
+          1071.97485351562
+        ]
+      },
+      {
+        "animation": "idle_n",
+        "id": "",
+        "player": [
+          400.0,
+          1072.0
+        ],
+        "state": "0",
+        "turn": 34,
+        "world": [
+          431.999969482422,
+          1072.0
+        ]
+      },
+      {
+        "animation": "idle_e",
+        "id": "",
+        "player": [
+          432.0,
+          1072.0
+        ],
+        "state": "0",
+        "turn": 35,
+        "world": [
+          432.0,
+          1104.02490234375
+        ]
+      },
+      {
+        "animation": "idle_s",
+        "id": "",
+        "player": [
+          432.0,
+          1104.0
+        ],
+        "state": "0",
+        "turn": 36,
+        "world": [
+          432.0,
+          1136.02490234375
+        ]
+      },
+      {
+        "animation": "idle_s",
+        "id": "",
+        "player": [
+          432.0,
+          1136.0
+        ],
+        "state": "0",
+        "turn": 37,
+        "world": [
+          432.0,
+          1168.02490234375
+        ]
+      },
+      {
+        "animation": "idle_s",
+        "id": "",
+        "player": [
+          432.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 38,
+        "world": [
+          400.0,
+          1168.0
+        ]
+      },
+      {
+        "animation": "idle_w",
+        "id": "",
+        "player": [
+          400.0,
+          1168.0
+        ],
+        "state": "0",
+        "turn": 39,
+        "world": [
+          367.999969482422,
+          1135.97485351562
+        ]
+      },
+      {
+        "animation": "idle_nw",
+        "id": "",
+        "player": [
+          368.0,
+          1136.0
+        ],
+        "state": "0",
+        "turn": 40,
+        "world": [
+          368.0,
+          1103.97485351562
+        ]
+      },
+      {
+        "animation": "idle_n",
+        "id": "F01_E001",
+        "player": [
+          368.0,
+          1104.0
+        ],
+        "state": "0",
+        "turn": 41,
+        "world": [
+          303.999969482422,
+          1071.97485351562
+        ]
+      },
+      {
+        "animation": "unarmed_attack_1_nw",
+        "id": "",
+        "player": [
+          336.0,
+          1104.0
+        ],
+        "state": "3",
+        "turn": 43,
+        "world": [
+          336.0,
+          1104.0
+        ]
+      }
+    ],
+    "turn_number": 43,
+    "turn_state": "0",
+    "viewport_h": 854.0,
+    "viewport_w": 480.0
+  },
+  "item_fixture": {
+    "cell": [
+      10,
+      34
+    ],
+    "ok": true,
+    "position": [
+      336.0,
+      1104.0
+    ],
+    "project": {
+      "x": 240.0,
+      "y": 427.0
+    }
+  },
+  "video_seconds_target": 65
+}

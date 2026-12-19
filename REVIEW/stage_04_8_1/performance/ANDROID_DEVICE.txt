@@ -1,0 +1,224 @@
+arm64-v8a
+
+Physical size: 2560x1600
+Override size: 900x1600
+
+ulti_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+RenderEngine supports protected context: 0
+RenderEngine is in protected context: 0
+RenderEngine shaders cached since last dump/primeCache: 0
+Skia CPU Caches:  0 bytes, 0.00 bytes (0.00 bytes is purgeable)
+Skia's GPU Caches:  18507588 bytes, 17.65 MB (17.10 MB is purgeable)
+  Texture/RenderBuffer: 17.01 MB (7 entries)
+    skia/gpu_resources/resource_19866/texture_renderbuffer: size[15.62 MB] label[ResourceAllocatorRegister] category[Scratch] type[RenderTarget] purgeable_size[15.62 MB]
+    skia/gpu_resources/resource_271/texture_renderbuffer: size[351.56 KB] label[ResourceAllocatorRegister] category[Scratch] type[RenderTarget] purgeable_size[351.56 KB]
+    skia/gpu_resources/resource_270/texture_renderbuffer: size[351.56 KB] label[ResourceAllocatorRegister] category[Scratch] type[RenderTarget] purgeable_size[351.56 KB]
+    skia/gpu_resources/resource_19/texture_renderbuffer: size[4.00 KB] label[ResourceAllocatorRegister] category[Scratch] type[RenderTarget] purgeable_size[4.00 KB]
+    skia/gpu_resources/resource_18/texture_renderbuffer: size[4.00 KB] label[ResourceAllocatorRegister] category[Scratch] type[RenderTarget] purgeable_size[4.00 KB]
+    skia/gpu_resources/resource_177/texture_renderbuffer: size[640.00 KB] label[TextureRenderTarget_FullyLazyProxy] category[Scratch] type[RenderTarget] purgeable_size[640.00 KB]
+    skia/gpu_resources/resource_17/texture_renderbuffer: size[64.00 KB] label[MakeDevice] category[Scratch] type[RenderTarget] purgeable_size[64.00 KB]
+  Texture: 32.19 KB (3 entries)
+    skia/gpu_resources/resource_42/texture: size[64.00 bytes] label[ProxyProvider_CreateNonMippedProxyFromBitmap] category[Image] type[Texture] purgeable_size[64.00 bytes]
+    skia/gpu_resources/resource_3/texture: size[32.00 KB] label[] category[Scratch] type[Texture] purgeable_size[32.00 KB]
+    skia/gpu_resources/resource_11/texture: size[128.00 bytes] label[ProxyProvider_CreateNonMippedProxyFromBitmap] category[Scratch] type[Texture]
+  Other: 626.50 KB (8 entries)
+    skia/gpu_resources/resource_4: size[32.00 KB] label[MakeGlBuffer] category[Scratch] type[Buffer Object] purgeable_size[32.00 KB]
+    skia/gpu_resources/resource_6: size[1.88 KB] label[MakeGlBuffer] category[Other] type[Buffer Object] purgeable_size[1.88 KB]
+    skia/gpu_resources/resource_179: size[192.00 bytes] label[MakeGlBuffer] category[Other] type[Buffer Object] purgeable_size[192.00 bytes]
+    skia/gpu_resources/resource_5: size[180.00 bytes] label[MakeGlBuffer] category[Other] type[Buffer Object] purgeable_size[180.00 bytes]
+    skia/gpu_resources/resource_180: size[512.00 KB] label[GLAttachmentMakeStencil] category[Other] type[StencilAttachment]
+    skia/gpu_resources/resource_12: size[32.00 KB] label[MakeGlBuffer] category[Scratch] type[Buffer Object] purgeable_size[32.00 KB]
+    skia/gpu_resources/resource_178: size[272.00 bytes] label[MakeGlBuffer] category[Other] type[Buffer Object] purgeable_size[272.00 bytes]
+    skia/gpu_resources/resource_8148: size[48.00 KB] label[MakeGlBuffer] category[Scratch] type[Buffer Object]
+Skia's Wrapped Objects:
+  Texture/RenderBuffer: 31.26 MB (3 entries)
+    skia/gpu_resources/resource_1327/texture_renderbuffer: size[11.09 KB]
+    skia/gpu_resources/resource_272/texture_renderbuffer: size[15.62 MB]
+    skia/gpu_resources/resource_264/texture_renderbuffer: size[15.62 MB]
+RenderEngine tracked buffers: 16
+Dumping buffer ids...
+- 0x393b00000004 - 1 refs
+- 0x393b00000001 - 1 refs
+- 0x393b00000000 - 1 refs
+- 0x21500000011 - 1 refs
+- 0x3a200000003 - 1 refs
+- 0x3a200000004 - 1 refs
+- 0x393b00000005 - 1 refs
+- 0x42800000019 - 1 refs
+- 0x3a200000000 - 1 refs
+- 0x393b00000002 - 1 refs
+- 0x21500000000 - 1 refs
+- 0x4280000001b - 1 refs
+- 0x3a200000002 - 1 refs
+- 0x4280000001a - 1 refs
+- 0x393b00000003 - 1 refs
+- 0x21500000001 - 1 refs
+RenderEngine AHB/BackendTexture cache size: 16
+Dumping buffer ids...
+- 0x393b00000004
+- 0x393b00000001
+- 0x393b00000000
+- 0x21500000011
+- 0x3a200000003
+- 0x3a200000004
+- 0x393b00000005
+- 0x42800000019
+- 0x3a200000000
+- 0x393b00000002
+- 0x21500000000
+- 0x4280000001b
+- 0x3a200000002
+- 0x4280000001a
+- 0x393b00000003
+- 0x21500000001
+
+Skia's GPU Protected Caches:  0 bytes, 0.00 bytes (0.00 bytes is purgeable)
+Skia's Protected Wrapped Objects:
+
+RenderEngine runtime effects: 5
+- inputDataspace: (deprecated) sRGB sRGB Full range
+- outputDataspace: DCI-P3 sRGB Full range
+undoPremultipliedAlpha: true
+- inputDataspace: (deprecated) sRGB sRGB Full range
+- outputDataspace: (deprecated) sRGB sRGB Full range
+undoPremultipliedAlpha: true
+- inputDataspace: (deprecated) sRGB sRGB Full range
+- outputDataspace: (deprecated) sRGB sRGB Full range
+undoPremultipliedAlpha: false
+- inputDataspace: (deprecated) sRGB sRGB Full range
+- outputDataspace: DCI-P3 sRGB Full range
+undoPremultipliedAlpha: false
+- inputDataspace: Default
+- outputDataspace: (deprecated) sRGB sRGB Full range
+undoPremultipliedAlpha: false
+
+ClientCache state:
+ Cache owner: 0xb400007bd2a9f880
+	ID: 4569845202970, size: 900x63
+	ID: 4569845202969, size: 900x63
+	ID: 4569845202971, size: 900x63
+ Cache owner: 0xb400007bd2aa2270
+	ID: 3994319585283, size: 900x63
+	ID: 3994319585284, size: 900x63
+	ID: 3994319585282, size: 900x63
+	ID: 3994319585280, size: 922x1024
+ Cache owner: 0xb400007bd2aa5d90
+ Cache owner: 0xb400007bd2aab430
+	ID: 62925565853701, size: 900x1600
+	ID: 62925565853700, size: 900x1600
+	ID: 62925565853697, size: 900x1600
+	ID: 62925565853699, size: 900x1600
+	ID: 62925565853698, size: 900x1600
+	ID: 62925565853696, size: 900x1600
+  Region undefinedRegion (this=0xb400007b22a93be8, count=2)
+    [  0,   0, 830, 1600]
+    [1730,   0, 2560, 1600]
+  orientation=ROTATION_0, isPoweredOn=1
+  transaction-flags         : 00000010
+  peak-refresh-rate         : 60.00 Hz
+  x-dpi                     : 320.00
+  y-dpi                     : 320.00
+  transaction time: 0.000000 us
+
+Transaction tracing: disabled
+
+Planner is disabled
+h/w composer state:
+  h/w composer enabled
+android.hardware.graphics.composer3.IComposer version:4 hash:aba56b3f763c2762a7929fe39b8c6b386b0ccb94TODOOverlayProperties:
+supportMixedColorSpaces: 0
+SupportedBufferCombinations(0 entries)
+GraphicBufferAllocator buffers:
+            Handle |         Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
+0xb400007ac2a93e80 |      unknown | 2560 (   0) x 1600 |      1 |        1 | 0x    1b00 | FramebufferSurface
+0xb400007ac2a947b0 |      unknown | 2560 (   0) x 1600 |      1 |        1 | 0x    1b00 | FramebufferSurface
+0xb400007ac2aa37e0 |    11.09 KiB |  284 ( 284) x   10 |      1 |        1 | 0x     303 | RegionSamplingThread
+Total allocated by GraphicBufferAllocator (estimate): 11.09 KB
+Imported gralloc buffers:
++ name:4c9a30 SurfaceView[com.umutyasar.lag.stage046qa/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1, id:1964, size:5625.31KiB, w/h:900x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:4c9a30 SurfaceView[com.umutyasar.lag.stage046qa/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1, id:1963, size:5625.31KiB, w/h:900x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:4c9a30 SurfaceView[com.umutyasar.lag.stage046qa/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1, id:1960, size:5625.31KiB, w/h:900x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[GodotAppLauncher]#0(BLAST Consumer)0, id:1962, size:5625.31KiB, w/h:900x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[GodotAppLauncher]#0(BLAST Consumer)0, id:1959, size:5625.31KiB, w/h:900x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[StatusBar]#1(BLAST Consumer)1, id:19, size:221.80KiB, w/h:900x63, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[Taskbar]#2(BLAST Consumer)2, id:42, size:221.80KiB, w/h:900x63, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[StatusBar]#1(BLAST Consumer)1, id:18, size:221.80KiB, w/h:900x63, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:RegionSamplingThread, id:44, size:22.50KiB, w/h:284x10, usage: 0x303, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:VRI[Taskbar]#2(BLAST Consumer)2, id:43, size:221.80KiB, w/h:900x63, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[GodotAppLauncher]#0(BLAST Consumer)0, id:1961, size:5625.31KiB, w/h:900x1600, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[Taskbar]#2(BLAST Consumer)2, id:41, size:221.80KiB, w/h:900x63, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[StatusBar]#1(BLAST Consumer)1, id:20, size:221.80KiB, w/h:900x63, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:Wallpaper#0(BLAST Consumer)0, id:16, size:3688.31KiB, w/h:922x1024, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:FramebufferSurface, id:5, size:16000.31KiB, w/h:2560x1600, usage: 0x1b00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:FramebufferSurface, id:4, size:16000.31KiB, w/h:2560x1600, usage: 0x1b00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
+Total imported by gralloc: 70794.09KiB
+FlagManager values:
+debug.sf.disable_sched_fifo_sf: false
+debug.sf.disable_sched_fifo_sf_binder: false
+debug.sf.disable_sched_fifo_sf_sched: false
+debug.sf.disable_sched_fifo_re: false
+debug.sf.disable_sched_fifo_composer: false
+debug.sf.disable_sched_fifo_composer_callback: false
+use_adpf_cpu_hint: false
+use_skia_tracing: false
+adpf_gpu_sf: true
+adpf_native_session_manager: true
+adpf_use_fmq_channel: true
+correct_virtual_display_power_state: true
+graphite_renderengine_preview_rollout: false
+increase_missed_frame_jank_threshold: false
+monitor_buffer_fences: false
+refresh_rate_overlay_on_external_display: false
+vsync_predictor_recovery: false
+add_sf_skipped_frames_to_trace: true
+adpf_fmq_sf: true
+allow_n_vsyncs_in_targeter: true
+arr_setframerate_gte_enum: true
+begone_bright_hlg: true
+cache_when_source_crop_layer_only_moved: false
+commit_not_composited: true
+connected_display_hdr: true
+correct_dpi_with_display_size: true
+deprecate_frame_tracker: false
+deprecate_vsync_sf: false
+detached_mirror: true
+disable_synthetic_vsync_for_performance: true
+display_config_error_hal: true
+display_protected: true
+dont_skip_on_early_ro: true
+enable_fro_dependent_features: true
+enable_layer_command_batching: true
+enable_small_area_detection: true
+filter_frames_before_trace_starts: true
+flush_buffer_slots_to_uncache: true
+force_compile_graphite_renderengine: false
+fp16_client_target: false
+frame_rate_category_mrr: false
+game_default_frame_rate: true
+graphite_renderengine: false
+hdcp_level_hal: true
+hdcp_negotiation: false
+idle_screen_refresh_rate_timeout: true
+latch_unsignaled_with_auto_refresh_changed: true
+local_tonemap_screenshots: true
+misc1: true
+no_vsyncs_on_screen_off: false
+override_trusted_overlay: true
+protected_if_client: true
+reject_dupe_layerstacks: true
+renderable_buffer_usage: false
+restore_blur_step: true
+skip_invisible_windows_in_input: false
+stable_edid_ids: false
+synced_resolution_switch: false
+trace_frame_rate_override: true
+true_hdr_screenshots: true
+use_known_refresh_rate_for_fps_consistency: false
+vrr_bugfix_24q4: true
+vrr_bugfix_dropped_frame: true
+vrr_config: true
+vulkan_renderengine: false
+window_blur_kawase2: false
+TimeStats miniDump:
+Number of layers currently being tracked is 0
+Number of layers in the stats pool is 0

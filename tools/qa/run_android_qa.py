@@ -350,6 +350,7 @@ def main() -> int:
     ap.add_argument("--package", default="com.umutyasar.lag.stage046qa")
     ap.add_argument("--serial", default="emulator-5554")
     ap.add_argument("--duration", type=int, default=600)
+    ap.add_argument("--background-interval", type=int, default=90, help="seconds between lifecycle background/foreground cycles; set 0 for uninterrupted performance runs")
     ap.add_argument("--matrix", action="store_true", help="run 480 real ADB touchscreen attacks before endurance")
     ap.add_argument("--matrix-limit", type=int, default=480, help="short calibration count; release QA uses all 480")
     ap.add_argument("--out", type=Path, default=Path("REVIEW/stage_04_6"))
@@ -461,7 +462,7 @@ def main() -> int:
         summary = adb(args.serial,"shell","run-as",args.package,"true",check=False)
         _ = summary
     started = time.time()
-    next_background = started + 90
+    next_background = started + args.background_interval if args.background_interval > 0 else float("inf")
     next_video = started + 15
     video_process = None
     video_remote = ""
@@ -475,12 +476,12 @@ def main() -> int:
         idle_sample_written = False
         while time.time() - started < args.duration:
             now = time.time()
-            if now >= next_background:
+            if args.background_interval > 0 and now >= next_background:
                 adb(args.serial, "shell", "input", "keyevent", "KEYCODE_HOME")
                 time.sleep(2)
                 adb(args.serial, "shell", "am", "start", "-n", f"{args.package}/com.godot.game.GodotAppLauncher")
                 wait_game(args.serial, args.package, 30)
-                next_background = now + 90
+                next_background = now + args.background_interval
             ensure_game_foreground(args.serial, args.package)
             if now >= next_video and video_process is None:
                 video_remote = "/sdcard/stage046_%d.mp4" % iteration
@@ -532,10 +533,9 @@ def main() -> int:
         try: video_process.wait(timeout=35)
         except subprocess.TimeoutExpired: video_process.terminate()
         adb(args.serial, "pull", video_remote, str(args.out / "endurance_sample.mp4"), check=False)
-    # Export Godot's QA metric stream from the debuggable package sandbox.
-    found = adb(args.serial, "shell", "run-as", args.package, "sh", "-c", "find files -name qa_stage046_metrics.csv -print", check=False).strip().splitlines()
-    if found:
-        metric_data = adb(args.serial, "shell", "run-as", args.package, "cat", found[-1], check=False)
+    # Read fixed user:// paths; recursive find can accidentally select saves or stale test files.
+    metric_data = adb(args.serial, "exec-out", "run-as", args.package, "cat", "files/qa_stage046_metrics.csv", check=False)
+    if metric_data.startswith("elapsed_s,fps,"):
         (args.out / "GODOT_RUNTIME_METRICS.csv").write_text(metric_data)
         metric_rows = list(csv.DictReader(metric_data.splitlines()))
         valid = []
@@ -562,6 +562,25 @@ def main() -> int:
                 after_points = enemy_tap_points(cv2.imread(str(args.out / "idle_after.png")))
                 idle_pass = before_points == after_points
                 (args.out / "IDLE_TEST.json").write_text(__import__("json").dumps({"duration_seconds":60,"before_enemy_points":before_points,"after_enemy_points":after_points,"pass":idle_pass},indent=2))
+    frame_data = adb(args.serial, "exec-out", "run-as", args.package, "cat", "files/qa_stage048_frame_times.csv", check=False)
+    if frame_data.startswith("elapsed_s,frame_time_ms,"):
+        frame_path = args.out / "GODOT_FRAME_TIMES.csv"
+        frame_path.write_text(frame_data)
+        frame_rows = list(csv.DictReader(frame_data.splitlines()))
+        frame_ms = []
+        for row in frame_rows:
+            try:
+                value = float(row["frame_time_ms"])
+                if 0.0 < value < 1000.0: frame_ms.append(value)
+            except (KeyError, ValueError):
+                continue
+        if frame_ms:
+            with (args.out / "ANDROID_PERF.csv").open("a", newline="") as perf_file:
+                perf_writer = csv.writer(perf_file)
+                perf_writer.writerow(["frame_time_mean", round(float(np.mean(frame_ms)), 4), "ms", len(frame_ms)])
+                perf_writer.writerow(["frame_time_p95", round(float(np.percentile(frame_ms, 95)), 4), "ms", len(frame_ms)])
+                perf_writer.writerow(["frame_time_p99", round(float(np.percentile(frame_ms, 99)), 4), "ms", len(frame_ms)])
+                perf_writer.writerow(["frame_time_max", round(float(max(frame_ms)), 4), "ms", len(frame_ms)])
     mem = adb(args.serial, "shell", "dumpsys", "meminfo", args.package, check=False)
     (args.out / "ANDROID_MEMINFO.txt").write_text(mem)
     (args.out / "ANDROID_TOP.txt").write_text(adb(args.serial, "shell", "top", "-b", "-n", "1", check=False))

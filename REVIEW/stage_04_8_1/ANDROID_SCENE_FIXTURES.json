@@ -1,0 +1,149 @@
+{
+  "small_room": {
+    "camera_columns": 10.0,
+    "cell": [
+      30,
+      6
+    ],
+    "position": [
+      976.0,
+      208.0
+    ],
+    "room_bounds": [
+      28,
+      4,
+      5,
+      5
+    ],
+    "room_index": 1,
+    "scene": "small_room"
+  },
+  "normal_room": {
+    "camera_columns": 10.0,
+    "cell": [
+      79,
+      32
+    ],
+    "position": [
+      2544.0,
+      1040.0
+    ],
+    "room_bounds": [
+      76,
+      28,
+      7,
+      8
+    ],
+    "room_index": 6,
+    "scene": "normal_room"
+  },
+  "large_room": {
+    "camera_columns": 10.0,
+    "cell": [
+      60,
+      60
+    ],
+    "position": [
+      1936.0,
+      1936.0
+    ],
+    "room_bounds": [
+      52,
+      52,
+      16,
+      16
+    ],
+    "room_index": 9,
+    "scene": "large_room"
+  },
+  "narrow_corridor": {
+    "camera_columns": 10.0,
+    "cell": [
+      18,
+      6
+    ],
+    "corridor_from": [
+      7,
+      7
+    ],
+    "corridor_to": [
+      30,
+      6
+    ],
+    "corridor_width": 1,
+    "position": [
+      592.0,
+      208.0
+    ],
+    "scene": "narrow_corridor"
+  },
+  "wide_corridor": {
+    "camera_columns": 10.0,
+    "cell": [
+      42,
+      6
+    ],
+    "corridor_from": [
+      30,
+      6
+    ],
+    "corridor_to": [
+      54,
+      7
+    ],
+    "corridor_width": 3,
+    "position": [
+      1360.0,
+      208.0
+    ],
+    "scene": "wide_corridor"
+  },
+  "enemy_room": {
+    "camera_columns": 10.0,
+    "cell": [
+      7,
+      33
+    ],
+    "enemy_position": [
+      304.0,
+      1072.0
+    ],
+    "position": [
+      240.0,
+      1072.0
+    ],
+    "scene": "enemy_room"
+  },
+  "item_room": {
+    "camera_columns": 10.0,
+    "cell": [
+      9,
+      33
+    ],
+    "item_cell": [
+      11,
+      33
+    ],
+    "position": [
+      304.0,
+      1072.0
+    ],
+    "scene": "item_room"
+  },
+  "stairs_room": {
+    "camera_columns": 10.0,
+    "cell": [
+      81,
+      84
+    ],
+    "position": [
+      2608.0,
+      2704.0
+    ],
+    "scene": "stairs_room",
+    "stairs": [
+      2672.0,
+      2704.0
+    ]
+  }
+}

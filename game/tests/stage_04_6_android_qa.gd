@@ -16,6 +16,9 @@ var perf_elapsed := 0.0
 var metrics_elapsed := 0.0
 var combat_trace_elapsed := 0.0
 var metrics_file: FileAccess
+var frame_times_file: FileAccess
+var last_frame_tick_usec := 0
+var frame_timing_buffer := PackedStringArray()
 var selected_weapon := "YUMRUK"
 var selected_direction := "e"
 var qa_start_position := Vector2.ZERO
@@ -42,6 +45,9 @@ const DIRECTION_VECTORS := {"n":Vector2.UP,"ne":Vector2(1,-1),"e":Vector2.RIGHT,
 func _exit_tree() -> void:
 	if metrics_file != null:
 		metrics_file.close()
+	if frame_times_file != null:
+		_flush_frame_times()
+		frame_times_file.close()
 	qa_control_server.stop()
 	if qa_control_peer != null: qa_control_peer.disconnect_from_host()
 	if get_tree().root.has_meta("stage_46_qa_node"): get_tree().root.remove_meta("stage_46_qa_node")
@@ -51,9 +57,9 @@ func _ready() -> void:
 		get_tree().root.set_meta("stage_46_qa", true)
 		get_tree().root.set_meta("stage_46_qa_node", self)
 		Engine.time_scale = 2.0
-		metrics_file = FileAccess.open("user://qa_stage046_metrics.csv", FileAccess.WRITE)
-		if metrics_file != null:
-			metrics_file.store_line("elapsed_s,fps,process_ms,physics_ms,nodes,objects,draw_calls,render_objects,texture_mib,static_mib,target_distance,target_health,event,event_elapsed_ms")
+		metrics_file = _open_qa_metrics_file("user://qa_stage046_metrics.csv", "elapsed_s,fps,process_ms,physics_ms,nodes,objects,draw_calls,render_objects,texture_mib,static_mib,target_distance,target_health,event,event_elapsed_ms")
+		frame_times_file = _open_qa_metrics_file("user://qa_stage048_frame_times.csv", "elapsed_s,frame_time_ms,engine_fps,process_ms")
+		last_frame_tick_usec = Time.get_ticks_usec()
 	game = MAIN_SCENE.instantiate()
 	add_child(game)
 	await get_tree().process_frame
@@ -69,6 +75,11 @@ func _ready() -> void:
 	qa_event_started_msec = Time.get_ticks_msec()
 
 func _process(delta: float) -> void:
+	var frame_tick_usec := Time.get_ticks_usec()
+	if last_frame_tick_usec > 0:
+		var frame_time_ms := float(frame_tick_usec - last_frame_tick_usec) / 1000.0
+		frame_timing_buffer.append("%.3f,%.4f,%d,%.4f" % [float(frame_tick_usec) / 1000000.0, frame_time_ms, Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+	last_frame_tick_usec = frame_tick_usec
 	_poll_qa_control()
 	combat_trace_elapsed += delta
 	if combat_trace_elapsed >= 0.1 and OS.is_debug_build() and is_instance_valid(game):
@@ -82,6 +93,7 @@ func _process(delta: float) -> void:
 		if metrics_elapsed >= 1.0:
 			metrics_elapsed = 0.0
 			_write_metrics()
+			_flush_frame_times()
 		return
 	perf_elapsed = 0.0
 	var fps := Engine.get_frames_per_second()
@@ -95,6 +107,20 @@ func _process(delta: float) -> void:
 	if metrics_elapsed >= 1.0:
 		metrics_elapsed = 0.0
 		_write_metrics()
+		_flush_frame_times()
+
+func _flush_frame_times() -> void:
+	if frame_times_file == null or frame_timing_buffer.is_empty(): return
+	frame_times_file.store_line("\n".join(frame_timing_buffer))
+	frame_times_file.flush()
+	frame_timing_buffer.clear()
+
+func _open_qa_metrics_file(path: String, header: String) -> FileAccess:
+	var file := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
+	if file == null: return null
+	if file.get_length() == 0: file.store_line(header)
+	else: file.seek_end()
+	return file
 
 func _write_metrics() -> void:
 	if metrics_file == null or not is_instance_valid(game): return
@@ -411,6 +437,25 @@ func _poll_qa_control() -> void:
 		else:
 			match str(request.get("command", "")):
 				"status": response = _qa_status()
+				"capture_scene": response = _prepare_scene_capture(str(request.get("name", "")))
+				"pose": response = _prepare_pose(str(request.get("name", "")))
+				"set_zoom":
+					game._apply_camera_columns(float(request.get("columns",10.0)),true)
+					response = {"ok":true,"camera_columns":game._current_camera_columns(),"camera_setting":float(GameState.settings.get("camera_columns",10.0))}
+				"spawn_video_item":
+					var player_cell: Vector2i = game.dungeon.world_to_cell(game.player.global_position)
+					var item_cell: Vector2i = player_cell + Vector2i(int(request.get("dx",1)),int(request.get("dy",0)))
+					if not game.dungeon.floors.has(item_cell): item_cell = player_cell + Vector2i(0,1)
+					var item_world: Vector2 = game.dungeon.cell_to_world_center(item_cell)
+					game.call("_spawn_pickup", {"definition_id":"moonlight_sword","loot_id":"QA_VIDEO_LOOT_%d" % Time.get_ticks_msec(),"position":_vec(item_world),"collected":false})
+					response = {"ok":true,"cell":[item_cell.x,item_cell.y],"position":_vec(item_world),"project":_project_world(item_world)}
+				"walkable_neighbors":
+					var origin_cell: Vector2i = game.dungeon.world_to_cell(game.player.global_position)
+					var neighbors: Array[Dictionary] = []
+					for step: Vector2i in [Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i(1,-1),Vector2i(1,1),Vector2i(-1,1),Vector2i(-1,-1)]:
+						var destination_cell: Vector2i = origin_cell + step
+						if game.dungeon.can_step_between_cells(origin_cell,destination_cell): neighbors.append({"cell":[destination_cell.x,destination_cell.y],"world":_vec(game.dungeon.cell_to_world_center(destination_cell))})
+					response = {"ok":true,"neighbors":neighbors}
 				"project":
 					var world := Vector2(float(request.get("x", 0.0)), float(request.get("y", 0.0)))
 					var point: Vector2 = get_viewport().get_canvas_transform() * world
@@ -842,7 +887,152 @@ func _qa_status() -> Dictionary:
 			enemies.append({"id":str(enemy.record.get("enemy_id","")),"alive":not enemy.dead,"hp":enemy.health,"position":_vec(enemy.global_position),"cell":_vec(Vector2(_world_to_cell(enemy.global_position)))})
 	var selected_id := str(game.combat_controller.selected_enemy_id) if is_instance_valid(game.combat_controller) else ""
 	var center: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position))))
-	return {"ok":true,"scenario":qa_scenario,"iteration":qa_iteration,"event":qa_event,"event_elapsed_ms":Time.get_ticks_msec()-qa_event_started_msec,"position":_vec(game.player.global_position),"cell":_vec(Vector2(_world_to_cell(game.player.global_position))),"center_error":game.player.global_position.distance_to(center),"facing":_vec(game.facing),"target_id":selected_id,"last_tapped_enemy_id":qa_last_tapped_enemy_id,"touch_count":qa_touch_count,"touch_history":qa_touch_history.duplicate(true),"attack_target":str(game.pending_attack_enemy.record.get("enemy_id","") if is_instance_valid(game.pending_attack_enemy) else ""),"animation":str(game.hero_sprite.animation),"frame":game.hero_sprite.frame,"move_dir":_vec(game.move_dir),"nav_active":game.navigation.active,"auto_walk":game.auto_walk,"attack_approach":game.attack_after_approach,"attack_active":game.attack_action_active,"turn_state":str(game.turn_manager.state),"turn_number":game.turn_manager.action_number,"pending_kind":str(game.pending_player_command.get("kind","")),"pending_enemy_id":str(game.pending_player_command.get("enemy_id","")),"player_hp":game.hp,"game_over":game.game_over,"living_save":GameState.has_living_run(),"history_count":(GameState.permanent.get("history",[]) as Array).size(),"enemies":enemies,"viewport_w":get_viewport_rect().size.x,"viewport_h":get_viewport_rect().size.y}
+	return {"ok":true,"scenario":qa_scenario,"iteration":qa_iteration,"event":qa_event,"event_elapsed_ms":Time.get_ticks_msec()-qa_event_started_msec,"position":_vec(game.player.global_position),"cell":_vec(Vector2(_world_to_cell(game.player.global_position))),"center_error":game.player.global_position.distance_to(center),"facing":_vec(game.facing),"target_id":selected_id,"last_tapped_enemy_id":qa_last_tapped_enemy_id,"touch_count":qa_touch_count,"touch_history":qa_touch_history.duplicate(true),"attack_target":str(game.pending_attack_enemy.record.get("enemy_id","") if is_instance_valid(game.pending_attack_enemy) else ""),"animation":str(game.hero_sprite.animation),"frame":game.hero_sprite.frame,"move_dir":_vec(game.move_dir),"nav_active":game.navigation.active,"auto_walk":game.auto_walk,"attack_approach":game.attack_after_approach,"attack_active":game.attack_action_active,"turn_state":str(game.turn_manager.state),"turn_number":game.turn_manager.action_number,"pending_kind":str(game.pending_player_command.get("kind","")),"pending_enemy_id":str(game.pending_player_command.get("enemy_id","")),"player_hp":game.hp,"game_over":game.game_over,"living_save":GameState.has_living_run(),"history_count":(GameState.permanent.get("history",[]) as Array).size(),"enemies":enemies,"live_pickups":game.loot_nodes.size(),"viewport_w":get_viewport_rect().size.x,"viewport_h":get_viewport_rect().size.y,"camera_columns":game._current_camera_columns(),"camera_zoom":_vec(game.game_camera.zoom),"camera_setting":float(GameState.settings.get("camera_columns",10.0))}
+
+func _prepare_scene_capture(scene_name: String) -> Dictionary:
+	print("QA_CAPTURE_BEGIN scene=" + scene_name)
+	if not is_instance_valid(game): return {"ok":false,"error":"game unavailable"}
+	if not is_instance_valid(qa_enemy_a) and is_instance_valid(target): qa_enemy_a = target
+	game.navigation.cancel_movement()
+	game.auto_walk = false
+	game.move_dir = Vector2.ZERO
+	game.combat_controller.clear_target()
+	game.paused = false
+	game.game_over = false
+	game._apply_camera_columns(10.0, false)
+	for enemy: Variant in game.enemy_nodes:
+		if is_instance_valid(enemy): enemy.visible = false; enemy.set_process(false)
+	var cell: Vector2i = game.dungeon.world_to_cell(game.player.global_position)
+	var scene_data: Dictionary = {"scene":scene_name}
+	if scene_name in ["small_room", "normal_room", "large_room"]:
+		var selected_room := -1
+		var selected_area := 0x7fffffff if scene_name == "small_room" else (-1 if scene_name == "large_room" else 0x7fffffff)
+		for i in range(game.dungeon.rooms.size()):
+			var candidate: Rect2i = game.dungeon.rooms[i]
+			var area := candidate.size.x * candidate.size.y
+			var matches := (scene_name == "small_room" and candidate.size.x <= 7 and candidate.size.y <= 7) or (scene_name == "normal_room" and candidate.size.x >= 7 and candidate.size.x <= 11 and candidate.size.y >= 7 and candidate.size.y <= 11) or (scene_name == "large_room" and candidate.size.x >= 12 and candidate.size.y >= 12)
+			if not matches: continue
+			if scene_name == "large_room" and area > selected_area or scene_name != "large_room" and area < selected_area:
+				selected_room = i
+				selected_area = area
+		if selected_room < 0: return {"ok":false,"error":"room class not generated: " + scene_name}
+		var room: Rect2i = game.dungeon.rooms[selected_room]
+		cell = room.position + room.size / 2
+		scene_data["room_index"] = selected_room
+		scene_data["room_bounds"] = [room.position.x,room.position.y,room.size.x,room.size.y]
+	elif scene_name in ["narrow_corridor", "wide_corridor"]:
+		var selected_width := 4 if scene_name == "narrow_corridor" else 0
+		var selected_corridor: Dictionary = {}
+		for corridor: Dictionary in game.dungeon.corridors:
+			var width := int(corridor.get("width", 3))
+			if scene_name == "narrow_corridor" and width < selected_width or scene_name == "wide_corridor" and width > selected_width:
+				selected_corridor = corridor
+				selected_width = width
+		if selected_corridor.is_empty(): return {"ok":false,"error":"corridor width unavailable"}
+		var from_data: Array = selected_corridor["from"]
+		var to_data: Array = selected_corridor["to"]
+		var a := Vector2i(int(from_data[0]),int(from_data[1]))
+		var b := Vector2i(int(to_data[0]),int(to_data[1]))
+		var candidates: Array[Vector2i] = []
+		if absi(b.x-a.x) >= absi(b.y-a.y):
+			candidates.append(Vector2i((a.x+b.x)/2,a.y))
+			candidates.append(Vector2i((a.x+b.x)/2,b.y))
+		else:
+			candidates.append(Vector2i(a.x,(a.y+b.y)/2))
+			candidates.append(Vector2i(b.x,(a.y+b.y)/2))
+		for candidate: Vector2i in candidates:
+			if game.dungeon.floors.has(candidate): cell = candidate; break
+		scene_data["corridor_width"] = selected_width
+		scene_data["corridor_from"] = [a.x,a.y]
+		scene_data["corridor_to"] = [b.x,b.y]
+	elif scene_name == "stairs_room":
+		cell = game.dungeon.world_to_cell(game.dungeon.stairs_position) - Vector2i(2,0)
+		scene_data["stairs"] = _vec(game.dungeon.stairs_position)
+	elif scene_name == "enemy_room":
+		var room: Rect2i = game.dungeon.rooms[3]
+		for candidate_room: Rect2i in game.dungeon.rooms:
+			if candidate_room.size.x >= 7 and candidate_room.size.x <= 11 and candidate_room.size.y >= 7 and candidate_room.size.y <= 11:
+				room = candidate_room; break
+		cell = room.position + room.size / 2 - Vector2i(2,0)
+		if is_instance_valid(qa_enemy_a):
+			var enemy_cell: Vector2i = cell + Vector2i(2,0)
+			qa_enemy_a.global_position = game.dungeon.cell_to_world_center(enemy_cell)
+			qa_enemy_a.home_position = qa_enemy_a.global_position
+			qa_enemy_a.health = 40.0
+			qa_enemy_a.record["current_health"] = 40.0
+			qa_enemy_a.record["maximum_health"] = 40.0
+			qa_enemy_a.visible = true
+			qa_enemy_a.set_process(true)
+			qa_enemy_a._sync_record()
+			game.enemy_nodes.clear(); game.enemy_nodes.append(qa_enemy_a)
+			game.turn_manager.register_enemies(game.enemy_nodes)
+			scene_data["enemy_position"] = _vec(qa_enemy_a.global_position)
+	elif scene_name == "item_room":
+		var room: Rect2i = game.dungeon.rooms[3]
+		for candidate_room: Rect2i in game.dungeon.rooms:
+			if candidate_room.size.x >= 7 and candidate_room.size.x <= 11 and candidate_room.size.y >= 7 and candidate_room.size.y <= 11:
+				room = candidate_room; break
+		cell = room.position + room.size / 2
+		var item_cell: Vector2i = cell + Vector2i(2,0)
+		game.call("_spawn_pickup", {"definition_id":"moonlight_sword","loot_id":"QA_SCENE_ITEM","position":_vec(game.dungeon.cell_to_world_center(item_cell)),"collected":false})
+		scene_data["item_cell"] = [item_cell.x,item_cell.y]
+	else:
+		return {"ok":false,"error":"unknown scene"}
+	if not game.dungeon.floors.has(cell): return {"ok":false,"error":"capture cell is not walkable: %s" % str(cell)}
+	game.player.global_position = game.dungeon.cell_to_world_center(cell)
+	game.facing = Vector2.DOWN
+	game.hero_visual_state = 0
+	game.hero_animation_controller.finish_action()
+	game._update_hero_animation()
+	game._rebuild_enemy_spatial_index()
+	if is_instance_valid(status): status.hide()
+	if is_instance_valid(perf_status): perf_status.hide()
+	if is_instance_valid(qa_control_panel): qa_control_panel.hide()
+	scene_data["cell"] = [cell.x,cell.y]
+	scene_data["position"] = _vec(game.player.global_position)
+	scene_data["camera_columns"] = game._current_camera_columns()
+	if is_instance_valid(game.game_camera): game.game_camera.force_update_scroll()
+	print("QA_CAPTURE_DONE scene=" + scene_name)
+	return {"ok":true,"capture":scene_data}
+
+func _prepare_pose(pose_name: String) -> Dictionary:
+	if not is_instance_valid(game): return {"ok":false,"error":"game unavailable"}
+	if pose_name == "idle":
+		game.navigation.cancel_movement(); game.auto_walk = false; game.move_dir = Vector2.ZERO
+		game.hero_visual_state = 0; game.hero_animation_controller.finish_action(); game._update_hero_animation()
+	elif pose_name == "walk":
+		var origin: Vector2 = game.player.global_position
+		var destination := Vector2.ZERO
+		for direction: Vector2 in [Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP]:
+			var candidate: Vector2 = origin + direction * float(game.dungeon.TILE * 3)
+			if game.dungeon.get_world_path(origin,candidate).size() >= 2:
+				destination = candidate; break
+		if destination == Vector2.ZERO: return {"ok":false,"error":"no 3-step walk route"}
+		game.auto_walk = game.navigation.request_move_to(destination)
+		game._continue_auto_walk()
+	elif pose_name == "attack":
+		if not is_instance_valid(qa_enemy_a): return {"ok":false,"error":"attack fixture missing"}
+		game.navigation.cancel_movement(); game.auto_walk = false; game.move_dir = Vector2.ZERO
+		var player_cell: Vector2i = game.dungeon.world_to_cell(game.player.global_position)
+		var enemy_cell: Vector2i = player_cell + Vector2i.RIGHT
+		var found_enemy_cell := false
+		for direction: Vector2i in [Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP,Vector2i(1,1),Vector2i(-1,1),Vector2i(1,-1),Vector2i(-1,-1)]:
+			var candidate_cell: Vector2i = player_cell + direction
+			if game.dungeon.floors.has(candidate_cell): enemy_cell = candidate_cell; found_enemy_cell = true; break
+		if not found_enemy_cell: return {"ok":false,"error":"adjacent attack tile missing"}
+		qa_enemy_a.global_position = game.dungeon.cell_to_world_center(enemy_cell)
+		qa_enemy_a.home_position = qa_enemy_a.global_position
+		qa_enemy_a.health = 80.0; qa_enemy_a.record["current_health"] = 80.0; qa_enemy_a.record["maximum_health"] = 80.0
+		qa_enemy_a.visible = true; qa_enemy_a._sync_record()
+		if not game.enemy_nodes.has(qa_enemy_a): game.enemy_nodes.append(qa_enemy_a)
+		game.combat_controller.select_target(qa_enemy_a)
+		game._attack()
+	else:
+		return {"ok":false,"error":"unknown pose"}
+	if is_instance_valid(status): status.hide()
+	if is_instance_valid(perf_status): perf_status.hide()
+	if is_instance_valid(qa_control_panel): qa_control_panel.hide()
+	return {"ok":true,"pose":pose_name,"animation":game.hero_sprite.animation,"frame":game.hero_sprite.frame,"position":_vec(game.player.global_position),"turn":game.turn_manager.action_number}
 
 func _record_touch(world_position: Vector2) -> void:
 	qa_event = "android_world_touch"

@@ -68,6 +68,7 @@ var spatial_timer := 0.0
 var enemy_spatial_buckets: Dictionary = {}
 var hud: Control
 var menu_layer: Control
+var _menu_motion_tweens: Array[Tween] = []
 var health_bar: ProgressBar
 var mana_bar: ProgressBar
 var floor_label: Label
@@ -423,6 +424,7 @@ func _show_main_menu() -> void:
         menu_layer.add_child(fog)
         if not reduced_motion:
             var drift := create_tween().set_loops()
+            _menu_motion_tweens.append(drift)
             var start_x := fog.position.x
             var drift_x := 34.0 if index == 0 else -28.0
             var duration := 13.0 + index * 5.0
@@ -441,6 +443,7 @@ func _show_main_menu() -> void:
         menu_layer.add_child(torch_glow)
         if not reduced_motion:
             var flicker := create_tween().set_loops()
+            _menu_motion_tweens.append(flicker)
             flicker.tween_property(torch_glow,"modulate:a",0.52,0.72)
             flicker.tween_property(torch_glow,"modulate:a",0.74,0.55)
     var dust := CPUParticles2D.new()
@@ -534,7 +537,7 @@ func _request_new_run() -> void:
     if GameState.has_living_run():
         _show_confirm_new_run()
     else:
-        _show_character_creation()
+        _start_run()
 
 func _show_confirm_new_run() -> void:
     _clear_modal()
@@ -544,24 +547,8 @@ func _show_confirm_new_run() -> void:
     var col := VBoxContainer.new(); col.alignment=BoxContainer.ALIGNMENT_CENTER; col.add_theme_constant_override("separation",16); box.add_child(col)
     col.add_child(_small_label("YENİ BİR YOL",22,Color(0.89,0.75,0.52)))
     var warning := _small_label("Yaşayan karakterin kaydı silinecek.\nBu karar geri alınamaz.",14,Color(0.84,0.81,0.74)); warning.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; col.add_child(warning)
-    var confirm := _make_button("KAYDI SİL VE DEVAM ET",Vector2(285,48),14); confirm.pressed.connect(func(): GameState.run_data.clear(); GameState.save_run(); _show_character_creation()); col.add_child(confirm)
+    var confirm := _make_button("KAYDI SİL VE DEVAM ET",Vector2(285,48),14); confirm.pressed.connect(func(): GameState.run_data.clear(); GameState.save_run(); _start_run()); col.add_child(confirm)
     var cancel := _make_button("VAZGEÇ",Vector2(285,44),14); cancel.pressed.connect(_show_main_menu); col.add_child(cancel)
-
-func _show_character_creation() -> void:
-    _clear_modal(); menu_layer=_modal_base(); _add_modal_backdrop()
-    var box := _modal_box(Vector2(minf(380.0,room_size.x-32.0),330),Vector2((room_size.x-minf(380.0,room_size.x-32.0))*0.5,room_size.y*0.31)); menu_layer.add_child(box)
-    box.add_theme_stylebox_override("panel",_panel_style(Color(0.018,0.026,0.029,0.95),Color(0.73,0.52,0.25,0.9)))
-    var col := VBoxContainer.new(); col.alignment=BoxContainer.ALIGNMENT_CENTER; col.add_theme_constant_override("separation",14); box.add_child(col)
-    col.add_child(_small_label("YENİ YOLCU",22,Color(0.88,0.75,0.51)))
-    col.add_child(_small_label("Adını arşive yaz.",14,Color(0.69,0.77,0.74)))
-    var name_entry := LineEdit.new(); name_entry.text="Gezgin"; name_entry.max_length=20; name_entry.placeholder_text="Yolcu adı"; name_entry.add_theme_font_override("font",MENU_FONT); name_entry.add_theme_color_override("font_color",Color(0.86,0.86,0.79)); name_entry.add_theme_stylebox_override("normal",_panel_style(Color(0.035,0.045,0.047,0.98),Color(0.55,0.45,0.3,0.9))); name_entry.custom_minimum_size=Vector2(280,48); name_entry.text_submitted.connect(func(value: String): _begin_named_run(value)); col.add_child(name_entry)
-    var begin := _make_button("YOLCULUĞA BAŞLA",Vector2(290,48),14); begin.pressed.connect(func(): _begin_named_run(name_entry.text)); col.add_child(begin)
-    var cancel := _make_button("GERİ",Vector2(290,44),14); cancel.pressed.connect(_show_main_menu); col.add_child(cancel)
-
-func _begin_named_run(name: String) -> void:
-    new_character_name=name.strip_edges()
-    if new_character_name.is_empty(): new_character_name="Gezgin"
-    _start_run()
 
 func _show_archive() -> void:
     _clear_modal(); menu_layer = _modal_base()
@@ -648,8 +635,13 @@ func _play_intro_if_needed() -> void:
     var eyes := TextureRect.new(); eyes.texture=load("res://assets/menu/intro_eyes.png"); eyes.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; eyes.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED; eyes.size=Vector2(170,48); eyes.position=Vector2((room_size.x-170)*0.5,room_size.y*0.48); eyes.modulate=Color(0.42,1.0,0.96,0.0); eyes.mouse_filter=Control.MOUSE_FILTER_IGNORE; intro.add_child(eyes)
     intro.gui_input.connect(_on_intro_input.bind(intro))
     var duration := 2.3 if bool(GameState.settings.get("reduced_motion",false)) else 3.9
-    var reveal := create_tween(); reveal.tween_interval(0.6); reveal.tween_property(eyes,"modulate:a",1.0,0.55); reveal.tween_interval(0.25); reveal.tween_property(intro,"color:a",0.0,duration-1.4); reveal.tween_callback(_finish_intro_reveal.bind(intro))
-    get_tree().create_timer(duration).timeout.connect(_dismiss_intro.bind(intro))
+    var reveal := create_tween()
+    intro.set_meta("reveal_tween", reveal)
+    reveal.tween_interval(0.6)
+    reveal.tween_property(eyes,"modulate:a",1.0,0.55)
+    reveal.tween_interval(0.25)
+    reveal.tween_property(intro,"color:a",0.0,duration-1.4)
+    reveal.tween_callback(_finish_intro_reveal.bind(intro))
 
 func _on_intro_input(event: InputEvent, intro: ColorRect) -> void:
     if event is InputEventScreenTouch and event.pressed or event is InputEventMouseButton and event.pressed:
@@ -658,11 +650,15 @@ func _on_intro_input(event: InputEvent, intro: ColorRect) -> void:
 func _dismiss_intro(intro: ColorRect) -> void:
     if not is_instance_valid(intro) or bool(intro.get_meta("dismissed",false)): return
     intro.set_meta("dismissed",true)
+    var reveal := intro.get_meta("reveal_tween") as Tween
+    if is_instance_valid(reveal) and reveal.is_running(): reveal.kill()
     GameState.set_setting("intro_seen",true)
-    var tw := create_tween(); tw.tween_property(intro,"modulate:a",0.0,0.65); tw.tween_callback(intro.queue_free); GameState.set_setting("intro_seen",true)
+    var tw := create_tween(); tw.tween_property(intro,"modulate:a",0.0,0.65); tw.tween_callback(intro.queue_free)
 
 func _finish_intro_reveal(intro: ColorRect) -> void:
-    if is_instance_valid(intro): intro.queue_free()
+    if not is_instance_valid(intro) or bool(intro.get_meta("dismissed",false)): return
+    intro.set_meta("dismissed",true)
+    intro.queue_free()
     GameState.set_setting("intro_seen",true)
 
 func _show_pause() -> void:
@@ -2167,6 +2163,10 @@ func _modal_box(dimensions: Vector2, position: Vector2) -> PanelContainer:
     return box
 
 func _clear_modal() -> void:
+    for motion_tween: Tween in _menu_motion_tweens:
+        if is_instance_valid(motion_tween) and motion_tween.is_running():
+            motion_tween.kill()
+    _menu_motion_tweens.clear()
     if is_instance_valid(menu_layer):
         var canvas: CanvasLayer = menu_layer.get_meta("canvas_layer")
         if is_instance_valid(canvas): canvas.queue_free()

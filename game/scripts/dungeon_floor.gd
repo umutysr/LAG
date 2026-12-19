@@ -3,6 +3,7 @@ class_name LAGDungeonFloor
 
 const ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
 const TILE := 32
+const BAKED_TILE := 12
 const MAP_TILES := Vector2i(100, 100)
 const CELL := 24
 var rng := RandomNumberGenerator.new()
@@ -108,26 +109,26 @@ func has_line_of_sight(from_world: Vector2, to_world: Vector2) -> bool:
 	return true
 
 func _bake_map_texture() -> void:
+	var bake_started := Time.get_ticks_msec()
 	var atlas_image := ATLAS.get_image()
 	var cell_size := 1254.0 / 8.0
 	var floor_tiles: Array[Image] = []
 	for index in range(12):
 		var atlas_cell := Vector2i(index % 6, index / 6)
-		floor_tiles.append(_extract_tile(atlas_image, atlas_cell, cell_size))
-	var wall_tile := _extract_tile(atlas_image, Vector2i(0,2), cell_size)
-	var baked := Image.create(MAP_TILES.x * TILE, MAP_TILES.y * TILE, false, Image.FORMAT_RGBA8)
+		floor_tiles.append(_extract_tile(atlas_image, atlas_cell, cell_size, BAKED_TILE))
+	var wall_tile := _extract_tile(atlas_image, Vector2i(0,2), cell_size, BAKED_TILE)
+	var baked := Image.create(MAP_TILES.x * BAKED_TILE, MAP_TILES.y * BAKED_TILE, false, Image.FORMAT_RGBA8)
 	baked.fill(Color(0.018,0.026,0.043,1))
+	var wall_cells: Dictionary = {}
 	for key in floors:
 		var c: Vector2i = key
 		var tile_index: int = abs(c.x * 13 + c.y * 7 + seed_value) % floor_tiles.size()
-		baked.blit_rect(floor_tiles[tile_index], Rect2i(0,0,TILE,TILE), c * TILE)
-	for key in floors:
+		baked.blit_rect(floor_tiles[tile_index], Rect2i(0,0,BAKED_TILE,BAKED_TILE), c * BAKED_TILE)
+		for neighbor: Vector2i in [c + Vector2i.UP, c + Vector2i.LEFT, c + Vector2i.RIGHT, c + Vector2i.DOWN]:
+			if not _is_open(neighbor): wall_cells[neighbor] = true
+	for key in wall_cells:
 		var c: Vector2i = key
-		var pos := c * TILE
-		if not _is_open(c + Vector2i.UP): baked.blit_rect(wall_tile, Rect2i(0,0,TILE,TILE), pos + Vector2i(0,-TILE))
-		if not _is_open(c + Vector2i.LEFT): baked.blit_rect(wall_tile, Rect2i(0,0,TILE,TILE), pos + Vector2i(-TILE,0))
-		if not _is_open(c + Vector2i.RIGHT): baked.blit_rect(wall_tile, Rect2i(0,0,TILE,TILE), pos + Vector2i(TILE,0))
-		if not _is_open(c + Vector2i.DOWN): baked.blit_rect(wall_tile, Rect2i(0,0,TILE,TILE), pos + Vector2i(0,TILE))
+		baked.blit_rect(wall_tile, Rect2i(0,0,BAKED_TILE,BAKED_TILE), c * BAKED_TILE)
 	map_texture = ImageTexture.create_from_image(baked)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_navigation()
@@ -141,10 +142,10 @@ func _build_navigation() -> void:
 	navigation.default_compute_heuristic = AStarGrid2D.HEURISTIC_CHEBYSHEV
 	navigation.default_estimate_heuristic = AStarGrid2D.HEURISTIC_CHEBYSHEV
 	navigation.update()
-	for y in range(MAP_TILES.y):
-		for x in range(MAP_TILES.x):
-			var cell := Vector2i(x,y)
-			navigation.set_point_solid(cell, not _is_open(cell))
+	navigation.fill_solid_region(Rect2i(Vector2i.ZERO, MAP_TILES), true)
+	for key in floors:
+		var cell: Vector2i = key
+		navigation.set_point_solid(cell, false)
 	for trap_cell: Vector2i in trap_cells:
 		navigation.set_point_weight_scale(trap_cell, 6.0)
 
@@ -188,11 +189,11 @@ func resolve_walkable_destination(start: Vector2, destination: Vector2) -> Vecto
 	if start_cell != target_cell and navigation.get_id_path(start_cell, target_cell).is_empty(): return Vector2(-1.0, -1.0)
 	return cell_to_world_center(target_cell)
 
-func _extract_tile(source: Image, atlas_cell: Vector2i, cell_size: float) -> Image:
+func _extract_tile(source: Image, atlas_cell: Vector2i, cell_size: float, output_size: int = TILE) -> Image:
 	var origin := Vector2i(roundi(atlas_cell.x * cell_size) + 5, roundi(atlas_cell.y * cell_size) + 5)
 	var extent := Vector2i(roundi(cell_size) - 10, roundi(cell_size) - 10)
 	var tile := source.get_region(Rect2i(origin, extent))
-	tile.resize(TILE,TILE,Image.INTERPOLATE_NEAREST)
+	tile.resize(output_size,output_size,Image.INTERPOLATE_NEAREST)
 	return tile
 
 func _carve_rect(rect: Rect2i) -> void:
@@ -238,7 +239,7 @@ func map_size_pixels() -> Vector2:
 	return Vector2(MAP_TILES * TILE)
 
 func _draw() -> void:
-	if map_texture != null: draw_texture(map_texture, Vector2.ZERO)
+	if map_texture != null: draw_texture_rect(map_texture, Rect2(Vector2.ZERO,map_size_pixels()),false)
 	if stairs_position != Vector2.ZERO:
 		var base := stairs_position + Vector2(0, 8)
 		for index in range(3):

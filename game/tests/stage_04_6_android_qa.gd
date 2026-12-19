@@ -180,6 +180,7 @@ func _build_controls() -> void:
 	var lifecycle_button := Button.new(); lifecycle_button.text = "20× SAHNE"; lifecycle_button.custom_minimum_size = Vector2(82, 25); lifecycle_button.add_theme_font_size_override("font_size", 9); lifecycle_button.pressed.connect(_run_lifecycle_test); size_row.add_child(lifecycle_button)
 	var test_action_row := HBoxContainer.new(); test_action_row.add_theme_constant_override("separation", 4); rows.add_child(test_action_row)
 	var damage_test := Button.new(); damage_test.text = "QA · CANI 18'E İNDİR (ÖLÜM TESTİ)"; damage_test.custom_minimum_size = Vector2(220, 25); damage_test.size_flags_horizontal = Control.SIZE_EXPAND_FILL; damage_test.add_theme_font_size_override("font_size", 9); damage_test.pressed.connect(_set_death_test_health); test_action_row.add_child(damage_test)
+	var combat_death_test := Button.new(); combat_death_test.text = "GERÇEK DÜŞMAN ÖLÜMÜ"; combat_death_test.custom_minimum_size = Vector2(170, 25); combat_death_test.size_flags_horizontal = Control.SIZE_EXPAND_FILL; combat_death_test.add_theme_font_size_override("font_size", 9); combat_death_test.pressed.connect(_trigger_combat_death); test_action_row.add_child(combat_death_test)
 	var reset_test := Button.new(); reset_test.text = "DÜZENEĞİ SIFIRLA"; reset_test.custom_minimum_size = Vector2(180, 25); reset_test.size_flags_horizontal = Control.SIZE_EXPAND_FILL; reset_test.add_theme_font_size_override("font_size", 9); reset_test.pressed.connect(_reset_fixture); test_action_row.add_child(reset_test)
 	status = Label.new(); status.position = Vector2(14, 284); status.size = Vector2(450, 22); status.text = "QA DÜZENEĞİ · Düşmana dokun, test silahını üstten seç"; status.add_theme_font_size_override("font_size", 10); status.add_theme_color_override("font_color", Color(0.92,0.78,0.48)); layer.add_child(status)
 	perf_status = Label.new(); perf_status.position = Vector2(14, 304); perf_status.size = Vector2(450, 18); perf_status.add_theme_font_size_override("font_size", 8); perf_status.add_theme_color_override("font_color", Color(0.58,0.75,0.78)); layer.add_child(perf_status)
@@ -220,6 +221,34 @@ func _reset_fixture() -> void:
 func _set_death_test_health() -> void:
 	game.call("_on_health_changed", 18.0, Vector2.LEFT)
 	status.text = "QA · Can 18 · sıradaki düşman hamlesi gerçek ölüm animasyonunu doğrular"
+
+func _trigger_combat_death() -> void:
+	if not is_instance_valid(target): return
+	qa_control_panel.visible = false
+	status.visible = false
+	perf_status.visible = false
+	var death_spot := Vector2.ZERO
+	for direction: Vector2 in [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var candidate: Vector2 = game.player.global_position + direction.normalized() * float(game.dungeon.TILE)
+		if game.dungeon.is_world_position_walkable(game.dungeon.to_local(candidate)) and game.dungeon.has_line_of_sight(game.dungeon.to_local(game.player.global_position), game.dungeon.to_local(candidate)):
+			death_spot = candidate
+			break
+	if death_spot == Vector2.ZERO:
+		status.text = "QA · Komşu geçerli hücre bulunamadı"
+		return
+	target.global_position = death_spot
+	target.home_position = death_spot
+	target.detection_range = 180.0
+	target.attack_range = 78.0
+	target.damage = 35.0
+	target.telegraph_turns = 1
+	target.windup = 1.0
+	target.state = DungeonEnemy.State.ATTACK
+	target.set_process(true)
+	game.call("_rebuild_enemy_spatial_index")
+	game.call("_on_health_changed", 18.0, Vector2.LEFT)
+	game.call("_wait_turn")
+	status.text = "QA · Gerçek düşman saldırısı ve ölüm akışı başladı"
 
 func _set_size(value: float) -> void:
 	game.hero_sprite.scale = Vector2.ONE * value
@@ -418,6 +447,32 @@ func _poll_qa_control() -> void:
 						game._attack()
 					var point := _project_world(target.global_position)
 					response = {"ok":true,"direction":direction,"target":_vec(target.global_position),"project_target":point,"player":_vec(game.player.global_position),"range":float(game.combat_controller.current_profile().get("range",32.0)),"animation":game.hero_sprite.animation}
+				"death_combat":
+					if is_instance_valid(target):
+						var death_spot := Vector2.ZERO
+						for direction: Vector2 in [Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP,Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]:
+							var candidate: Vector2 = game.player.global_position + direction.normalized() * float(game.dungeon.TILE)
+							if game.dungeon.is_world_position_walkable(game.dungeon.to_local(candidate)) and game.dungeon.has_line_of_sight(game.dungeon.to_local(game.player.global_position),game.dungeon.to_local(candidate)):
+								death_spot = candidate
+								break
+						if death_spot != Vector2.ZERO:
+							target.global_position = death_spot
+							target.home_position = death_spot
+							target.detection_range = 180.0
+							target.attack_range = 78.0
+							target.damage = 35.0
+							target.telegraph_turns = 1
+							target.windup = 1.0
+							target.state = DungeonEnemy.State.ATTACK
+							target.set_process(true)
+							game.call("_rebuild_enemy_spatial_index")
+							game.call("_on_health_changed",18.0,Vector2.LEFT)
+							game.call("_wait_turn")
+							response = {"ok":true,"method":"enemy_turn_damage","target":_vec(death_spot),"prepared_health":game.hp}
+						else:
+							response = {"ok":false,"error":"no adjacent walkable combat cell"}
+					else:
+						response = {"ok":false,"error":"combat target unavailable"}
 				"dash":
 					var direction := str(request.get("direction", "e"))
 					game.facing = DIRECTION_VECTORS.get(direction, Vector2.RIGHT).normalized()
@@ -787,7 +842,7 @@ func _qa_status() -> Dictionary:
 			enemies.append({"id":str(enemy.record.get("enemy_id","")),"alive":not enemy.dead,"hp":enemy.health,"position":_vec(enemy.global_position),"cell":_vec(Vector2(_world_to_cell(enemy.global_position)))})
 	var selected_id := str(game.combat_controller.selected_enemy_id) if is_instance_valid(game.combat_controller) else ""
 	var center: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position))))
-	return {"ok":true,"scenario":qa_scenario,"iteration":qa_iteration,"event":qa_event,"event_elapsed_ms":Time.get_ticks_msec()-qa_event_started_msec,"position":_vec(game.player.global_position),"cell":_vec(Vector2(_world_to_cell(game.player.global_position))),"center_error":game.player.global_position.distance_to(center),"facing":_vec(game.facing),"target_id":selected_id,"last_tapped_enemy_id":qa_last_tapped_enemy_id,"touch_count":qa_touch_count,"touch_history":qa_touch_history.duplicate(true),"attack_target":str(game.pending_attack_enemy.record.get("enemy_id","") if is_instance_valid(game.pending_attack_enemy) else ""),"animation":str(game.hero_sprite.animation),"frame":game.hero_sprite.frame,"move_dir":_vec(game.move_dir),"nav_active":game.navigation.active,"auto_walk":game.auto_walk,"attack_approach":game.attack_after_approach,"attack_active":game.attack_action_active,"turn_state":str(game.turn_manager.state),"turn_number":game.turn_manager.action_number,"pending_kind":str(game.pending_player_command.get("kind","")),"pending_enemy_id":str(game.pending_player_command.get("enemy_id","")),"player_hp":game.hp,"enemies":enemies,"viewport_w":get_viewport_rect().size.x,"viewport_h":get_viewport_rect().size.y}
+	return {"ok":true,"scenario":qa_scenario,"iteration":qa_iteration,"event":qa_event,"event_elapsed_ms":Time.get_ticks_msec()-qa_event_started_msec,"position":_vec(game.player.global_position),"cell":_vec(Vector2(_world_to_cell(game.player.global_position))),"center_error":game.player.global_position.distance_to(center),"facing":_vec(game.facing),"target_id":selected_id,"last_tapped_enemy_id":qa_last_tapped_enemy_id,"touch_count":qa_touch_count,"touch_history":qa_touch_history.duplicate(true),"attack_target":str(game.pending_attack_enemy.record.get("enemy_id","") if is_instance_valid(game.pending_attack_enemy) else ""),"animation":str(game.hero_sprite.animation),"frame":game.hero_sprite.frame,"move_dir":_vec(game.move_dir),"nav_active":game.navigation.active,"auto_walk":game.auto_walk,"attack_approach":game.attack_after_approach,"attack_active":game.attack_action_active,"turn_state":str(game.turn_manager.state),"turn_number":game.turn_manager.action_number,"pending_kind":str(game.pending_player_command.get("kind","")),"pending_enemy_id":str(game.pending_player_command.get("enemy_id","")),"player_hp":game.hp,"game_over":game.game_over,"living_save":GameState.has_living_run(),"history_count":(GameState.permanent.get("history",[]) as Array).size(),"enemies":enemies,"viewport_w":get_viewport_rect().size.x,"viewport_h":get_viewport_rect().size.y}
 
 func _record_touch(world_position: Vector2) -> void:
 	qa_event = "android_world_touch"

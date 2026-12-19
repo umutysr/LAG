@@ -8,11 +8,14 @@ const HERO_TEXTURE := preload("res://assets/characters/player/hero_v3/hero_portr
 const MENU_TEXTURE := preload("res://assets/menu/dungeon_menu.png")
 const MENU_HERO_TEXTURE := preload("res://assets/menu/menu_hero.png")
 const FALLEN_CLOAK_TEXTURE := preload("res://assets/menu/fallen_cloak.png")
+const MENU_CHAIN_LEFT := preload("res://assets/menu/menu_chains_left.png")
+const MENU_CHAIN_RIGHT := preload("res://assets/menu/menu_chains_right.png")
 const MENU_FONT := preload("res://assets/fonts/NotoSerif.ttf")
 const CINZEL_FONT := preload("res://assets/fonts/Cinzel.ttf")
 const MENU_THEME := preload("res://assets/audio/menu/main_theme.ogg")
 const DEATH_THEME := preload("res://assets/audio/menu/death_theme.ogg")
 const MENU_AMBIENCE := preload("res://assets/audio/menu/menu_ambience.ogg")
+const AWAKENING_BREATH := preload("res://assets/audio/menu/awakening_breath.wav")
 const HERO_ANIMATION_CONTROLLER := preload("res://scripts/core/hero_animation_controller.gd")
 const HERO_VISUAL_PROFILE := preload("res://scripts/core/hero_visual_profile.gd")
 const EQUIPMENT_ATTACHMENT := preload("res://scripts/core/equipment_attachment.gd")
@@ -70,6 +73,9 @@ var enemy_spatial_buckets: Dictionary = {}
 var hud: Control
 var menu_layer: Control
 var _menu_motion_tweens: Array[Tween] = []
+var _menu_transition_locked := false
+var _transition_canvas: CanvasLayer
+var _menu_transition_id := 0
 var health_bar: ProgressBar
 var mana_bar: ProgressBar
 var floor_label: Label
@@ -182,7 +188,7 @@ func _build_world() -> void:
     menu_backdrop.modulate = Color(0.65,0.7,0.75,1)
     game_backdrop_layer.add_child(menu_backdrop)
     dungeon = FLOOR_SCRIPT.new() as LAGDungeonFloor
-    dungeon.generate(1)
+    dungeon.generate(1,false)
     dungeon.z_index = -10
     add_child(dungeon)
     _build_dungeon_lights()
@@ -398,6 +404,7 @@ func _show_main_menu() -> void:
     _clear_modal()
     menu_layer = _modal_base()
     var bg := TextureRect.new()
+    bg.name = "MenuBackground"
     var in_memorial_state: bool = not GameState.has_living_run() and not (GameState.permanent.get("history", []) as Array).is_empty()
     bg.texture = MENU_TEXTURE
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -411,6 +418,7 @@ func _show_main_menu() -> void:
     veil.color = Color(0.008,0.015,0.023,0.30 if in_memorial_state else 0.10)
     veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var reduced_motion := bool(GameState.settings.get("reduced_motion",false))
+    _add_menu_chains(reduced_motion)
     var fog_texture := load("res://assets/menu/menu_fog.png") as Texture2D
     for index in 2:
         var fog := TextureRect.new()
@@ -562,6 +570,39 @@ func _add_primary_frame(position: Vector2, dimensions: Vector2) -> void:
     inset.default_color = Color(0.85,0.59,0.28,0.46)
     inset.position = position
     menu_layer.add_child(inset)
+    var highlight := Line2D.new()
+    highlight.points = PackedVector2Array([Vector2(18,1.5),Vector2(width-18,1.5)])
+    highlight.width = 0.8
+    highlight.default_color = Color(1.0,0.83,0.53,0.62)
+    highlight.position = position
+    menu_layer.add_child(highlight)
+    for side in 2:
+        var engraving := Line2D.new()
+        var engraving_points := PackedVector2Array()
+        var x_sign := 1.0 if side == 0 else -1.0
+        var anchor_x := 25.0 if side == 0 else width-25.0
+        for point_index in 13:
+            var angle := TAU * float(point_index) / 12.0
+            var p := Vector2(cos(angle) * 7.0 * x_sign, sin(angle) * 3.0)
+            engraving_points.append(Vector2(anchor_x + p.x, height * 0.5 + p.y))
+        engraving.points = engraving_points
+        engraving.width = 0.75
+        engraving.default_color = Color(0.92,0.65,0.31,0.72)
+        engraving.position = position
+        menu_layer.add_child(engraving)
+    var metal_grain := Line2D.new()
+    metal_grain.position = position + Vector2(40, height * 0.73)
+    metal_grain.width = 0.45
+    metal_grain.default_color = Color(0.85,0.62,0.34,0.22)
+    var grain_points := PackedVector2Array()
+    var random := RandomNumberGenerator.new()
+    random.seed = 4701
+    for index in 22:
+        var gx := 8.0 + float(index) * (width - 96.0) / 21.0
+        var gy := random.randf_range(-3.5,3.5)
+        grain_points.append(Vector2(gx,gy))
+    metal_grain.points = grain_points
+    menu_layer.add_child(metal_grain)
 
 func _add_menu_diamond(x: float, y: float) -> void:
     var ornament := Polygon2D.new()
@@ -578,11 +619,42 @@ func _add_menu_diamond(x: float, y: float) -> void:
 func _add_menu_divider(y: float) -> void:
     var line := ColorRect.new()
     line.position = Vector2(room_size.x * 0.31,y)
-    line.size = Vector2(room_size.x * 0.38,1.2)
-    line.color = Color(0.76,0.49,0.21,0.9)
+    line.size = Vector2(room_size.x * 0.34,0.8)
+    line.position.x = room_size.x * 0.33
+    line.color = Color(0.76,0.49,0.21,0.78)
     line.mouse_filter = Control.MOUSE_FILTER_IGNORE
     menu_layer.add_child(line)
     _add_menu_diamond(room_size.x * 0.5,y + 0.6)
+
+func _add_menu_chains(reduced_motion: bool) -> void:
+    var source_size := Vector2(992.0,1586.0)
+    var factor := maxf(room_size.x / source_size.x, room_size.y / source_size.y)
+    var crop_offset := (room_size - source_size * factor) * 0.5
+    var left := _make_hanging_chain("ForegroundChainLeft",MENU_CHAIN_LEFT,Vector2(crop_offset.x,crop_offset.y),Vector2(factor,factor))
+    menu_layer.add_child(left)
+    var right_x := 880.0
+    var right := _make_hanging_chain("ForegroundChainRight",MENU_CHAIN_RIGHT,Vector2(crop_offset.x + right_x * factor,crop_offset.y),Vector2(factor,factor))
+    menu_layer.add_child(right)
+    if reduced_motion: return
+    _animate_chain_sway(left,-0.018,0.014,0.7,6.3)
+    _animate_chain_sway(right,0.014,-0.017,3.1,7.8)
+
+func _make_hanging_chain(node_name: String, texture: Texture2D, anchor: Vector2, stretch: Vector2) -> Sprite2D:
+    var chain := Sprite2D.new()
+    chain.name = node_name
+    chain.texture = texture
+    chain.centered = false
+    chain.position = anchor
+    chain.scale = stretch
+    chain.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+    return chain
+
+func _animate_chain_sway(chain: Sprite2D, first_angle: float, second_angle: float, delay: float, duration: float) -> void:
+    var sway := create_tween().set_loops()
+    _menu_motion_tweens.append(sway)
+    sway.tween_interval(delay)
+    sway.tween_property(chain,"rotation",first_angle,duration * 0.48).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    sway.tween_property(chain,"rotation",second_angle,duration * 0.52).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _add_water_ripples(reduced_motion: bool) -> void:
     if reduced_motion: return
@@ -795,9 +867,29 @@ func _show_settings() -> void:
     _add_toggle_setting(col,"Kamera sarsıntısı","camera_shake")
     _add_toggle_setting(col,"Açılışı geç","skip_intro")
     _add_toggle_setting(col,"Hareket azaltma","reduced_motion")
-    var quality := OptionButton.new(); quality.add_item("Grafik: Düşük"); quality.add_item("Grafik: Yüksek"); quality.select(int(GameState.settings.get("quality",1))); quality.item_selected.connect(func(value: int): GameState.set_setting("quality",value); _apply_graphics_quality()); col.add_child(quality)
-    var fps := OptionButton.new(); fps.add_item("Kare sınırı: 30 FPS"); fps.add_item("Kare sınırı: 60 FPS"); fps.select(1 if int(GameState.settings.get("fps_limit",60)) >= 60 else 0); fps.item_selected.connect(func(value: int): GameState.set_setting("fps_limit",30 if value==0 else 60); _apply_frame_limit()); col.add_child(fps)
+    var quality := _make_button(_quality_setting_label(),Vector2(300,42),13)
+    quality.pressed.connect(func():
+        var next_quality := 0 if int(GameState.settings.get("quality",1)) == 1 else 1
+        GameState.set_setting("quality",next_quality)
+        _apply_graphics_quality()
+        quality.text = _quality_setting_label()
+    )
+    col.add_child(quality)
+    var fps := _make_button(_fps_setting_label(),Vector2(300,42),13)
+    fps.pressed.connect(func():
+        var next_limit := 30 if int(GameState.settings.get("fps_limit",60)) >= 60 else 60
+        GameState.set_setting("fps_limit",next_limit)
+        _apply_frame_limit()
+        fps.text = _fps_setting_label()
+    )
+    col.add_child(fps)
     var back := _make_button("GERİ",Vector2(300,42),14); back.pressed.connect(_show_main_menu); col.add_child(back)
+
+func _quality_setting_label() -> String:
+    return "Grafik: %s" % ("Yüksek" if int(GameState.settings.get("quality",1)) == 1 else "Düşük")
+
+func _fps_setting_label() -> String:
+    return "Kare sınırı: %d FPS" % int(GameState.settings.get("fps_limit",60))
 
 func _add_modal_backdrop() -> void:
     var bg := TextureRect.new()
@@ -2034,10 +2126,18 @@ func _emit_passive_event(event_id: String) -> void:
         if _start_passive_animation(id): passive_event_last_time[id] = now
 
 func _start_run(seed_value: int = -1) -> void:
+    if _menu_transition_locked: return
+    if is_instance_valid(menu_layer) and not running:
+        _begin_new_run_transition(seed_value)
+        return
+    _start_run_immediate(seed_value)
+
+func _start_run_immediate(seed_value: int = -1, preserve_menu_ambience: bool = false) -> void:
     _initialize_gameplay()
     if is_instance_valid(menu_music_player): menu_music_player.stop()
     if is_instance_valid(menu_ambience_player): menu_ambience_player.stop()
-    for ambient_layer: AudioStreamPlayer in menu_ambience_layers: ambient_layer.stop()
+    if not preserve_menu_ambience:
+        for ambient_layer: AudioStreamPlayer in menu_ambience_layers: ambient_layer.stop()
     if is_instance_valid(ambient_player): ambient_player.play()
     _clear_modal()
     navigation.cancel_movement()
@@ -2073,7 +2173,15 @@ func _start_run(seed_value: int = -1) -> void:
     _create_or_load_floor(floor_number, false)
 
 func _continue_run() -> void:
-    if not GameState.has_active_run(): return
+    if _menu_transition_locked or not GameState.has_living_run(): return
+    if is_instance_valid(menu_layer):
+        _begin_continue_transition()
+        return
+    _initialize_gameplay()
+    _continue_run_immediate()
+
+func _continue_run_immediate() -> void:
+    if not GameState.has_living_run(): return
     _initialize_gameplay()
     if is_instance_valid(menu_music_player): menu_music_player.stop()
     if is_instance_valid(menu_ambience_player): menu_ambience_player.stop()
@@ -2107,6 +2215,225 @@ func _continue_run() -> void:
     _refresh_ability_buttons()
     _create_or_load_floor(floor_number, true)
 
+func _make_transition_layer() -> Dictionary:
+    var canvas := CanvasLayer.new()
+    canvas.name = "CinematicTransitionLayer"
+    canvas.layer = 20
+    add_child(canvas)
+    var root := Control.new()
+    root.name = "CinematicTransitionInputLock"
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_STOP
+    canvas.add_child(root)
+    var underlay := ColorRect.new()
+    underlay.name = "TransitionDimming"
+    underlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    underlay.color = Color(0,0,0,0)
+    underlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(underlay)
+    var top_cover := ColorRect.new()
+    top_cover.name = "TransitionBlackout"
+    top_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    top_cover.color = Color(0,0,0,0)
+    top_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(top_cover)
+    return {"canvas":canvas,"root":root,"underlay":underlay,"top":top_cover}
+
+func _fade_menu_nodes(tween: Tween, duration: float) -> void:
+    if not is_instance_valid(menu_layer): return
+    for child: Node in menu_layer.get_children():
+        if child.name == "MenuBackground" or not child is CanvasItem: continue
+        tween.parallel().tween_property(child,"modulate:a",0.0,duration).set_trans(Tween.TRANS_SINE)
+
+func _begin_new_run_transition(seed_value: int) -> void:
+    if _menu_transition_locked: return
+    _menu_transition_locked = true
+    var nodes := _make_transition_layer()
+    _transition_canvas = nodes.canvas as CanvasLayer
+    var underlay := nodes.underlay as ColorRect
+    var top_cover := nodes.top as ColorRect
+    var tween := create_tween()
+    tween.tween_property(underlay,"color:a",0.94,0.85).set_trans(Tween.TRANS_SINE)
+    _fade_menu_nodes(tween,0.78)
+    if is_instance_valid(menu_music_player):
+        tween.parallel().tween_property(menu_music_player,"volume_db",-42.0,0.78)
+    tween.tween_interval(0.22)
+    tween.tween_callback(_play_awakening_ambience.bind(_transition_canvas))
+    tween.tween_property(top_cover,"color:a",1.0,0.35)
+    tween.tween_callback(_commit_new_run_awakening.bind(seed_value,_transition_canvas,top_cover))
+
+func _play_awakening_ambience(owner: Node) -> void:
+    if not is_instance_valid(owner): return
+    var breath := AudioStreamPlayer.new()
+    breath.name = "AwakeningBreath"
+    breath.bus = "Ambience"
+    breath.stream = AWAKENING_BREATH
+    breath.volume_db = -5.0
+    owner.add_child(breath)
+    breath.play()
+    if menu_ambience_layers.size() > 1:
+        menu_ambience_layers[1].stop()
+        menu_ambience_layers[1].play()
+    if menu_ambience_layers.size() > 2:
+        menu_ambience_layers[2].stop()
+        menu_ambience_layers[2].play()
+
+func _commit_new_run_awakening(seed_value: int, owner: CanvasLayer, black_cover: ColorRect) -> void:
+    if not is_instance_valid(owner): return
+    # Stage 11 story entry hook: after menu blackout and before the first-room wake reveal.
+    _start_run_immediate(seed_value,true)
+    if is_instance_valid(menu_music_player): menu_music_player.stop()
+    if not is_instance_valid(black_cover):
+        _finish_new_run_awakening(owner)
+        return
+    var dimming := owner.find_child("TransitionDimming",true,false) as ColorRect
+    black_cover.material = null
+    black_cover.color = Color(0.006,0.012,0.018,0.68)
+    black_cover.mouse_filter = Control.MOUSE_FILTER_STOP
+    var transition_root := owner.find_child("CinematicTransitionInputLock",true,false) as Control
+    var upper_lid := ColorRect.new()
+    upper_lid.name = "AwakeningUpperEyelid"
+    upper_lid.position = Vector2.ZERO
+    upper_lid.size = Vector2(room_size.x,room_size.y * 0.5)
+    upper_lid.color = Color(0.001,0.003,0.006,1.0)
+    upper_lid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var lower_lid := ColorRect.new()
+    lower_lid.name = "AwakeningLowerEyelid"
+    lower_lid.position = Vector2(0.0,room_size.y * 0.5)
+    lower_lid.size = Vector2(room_size.x,room_size.y * 0.5)
+    lower_lid.color = Color(0.001,0.003,0.006,1.0)
+    lower_lid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    if is_instance_valid(transition_root):
+        transition_root.add_child(upper_lid)
+        transition_root.add_child(lower_lid)
+    var wake_duration := 1.2 if bool(GameState.settings.get("reduced_motion",false)) else 2.2
+    var reveal := create_tween()
+    reveal.tween_property(black_cover,"color:a",0.0,wake_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    if is_instance_valid(transition_root):
+        reveal.parallel().tween_property(upper_lid,"position:y",-room_size.y * 0.5,wake_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+        reveal.parallel().tween_property(lower_lid,"position:y",room_size.y,wake_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    if is_instance_valid(dimming): reveal.parallel().tween_property(dimming,"color:a",0.0,wake_duration).set_trans(Tween.TRANS_SINE)
+    reveal.tween_callback(_finish_new_run_awakening.bind(owner))
+
+func _finish_new_run_awakening(owner: CanvasLayer) -> void:
+    if is_instance_valid(owner): owner.queue_free()
+    if is_instance_valid(menu_music_player): menu_music_player.stop()
+    if is_instance_valid(menu_ambience_player): menu_ambience_player.stop()
+    for ambient_layer: AudioStreamPlayer in menu_ambience_layers: ambient_layer.stop()
+    _menu_transition_locked = false
+
+func _begin_continue_transition() -> void:
+    if _menu_transition_locked or not GameState.has_living_run(): return
+    _menu_transition_locked = true
+    _menu_transition_id += 1
+    var transition_id := _menu_transition_id
+    var nodes := _make_transition_layer()
+    _transition_canvas = nodes.canvas as CanvasLayer
+    var root := nodes.root as Control
+    var underlay := nodes.underlay as ColorRect
+    var top_cover := nodes.top as ColorRect
+    var static_hero := menu_layer.find_child("CloakedHero",true,false) as CanvasItem
+    var menu_background := menu_layer.find_child("MenuBackground",true,false) as Control
+    var walker := AnimatedSprite2D.new()
+    walker.name = "StairDescentWalker"
+    walker.sprite_frames = _make_stair_descent_frames()
+    walker.centered = true
+    walker.scale = Vector2.ONE * 2.0
+    walker.position = Vector2(room_size.x*0.30,room_size.y*0.51)
+    walker.animation = "idle_se"
+    walker.speed_scale = 1.0
+    walker.play()
+    walker.modulate.a = 0.0
+    root.add_child(walker)
+    var fog := TextureRect.new()
+    fog.name = "StairDescentFog"
+    fog.texture = load("res://assets/menu/menu_fog.png") as Texture2D
+    fog.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    fog.stretch_mode = TextureRect.STRETCH_SCALE
+    fog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+    fog.position = Vector2(-room_size.x*0.18,room_size.y*0.58)
+    fog.size = Vector2(room_size.x*1.36,room_size.y*0.38)
+    fog.modulate = Color(0.18,0.79,0.82,0.0)
+    fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(fog)
+    var tween := create_tween()
+    tween.tween_property(underlay,"color:a",0.52,0.4).set_trans(Tween.TRANS_SINE)
+    _fade_menu_nodes(tween,0.4)
+    tween.parallel().tween_property(walker,"modulate:a",1.0,0.3)
+    if is_instance_valid(static_hero): tween.parallel().tween_property(static_hero,"modulate:a",0.0,0.35)
+    if is_instance_valid(menu_music_player): tween.parallel().tween_property(menu_music_player,"volume_db",-40.0,0.75)
+    tween.tween_property(walker,"position",Vector2(room_size.x*0.325,room_size.y*0.54),0.5).set_trans(Tween.TRANS_SINE)
+    tween.tween_callback(_start_stair_walking.bind(walker))
+    tween.tween_callback(_schedule_stair_footsteps.bind(_transition_canvas))
+    var stair_end := Vector2(room_size.x*0.53,room_size.y*0.77)
+    tween.tween_property(walker,"position",stair_end,2.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+    tween.parallel().tween_property(walker,"scale",Vector2.ONE*0.92,2.3).set_trans(Tween.TRANS_SINE)
+    tween.parallel().tween_property(fog,"modulate:a",0.88,2.15).set_trans(Tween.TRANS_SINE)
+    if is_instance_valid(menu_background):
+        tween.parallel().tween_property(menu_background,"position",Vector2(-2.4,-3.2),2.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    tween.tween_property(top_cover,"color:a",1.0,0.8).set_trans(Tween.TRANS_SINE)
+    tween.tween_callback(_finish_continue_transition.bind(transition_id))
+
+func _schedule_stair_footsteps(owner: Node) -> void:
+    if not is_instance_valid(owner): return
+    var footsteps := owner.create_tween()
+    var pitches: Array[float] = [0.92,0.78,0.88,0.76]
+    for index in pitches.size():
+        footsteps.tween_interval(0.28 if index == 0 else 0.56)
+        footsteps.tween_callback(_play_stair_footstep.bind(owner,pitches[index]))
+
+func _start_stair_walking(walker: AnimatedSprite2D) -> void:
+    if is_instance_valid(walker): walker.play("walk_se")
+
+func _make_stair_descent_frames() -> SpriteFrames:
+    var frames := SpriteFrames.new()
+    frames.remove_animation("default")
+    for clip: Dictionary in [
+        {"name":"idle_se","path":"res://assets/characters/player/hero_v3/atlases/idle_calm.png","fps":2.4,"loop":true},
+        {"name":"walk_se","path":"res://assets/characters/player/hero_v3/atlases/walk.png","fps":24.0,"loop":true}
+    ]:
+        var atlas := load(str(clip.path)) as Texture2D
+        if atlas == null: continue
+        frames.add_animation(str(clip.name))
+        frames.set_animation_speed(str(clip.name),float(clip.fps))
+        frames.set_animation_loop(str(clip.name),bool(clip.loop))
+        for frame_index in 12:
+            var region := AtlasTexture.new()
+            region.atlas = atlas
+            region.region = Rect2(frame_index * 96.0,3.0 * 96.0,96.0,96.0)
+            frames.add_frame(str(clip.name),region)
+    return frames
+
+func _play_stair_footstep(owner: Node, pitch: float) -> void:
+    if not is_instance_valid(owner): return
+    var step := AudioStreamPlayer.new()
+    step.name = "EchoingStairFootstep"
+    step.bus = "SFX"
+    step.stream = load("res://assets/audio/combat/impact_soft.wav") as AudioStream
+    step.volume_db = -10.0
+    step.pitch_scale = pitch
+    owner.add_child(step)
+    step.finished.connect(step.queue_free)
+    step.play()
+    var echo := AudioStreamPlayer.new()
+    echo.name = "EchoingStairFootstepReflection"
+    echo.bus = "SFX"
+    echo.stream = step.stream
+    echo.volume_db = -19.0
+    echo.pitch_scale = pitch * 0.97
+    owner.add_child(echo)
+    echo.finished.connect(echo.queue_free)
+    var echo_delay := owner.create_tween()
+    echo_delay.tween_interval(0.18)
+    echo_delay.tween_callback(echo.play)
+
+func _finish_continue_transition(transition_id: int) -> void:
+    if transition_id != _menu_transition_id or not _menu_transition_locked: return
+    _continue_run_immediate()
+    if is_instance_valid(_transition_canvas): _transition_canvas.queue_free()
+    _transition_canvas = null
+    _menu_transition_locked = false
+
 func _toggle_pause() -> void:
     if not running or game_over or not turn_manager.is_waiting(): return
     paused = not paused
@@ -2118,6 +2445,7 @@ func _toggle_pause() -> void:
     else: _clear_modal()
 
 func _end_run() -> void:
+    if game_over: return
     _drop_equipped_weapon_visual()
     pending_player_command.clear()
     manual_escape_step = false
@@ -2130,7 +2458,6 @@ func _end_run() -> void:
     GameState.finish_run()
     game_over = true
     running = false
-    if is_instance_valid(player): player.hide()
     hud.hide()
     for enemy in enemy_nodes:
         if is_instance_valid(enemy): enemy.queue_free()
@@ -2141,7 +2468,15 @@ func _end_run() -> void:
     for pickup in loot_nodes:
         if is_instance_valid(pickup): pickup.queue_free()
     loot_nodes.clear()
-    _show_death()
+    var death_reveal := create_tween()
+    death_reveal.tween_interval(0.95 if not bool(GameState.settings.get("reduced_motion",false)) else 0.35)
+    if is_instance_valid(player): death_reveal.tween_property(player,"modulate:a",0.0,0.28).set_trans(Tween.TRANS_SINE)
+    death_reveal.tween_callback(func():
+        if is_instance_valid(player):
+            player.hide()
+            player.modulate.a = 1.0
+        _show_death()
+    )
 
 func _drop_equipped_weapon_visual() -> void:
     var definition := _equipped_weapon_definition()
@@ -2195,6 +2530,7 @@ func _return_to_menu() -> void:
 func _release_gameplay() -> void:
     for node: Node in [player,dungeon,navigation,turn_manager,hud,game_backdrop_layer,game_atmosphere_layer,ambient_player,ability_sfx_player,combat_sfx_player]:
         if is_instance_valid(node): node.queue_free()
+    ability_buttons.clear()
     player=null; game_camera=null; hero_sprite=null; hero_animation_controller=null; equipment_attachment=null
     dungeon=null; navigation=null; combat_controller=null; turn_manager=null; hud=null
     game_backdrop_layer=null; game_atmosphere_layer=null; menu_backdrop=null; fog_overlay=null

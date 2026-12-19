@@ -6,7 +6,8 @@ const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const NAVIGATION_SCRIPT := preload("res://scripts/core/player_navigation.gd")
 const HERO_TEXTURE := preload("res://assets/characters/player/hero_v3/hero_portrait.png")
 const MENU_TEXTURE := preload("res://assets/menu/dungeon_menu.png")
-const DEATH_TEXTURE := preload("res://assets/menu/dungeon_death.png")
+const MENU_HERO_TEXTURE := preload("res://assets/menu/menu_hero.png")
+const FALLEN_CLOAK_TEXTURE := preload("res://assets/menu/fallen_cloak.png")
 const MENU_FONT := preload("res://assets/fonts/NotoSerif.ttf")
 const CINZEL_FONT := preload("res://assets/fonts/Cinzel.ttf")
 const MENU_THEME := preload("res://assets/audio/menu/main_theme.ogg")
@@ -398,16 +399,17 @@ func _show_main_menu() -> void:
     menu_layer = _modal_base()
     var bg := TextureRect.new()
     var in_memorial_state: bool = not GameState.has_living_run() and not (GameState.permanent.get("history", []) as Array).is_empty()
-    bg.texture = DEATH_TEXTURE if in_memorial_state else MENU_TEXTURE
+    bg.texture = MENU_TEXTURE
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-    bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
     bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
     menu_layer.add_child(bg)
     menu_layer.move_child(bg, 0)
     var veil: ColorRect = menu_layer.get_child(1) as ColorRect
-    veil.color = Color(0.008,0.015,0.023,0.32 if in_memorial_state else 0.24)
+    veil.color = Color(0.008,0.015,0.023,0.30 if in_memorial_state else 0.10)
+    veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var reduced_motion := bool(GameState.settings.get("reduced_motion",false))
     var fog_texture := load("res://assets/menu/menu_fog.png") as Texture2D
     for index in 2:
@@ -417,81 +419,36 @@ func _show_main_menu() -> void:
         fog.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
         fog.stretch_mode = TextureRect.STRETCH_SCALE
         fog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-        fog.size = Vector2(room_size.x * 1.34, room_size.y * (0.20 if index == 0 else 0.16))
-        fog.position = Vector2(-room_size.x * 0.16, room_size.y * (0.66 if index == 0 else 0.78))
-        fog.modulate = Color(0.12,0.66,0.69,0.62 if index == 0 else 0.43)
+        fog.size = Vector2(room_size.x * 1.45, room_size.y * (0.18 if index == 0 else 0.12))
+        fog.position = Vector2(-room_size.x * 0.18, room_size.y * (0.62 if index == 0 else 0.74))
+        fog.modulate = Color(0.12,0.66,0.69,0.38 if index == 0 else 0.24)
         fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
         menu_layer.add_child(fog)
         if not reduced_motion:
             var drift := create_tween().set_loops()
             _menu_motion_tweens.append(drift)
             var start_x := fog.position.x
-            var drift_x := 34.0 if index == 0 else -28.0
-            var duration := 13.0 + index * 5.0
+            var drift_x := 24.0 if index == 0 else -19.0
+            var duration := 17.0 + index * 6.0
             drift.tween_property(fog,"position:x",start_x + drift_x,duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
             drift.tween_property(fog,"position:x",start_x,duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     if not in_memorial_state:
-        var torch_glow := TextureRect.new()
-        torch_glow.name = "TorchGlow"
-        torch_glow.texture = fog_texture
-        torch_glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-        torch_glow.stretch_mode = TextureRect.STRETCH_SCALE
-        torch_glow.position = Vector2(room_size.x * 0.66,room_size.y * 0.42)
-        torch_glow.size = Vector2(room_size.x * 0.42,room_size.y * 0.18)
-        torch_glow.modulate = Color(1.0,0.42,0.13,0.70)
-        torch_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        menu_layer.add_child(torch_glow)
-        if not reduced_motion:
-            var flicker := create_tween().set_loops()
-            _menu_motion_tweens.append(flicker)
-            flicker.tween_property(torch_glow,"modulate:a",0.52,0.72)
-            flicker.tween_property(torch_glow,"modulate:a",0.74,0.55)
+        _add_menu_hero(reduced_motion)
+        _add_torch_fx(reduced_motion)
+        _add_cell_glimmers(reduced_motion)
+    else:
+        _add_memorial_cloak(reduced_motion)
     var dust := CPUParticles2D.new()
     dust.name="DustMotes"; dust.position=Vector2(room_size.x*.5,room_size.y*.76); dust.emitting=not bool(GameState.settings.get("reduced_motion",false))
-    dust.amount=8 if int(GameState.settings.get("quality",1))==0 else 20
+    dust.amount=6 if int(GameState.settings.get("quality",1))==0 else 12
     dust.lifetime=7.2; dust.preprocess=1.2; dust.direction=Vector2(-.18,-1); dust.spread=22
     dust.initial_velocity_min=2.0; dust.initial_velocity_max=8.0; dust.gravity=Vector2(-1,-1.5)
     dust.scale_amount_min=.35; dust.scale_amount_max=1.1; dust.color=Color(.72,.83,.76,.42)
     dust.emission_shape=CPUParticles2D.EMISSION_SHAPE_RECTANGLE; dust.emission_rect_extents=Vector2(room_size.x*.48,room_size.y*.12)
     dust.texture=ImageTexture.create_from_image(_soft_particle_image())
     menu_layer.add_child(dust)
-    var title := _small_label("L . A . G .", 38, Color(0.91,0.82,0.59))
-    title.add_theme_font_override("font", CINZEL_FONT)
-    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.position = Vector2(22, 54)
-    title.size = Vector2(room_size.x-44, 56)
-    menu_layer.add_child(title)
-    var subtitle := _small_label("UNUTULMUŞ DERİNLİKLER", 13, Color(0.66,0.82,0.79))
-    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    subtitle.position = Vector2(22, 109)
-    subtitle.size = Vector2(room_size.x-44, 28)
-    menu_layer.add_child(subtitle)
-    var box_height := 294.0
-    var box_y := clampf(room_size.y * 0.29, 220.0, room_size.y - box_height - 38.0)
-    var box := _modal_box(Vector2(minf(360.0, room_size.x - 40.0),box_height), Vector2((room_size.x-minf(360.0, room_size.x - 40.0))*0.5, box_y))
-    box.add_theme_stylebox_override("panel", _panel_style(Color(0.012,0.022,0.03,0.79),Color(0.73,0.52,0.25,0.82)))
-    menu_layer.add_child(box)
-    var col := VBoxContainer.new()
-    col.alignment = BoxContainer.ALIGNMENT_CENTER
-    col.add_theme_constant_override("separation", 10)
-    box.add_child(col)
-    col.add_child(_small_label("DERİNLİĞE İN", 19, Color(0.83,0.73,0.52)))
-    if GameState.has_living_run():
-        var resume := _make_button("DEVAM ET", Vector2(300,44), 15)
-        resume.pressed.connect(_continue_run)
-        col.add_child(resume)
-    var start := _make_button("YENİ OYUN", Vector2(300,44), 15)
-    start.pressed.connect(_request_new_run)
-    col.add_child(start)
-    var archive := _make_button("YASAK ARŞİV", Vector2(300,42), 14)
-    archive.pressed.connect(_show_archive)
-    col.add_child(archive)
-    var settings := _make_button("AYARLAR", Vector2(300,42), 14)
-    settings.pressed.connect(_show_settings)
-    col.add_child(settings)
-    var hint := _small_label("IŞIKLAR SÖNMEDEN ÖNCE.", 11, Color(0.61,0.71,0.69))
-    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    col.add_child(hint)
+    _add_water_ripples(reduced_motion)
+    _add_reference_menu_ui(in_memorial_state)
     if not is_instance_valid(menu_music_player):
         menu_music_player = AudioStreamPlayer.new()
         menu_music_player.name = "MenuMusic"
@@ -510,6 +467,261 @@ func _show_main_menu() -> void:
     if not menu_ambience_player.playing and float(GameState.settings.get("ambience",0.65)) > 0.001: menu_ambience_player.play()
     _ensure_menu_ambience_layers()
     _play_intro_if_needed()
+
+func _add_reference_menu_ui(in_memorial_state: bool) -> void:
+    var has_continue := GameState.has_living_run() and not in_memorial_state
+    var primary_text := "DEVAM ET" if has_continue else "YENİ OYUN"
+    var primary := _make_reference_button(primary_text, true)
+    primary.position = Vector2((room_size.x - minf(room_size.x - 48.0, 370.0)) * 0.5, room_size.y * 0.683)
+    primary.size = Vector2(minf(room_size.x - 48.0, 370.0), room_size.y * 0.067)
+    primary.add_theme_font_size_override("font_size", 27 if room_size.x >= 440 else 24)
+    primary.pressed.connect(_continue_run if has_continue else _request_new_run)
+    _add_primary_frame(primary.position,primary.size)
+    menu_layer.add_child(primary)
+    _add_menu_diamond(primary.position.x - 11.0, primary.position.y + primary.size.y * 0.5)
+    _add_menu_diamond(primary.position.x + primary.size.x + 11.0, primary.position.y + primary.size.y * 0.5)
+    var secondary_y := room_size.y * (0.772 if has_continue else 0.825)
+    var secondary: Array[Button] = []
+    if has_continue:
+        var new_game := _make_reference_button("YENİ OYUN", false)
+        new_game.pressed.connect(_request_new_run)
+        secondary.append(new_game)
+    var archive := _make_reference_button("YASAK ARŞİV", false)
+    archive.pressed.connect(_show_archive)
+    secondary.append(archive)
+    var settings := _make_reference_button("AYARLAR", false)
+    settings.pressed.connect(_show_settings)
+    secondary.append(settings)
+    var spacing := room_size.y * (0.071 if has_continue else 0.079)
+    for index in secondary.size():
+        var button := secondary[index]
+        button.position = Vector2(28.0, secondary_y + spacing * index)
+        button.size = Vector2(room_size.x - 56.0, room_size.y * 0.055)
+        button.add_theme_font_size_override("font_size", 25 if room_size.x >= 440 else 22)
+        menu_layer.add_child(button)
+        if index == 0 and not has_continue:
+            _add_menu_divider(room_size.y * 0.796)
+        elif index > 0:
+            _add_menu_divider(secondary_y + spacing * index - room_size.y * 0.009)
+
+func _make_reference_button(text: String, framed: bool) -> Button:
+    var button := Button.new()
+    button.text = text
+    button.focus_mode = Control.FOCUS_ALL
+    button.add_theme_font_override("font", MENU_FONT)
+    button.add_theme_color_override("font_color", Color(0.96,0.89,0.76))
+    button.add_theme_color_override("font_hover_color", Color(1.0,0.96,0.82))
+    button.add_theme_color_override("font_pressed_color", Color(1.0,0.78,0.38))
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color(0.012,0.018,0.019,0.0) if framed else Color(0,0,0,0)
+    normal.border_color = Color(0.72,0.47,0.20,0.96)
+    normal.set_border_width_all(0)
+    normal.set_corner_radius_all(0)
+    normal.content_margin_left = 12
+    normal.content_margin_right = 12
+    button.add_theme_stylebox_override("normal", normal)
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color(0.11,0.075,0.031,0.17) if framed else Color(0.70,0.44,0.16,0.08)
+    hover.border_color = Color(1.0,0.74,0.31,1.0)
+    button.add_theme_stylebox_override("hover", hover)
+    var pressed := hover.duplicate() as StyleBoxFlat
+    pressed.bg_color = Color(0.20,0.12,0.04,0.9) if framed else Color(0.70,0.44,0.16,0.14)
+    button.add_theme_stylebox_override("pressed", pressed)
+    button.add_theme_stylebox_override("focus", hover)
+    button.pressed.connect(_haptic_feedback)
+    return button
+
+func _add_primary_frame(position: Vector2, dimensions: Vector2) -> void:
+    var width := dimensions.x
+    var height := dimensions.y
+    var points := PackedVector2Array([
+        Vector2(14,0),Vector2(width-14,0),Vector2(width-4,4),Vector2(width,14),
+        Vector2(width,height-14),Vector2(width-4,height-4),Vector2(width-14,height),
+        Vector2(14,height),Vector2(4,height-4),Vector2(0,height-14),Vector2(0,14),Vector2(4,4)
+    ])
+    var face := Polygon2D.new()
+    face.name = "PrimaryMenuButtonFrame"
+    face.polygon = points
+    face.position = position
+    face.color = Color(0.012,0.018,0.019,0.70)
+    menu_layer.add_child(face)
+    var rim := Line2D.new()
+    rim.points = points
+    rim.closed = true
+    rim.width = 1.7
+    rim.default_color = Color(0.83,0.56,0.24,0.97)
+    rim.position = position
+    menu_layer.add_child(rim)
+    var inset := Line2D.new()
+    inset.points = PackedVector2Array([
+        Vector2(17,5),Vector2(width-17,5),Vector2(width-7,15),Vector2(width-7,height-15),
+        Vector2(width-17,height-5),Vector2(17,height-5),Vector2(7,height-15),Vector2(7,15)
+    ])
+    inset.closed = true
+    inset.width = 0.8
+    inset.default_color = Color(0.85,0.59,0.28,0.46)
+    inset.position = position
+    menu_layer.add_child(inset)
+
+func _add_menu_diamond(x: float, y: float) -> void:
+    var ornament := Polygon2D.new()
+    ornament.polygon = PackedVector2Array([Vector2(0,-11),Vector2(11,0),Vector2(0,11),Vector2(-11,0)])
+    ornament.position = Vector2(x,y)
+    ornament.color = Color(0.88,0.61,0.25,1)
+    menu_layer.add_child(ornament)
+    var inset := Polygon2D.new()
+    inset.polygon = PackedVector2Array([Vector2(0,-6.5),Vector2(6.5,0),Vector2(0,6.5),Vector2(-6.5,0)])
+    inset.position = Vector2(x,y)
+    inset.color = Color(0.015,0.022,0.022,1.0)
+    menu_layer.add_child(inset)
+
+func _add_menu_divider(y: float) -> void:
+    var line := ColorRect.new()
+    line.position = Vector2(room_size.x * 0.31,y)
+    line.size = Vector2(room_size.x * 0.38,1.2)
+    line.color = Color(0.76,0.49,0.21,0.9)
+    line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    menu_layer.add_child(line)
+    _add_menu_diamond(room_size.x * 0.5,y + 0.6)
+
+func _add_water_ripples(reduced_motion: bool) -> void:
+    if reduced_motion: return
+    for index in 2:
+        var ripple := Line2D.new()
+        ripple.name = "WaterRipple%d" % index
+        ripple.width = 1.1
+        ripple.default_color = Color(0.24,0.82,0.81,0.23)
+        ripple.closed = true
+        for point in 20:
+            var angle := TAU * float(point) / 20.0
+            ripple.add_point(Vector2(cos(angle) * 6.0,sin(angle) * 3.0))
+        ripple.position = Vector2(room_size.x * (0.18 if index == 0 else 0.79),room_size.y * (0.86 if index == 0 else 0.76))
+        ripple.scale = Vector2(0.55,0.55)
+        ripple.modulate.a = 0.25
+        menu_layer.add_child(ripple)
+        var drift := create_tween().set_loops()
+        _menu_motion_tweens.append(drift)
+        drift.tween_interval(float(index) * 1.4)
+        drift.tween_property(ripple,"scale",Vector2(2.5,2.5),3.5).set_trans(Tween.TRANS_SINE)
+        drift.parallel().tween_property(ripple,"modulate:a",0.0,3.5)
+        drift.tween_property(ripple,"scale",Vector2(0.55,0.55),0.0)
+        drift.parallel().tween_property(ripple,"modulate:a",0.25,0.0)
+
+func _add_menu_hero(reduced_motion: bool) -> void:
+    var mesh_instance := _make_cloth_mesh(Vector2(room_size.x * 0.375,room_size.y * 0.237))
+    mesh_instance.name = "CloakedHero"
+    mesh_instance.position = Vector2(room_size.x * 0.024,room_size.y * 0.302)
+    var material := ShaderMaterial.new()
+    material.shader = Shader.new()
+    material.shader.code = """
+shader_type canvas_item;
+uniform float motion_strength = 1.0;
+void vertex() {
+    float cape = (1.0 - smoothstep(0.45, 0.78, UV.x)) * smoothstep(0.16, 0.43, UV.y);
+    float wave = sin(TIME * 2.15 + UV.y * 10.0) * cape * motion_strength;
+    VERTEX.x += wave * 3.4;
+    VERTEX.y += cos(TIME * 1.65 + UV.y * 8.0) * cape * motion_strength * 1.2;
+}
+"""
+    material.set_shader_parameter("motion_strength", 0.0 if reduced_motion else 1.0)
+    mesh_instance.material = material
+    menu_layer.add_child(mesh_instance)
+
+func _make_cloth_mesh(target_size: Vector2) -> MeshInstance2D:
+    const GRID_X := 28
+    const GRID_Y := 34
+    var vertices := PackedVector2Array()
+    var uvs := PackedVector2Array()
+    var indices := PackedInt32Array()
+    for y in range(GRID_Y + 1):
+        for x in range(GRID_X + 1):
+            var uv := Vector2(float(x) / GRID_X,float(y) / GRID_Y)
+            uvs.append(uv)
+            vertices.append(uv * target_size)
+    for y in GRID_Y:
+        for x in GRID_X:
+            var a := y * (GRID_X + 1) + x
+            var b := a + 1
+            var c := a + GRID_X + 1
+            var d := c + 1
+            indices.append_array(PackedInt32Array([a,c,b,b,c,d]))
+    var arrays := []
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX] = vertices
+    arrays[Mesh.ARRAY_TEX_UV] = uvs
+    arrays[Mesh.ARRAY_INDEX] = indices
+    var mesh := ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    var sprite := MeshInstance2D.new()
+    sprite.mesh = mesh
+    sprite.texture = MENU_HERO_TEXTURE
+    sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+    return sprite
+
+func _add_torch_fx(reduced_motion: bool) -> void:
+    var glow := Sprite2D.new()
+    glow.name = "TorchFlickerGlow"
+    glow.texture = ImageTexture.create_from_image(_soft_particle_image())
+    glow.position = Vector2(room_size.x * 0.892,room_size.y * 0.244)
+    glow.scale = Vector2(3.5,5.5)
+    glow.modulate = Color(1.0,0.43,0.11,0.26)
+    glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+    menu_layer.add_child(glow)
+    if not reduced_motion:
+        var flicker := create_tween().set_loops()
+        _menu_motion_tweens.append(flicker)
+        flicker.tween_property(glow,"modulate:a",0.13,0.23).set_trans(Tween.TRANS_SINE)
+        flicker.tween_property(glow,"modulate:a",0.31,0.31).set_trans(Tween.TRANS_SINE)
+    var sparks := CPUParticles2D.new()
+    sparks.name = "TorchSparks"
+    sparks.position = glow.position + Vector2(0,-14)
+    sparks.amount = 3 if int(GameState.settings.get("quality",1)) == 0 else 7
+    sparks.lifetime = 1.5
+    sparks.direction = Vector2(0,-1)
+    sparks.spread = 26
+    sparks.initial_velocity_min = 7.0
+    sparks.initial_velocity_max = 18.0
+    sparks.gravity = Vector2(0,-4)
+    sparks.scale_amount_min = 0.45
+    sparks.scale_amount_max = 0.9
+    sparks.color = Color(1.0,0.57,0.18,0.85)
+    sparks.texture = ImageTexture.create_from_image(_soft_particle_image())
+    sparks.emitting = not reduced_motion
+    menu_layer.add_child(sparks)
+
+func _add_cell_glimmers(reduced_motion: bool) -> void:
+    var texture := ImageTexture.create_from_image(_soft_particle_image())
+    for index in 3:
+        var glow := Sprite2D.new()
+        glow.name = "CellLight%d" % index
+        glow.texture = texture
+        glow.position = Vector2(room_size.x * [0.77,0.84,0.73][index],room_size.y * [0.48,0.60,0.68][index])
+        glow.scale = Vector2(0.28,0.34)
+        glow.modulate = Color(1.0,0.49,0.17,0.24)
+        glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+        menu_layer.add_child(glow)
+        if not reduced_motion:
+            var shimmer := create_tween().set_loops()
+            _menu_motion_tweens.append(shimmer)
+            shimmer.tween_interval(0.5 + index * 0.83)
+            shimmer.tween_property(glow,"modulate:a",0.08,0.24 + index * 0.1)
+            shimmer.tween_property(glow,"modulate:a",0.24,0.35 + index * 0.08)
+
+func _add_memorial_cloak(reduced_motion: bool) -> void:
+    var cloak := Sprite2D.new()
+    cloak.name = "FallenCloak"
+    cloak.texture = FALLEN_CLOAK_TEXTURE
+    cloak.position = Vector2(room_size.x * 0.24,room_size.y * 0.84)
+    cloak.scale = Vector2(0.16,0.08)
+    cloak.rotation = -0.025
+    cloak.modulate = Color(0.78,0.48,0.39,0.88)
+    cloak.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+    menu_layer.add_child(cloak)
+    if not reduced_motion:
+        var sway := create_tween().set_loops()
+        _menu_motion_tweens.append(sway)
+        sway.tween_property(cloak,"rotation",0.012,4.0).set_trans(Tween.TRANS_SINE)
+        sway.tween_property(cloak,"rotation",-0.025,4.0).set_trans(Tween.TRANS_SINE)
 
 func _ensure_menu_ambience_layers() -> void:
     if not menu_ambience_layers.is_empty(): return
@@ -603,14 +815,21 @@ func _add_toggle_setting(parent: VBoxContainer, title: String, key: String) -> v
 func _apply_graphics_quality() -> void:
     if not is_instance_valid(menu_layer): return
     var dust := menu_layer.find_child("DustMotes",true,false) as CPUParticles2D
-    if is_instance_valid(dust): dust.amount=8 if int(GameState.settings.get("quality",1))==0 else 20
+    if is_instance_valid(dust): dust.amount=6 if int(GameState.settings.get("quality",1))==0 else 12
+    var sparks := menu_layer.find_child("TorchSparks",true,false) as CPUParticles2D
+    if is_instance_valid(sparks): sparks.amount=3 if int(GameState.settings.get("quality",1))==0 else 7
 
 func _apply_motion_settings() -> void:
     if not is_instance_valid(menu_layer): return
     var motion_enabled := not bool(GameState.settings.get("reduced_motion",false))
     var dust := menu_layer.find_child("DustMotes",true,false) as CPUParticles2D
     if is_instance_valid(dust): dust.emitting=motion_enabled
-    for node_name in ["AnimatedMist0","AnimatedMist1","TorchGlow"]:
+    var sparks := menu_layer.find_child("TorchSparks",true,false) as CPUParticles2D
+    if is_instance_valid(sparks): sparks.emitting=motion_enabled
+    var cloth := menu_layer.find_child("CloakedHero",true,false) as MeshInstance2D
+    if is_instance_valid(cloth) and cloth.material is ShaderMaterial:
+        (cloth.material as ShaderMaterial).set_shader_parameter("motion_strength",1.0 if motion_enabled else 0.0)
+    for node_name in ["AnimatedMist0","AnimatedMist1","TorchFlickerGlow"]:
         var visual := menu_layer.find_child(node_name,true,false) as CanvasItem
         if is_instance_valid(visual): visual.visible=motion_enabled
 

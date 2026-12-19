@@ -1,25 +1,40 @@
-# Stage 04.7.1 test results and blockers
+# Stage 04.7.1 Android test results
 
-## Reference check — blocking
+Updated 2026-12-19 after `main_menu_reference.png` was found and used.
 
-The vertical main-menu reference described in the request was not attached or present in the workspace. The only available clipboard file was a 1254×1254 square hooded-character image from the earlier icon task. It is not the vertical menu reference, so it was not copied to `art_source/references/main_menu_reference.png` and was not used to create a replacement composition.
+## Reference and art
 
-`main_menu_android.png` and `aspect_ratio_comparison.png` are actual Android captures of the old Stage 04.7 baseline for comparison/layout checks only. They are explicitly not the requested art-direction result. A reference-vs-actual acceptance comparison cannot be made without the vertical reference. No final menu, death-menu or cloak-animation evidence is claimed.
+- Source is `art_source/references/main_menu_reference.png` (992×1586). Android result was reviewed side by side in `reference_vs_actual.png`.
+- Actual Android menu captures: `main_menu_android.png`; aspect captures: `aspect_9_19_5.png`, `aspect_9_20.png`, and `aspect_ratio_comparison.png`.
+- `animated_menu_45s.mp4` is a 45-second live Android capture with app output AAC audio recorded through scrcpy (about 39.8 captured frames/s). `animated_cloak.mp4` is a crop of the live capture. The separate 10-minute Android `screenrecord` run used for engine-performance measurement encoded at 59.97 fps, without audio. `intro_with_audio.mp4` captures the real app intro and menu with audio; `menu_audio_sample.wav` is a separate Android output capture. Audio presence was verified technically; I could not subjectively listen to it.
+- The runtime scene displays the logo/background plate, a separate transparent character mesh with left-cape vertex motion, layered drifting mist, animated torch glow and sparks, sparse cell-light shimmer, dust, and water rings. Reduced-motion and quality settings govern those effects.
 
-## Completed checks
+## Automated regressions
 
-- Full `./test.sh` gameplay regressions passed, including smoke, tap navigation, 900/900 grid centers, animation coverage, hero visuals, dungeon generation, persistent population, combat, turn scheduling and idle.
-- Android 16 ARM64 host-GPU AVD rendered at 9:16, 9:19.5 and 9:20. Screenshot dimensions were 900×1600, 900×1950 and 900×2000. The old menu content stayed on-screen; this does not verify hardware cutout insets.
-- Clean QA package data was used on the read-only `emulator-5556`; `emulator-5554` was not cleared, updated or played during QA.
-- APK verifies with Android signature schemes v2 and v3. Archive inspection confirmed the master plates and square reference source are absent from the final package.
-- The earlier Android interaction run exposed looping menu tweens surviving `_clear_modal()` and an intro timer/tween race. Both have been fixed in source: menu motion tweens are killed when the menu is cleared; intro completion now uses one callback, and tapping cancels its reveal tween.
+`./test.sh` passed after the menu changes:
 
-## Not verified
+- Animation asset and calm-idle validators.
+- Gameplay smoke test and tap navigation.
+- 8-way pathing and 900/900 tile-center checks.
+- Animation coverage, hero visuals and idle.
+- Dungeon generation, persistent population, combat, and turn-system checks.
 
-- A vertical reference-based redesign, exact requested reference assets, and side-by-side art review.
-- Death-to-memorial, cloak remaining on the floor, or the full gameplay-to-menu/death route.
-- Audio-slider, quality and FPS-option values were not changed/restarted end-to-end. The “Açılışı geç” toggle was changed and remained enabled after force-stop/relaunch.
-- Living-run Continue was tapped after relaunch; the QA save resumed as `Gezgin`, floor 1, with 100 health.
-- Low-quality 30 FPS stability, a recorded intro with audio, or subjective audio playback.
+The turn-system test printed existing Godot object/resource cleanup warnings at process exit; its assertions passed.
 
-The APK and code are a partial recovery build. Stage 04.7.1 is not accepted as complete while the vertical reference and required visual evidence are absent.
+## Android QA
+
+- Android 16 / API 36, ARM64 `Medium_Tablet`, host GPU renderer `Android Emulator OpenGL ES Translator (Apple M2 Max)`, GLES 3.0.
+- QA ran on read-only `emulator-5556`. Its package data was cleared for the clean-start check. `emulator-5554` and its user data were not touched.
+- Cold starts at 9:16 (900×1600), 9:19.5 (900×1950), and 9:20 (900×2000) kept the hero on the ledge and menu controls visible.
+- Clean start showed New Game. New Game opened a `Gezgin` character on floor 1; returning to the title showed Continue. The settings screen and archive opened from their individual buttons.
+- The reduced-motion setting remained enabled after force-stop and relaunch. The QA archive displayed only the isolated QA run values.
+- The staged APK verified with Android signing schemes v2 and v3 and installed/launched on the ARM64 emulator.
+- The live cape capture showed a measurable pixel-region change across frames four seconds apart while the body/feet remained visually fixed.
+- A 10-minute menu soak completed on the read-only QA AVD; measurements and capture cadence are in `PERFORMANCE.md`.
+
+## Remaining limits
+
+- The chain artwork remains a static background layer; separate chain-link sway is not implemented.
+- A synthetic isolated QA save was used to inspect the death menu. The final pelt placement was adjusted toward the lower-left stairs to avoid obscuring the primary menu control; the death-state image is only a rendering check, not a gameplay death-transition test.
+- Chains remain part of the static background plate; separate chain-link sway has not been added. A physical Android device, true display-cutout hardware, and the full gameplay death transition were not tested.
+- Physical Android hardware, display cutouts, and device-specific thermal/GPU utilization were not tested.

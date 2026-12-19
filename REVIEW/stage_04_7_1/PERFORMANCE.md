@@ -5,7 +5,7 @@
 - Android 16 / API 36, ARM64 `Medium_Tablet`, read-only AVD used for QA.
 - 900×1600 logical display (9:16), Godot 4.7.2, normal/high quality, 60 FPS cap.
 - Renderer: `Android Emulator OpenGL ES Translator (Apple M2 Max)`, OpenGL ES 3.0.
-- The app stayed in the foreground for more than 10 minutes. Three consecutive Android `screenrecord` captures covered 540 seconds of that run.
+- The app stayed in the foreground for 10 minutes. Three consecutive Android `screenrecord` captures covered 540 seconds of that run; a separate scrcpy recording measured the live capture stream.
 
 ## Results
 
@@ -19,6 +19,6 @@
 
 ## Boundaries
 
-- This is a performance measurement of the existing Stage 04.7 menu baseline, not approval of its art direction. The requested new composition is blocked because its vertical reference was not present.
+- Engine FPS and process callback measurements are reported separately from encoded screen-recording cadence. The 45-second scrcpy capture of the updated menu averaged about 39.8 captured frames/s; this is the recorder stream rate and does not replace the engine FPS samples above.
 - The 30 FPS / low-quality configuration was not included in this 10-minute run. A separate post-fix stability measurement is still outstanding.
-- No physical Android device or cutout display was available. GPU utilization, thermal throttling and device-specific behavior were not measured.
+- The 30 FPS / low-quality configuration was not included in the 10-minute run. No physical Android device or cutout display was available. GPU utilization, thermal throttling and device-specific behavior were not measured.

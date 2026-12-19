@@ -4,12 +4,12 @@
 
 - Godot 4.7.2, Android 16 ARM64 emulator, Apple M2 Max host GPU through the Android Emulator OpenGL ES 3 translator.
 - Built `LAG_04_7_1_FinalMenu.apk`; installed and launched it from the final signed APK.
-- APK signature verification passed for APK Signature Scheme v2 and v3. SHA-256: `4f73a74aac3f34515b1474345fa5308a5bc81c86b3c3a019c01534295153f077`.
+- APK signature verification passed for APK Signature Scheme v2 and v3. Current APK SHA-256: `4d57ed2110b358fd63e590cb2bd1498594c115362d264763f35ff12f86dce886`.
 
 ## Implemented and exercised
 
-- Continue now locks input, fades the menu and logo, turns the Hero V3 character toward the steps, plays authored idle-to-walk frames while descending, triggers stair impacts, brings in fog, and loads the living save after blackout.
-- New Game uses a separate dark transition, breath and ambient cues, and a first-room wake reveal. It does not play the stair descent or open character naming.
+- Continue now locks input, fades fully to black over 0.5 seconds, loads the living save under black, and fades into the game over 0.5 seconds. New Game remains on its separate awakening transition.
+- New Game uses a separate dark transition, breath and ambient cues, and a first-room wake reveal. Character naming remains deferred.
 - Foreground chain cutouts are separated from the menu artwork and use independent, phase-offset swing tweens. The primary button has additional engraved metal lines and edge highlights; lower dividers are thinner.
 - The generated map bake uses 12 pixels per tile (drawn at the existing 32 world pixels per tile) and deduplicates wall texture blits. Navigation grid initialization bulk-fills blocked cells.
 - Android settings were exercised: low graphics and 30 FPS were written to `lag_profile.json` and survived opening and closing Settings. The screen capture stream reports 30 FPS in this mode.
@@ -24,7 +24,14 @@ A QA-only Android run used a real adjacent enemy attack to cause death, then rec
 
 ## Captures
 
-The MP4s are direct Android emulator recordings. `continue_stair_descent.mp4` contains H.264 at 60 FPS and an Opus audio track. `new_game_awakening.mp4` and `animated_chains.mp4` were captured with the persisted 30 FPS setting and include Opus audio. `actual_death_to_menu.mp4` records the QA combat death and memorial transition. `final_menu.png` is a device screenshot from the final APK.
+The remaining MP4s are direct Android emulator recordings: `new_game_awakening.mp4` and `animated_chains.mp4` were captured with the persisted 30 FPS setting and include Opus audio. `actual_death_to_menu.mp4` records the QA combat death and memorial transition. `final_menu.png` is a device screenshot from the earlier final APK.
+
+## Continue fade verification (2026-12-20)
+
+- Godot editor/import scan completed without script errors. The stair animation atlas, source sheets, frame test, and Continue-specific recording have been removed.
+- Exported and signed `game/builds/android/LAG_04_7_1_FinalMenu.apk`; `apksigner verify` passed v2 and v3. Installed over the existing Android QA installation without clearing app data.
+- On the Android 16 ARM64 emulator (900×1600, OpenGL ES compatibility renderer), launched the app, verified the living-save Continue option, and exercised Continue through to the game. Continue now uses a 0.5-second fade-out, loads the living save while black, and uses a 0.5-second fade-in. The existing save was preserved.
+- Device log review found no Godot script/parse errors. The emulator has audio backend I/O warnings; sound quality was not part of this transition verification.
 
 ## Measurement limits
 

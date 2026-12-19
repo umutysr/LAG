@@ -75,7 +75,6 @@ var menu_layer: Control
 var _menu_motion_tweens: Array[Tween] = []
 var _menu_transition_locked := false
 var _transition_canvas: CanvasLayer
-var _menu_transition_id := 0
 var health_bar: ProgressBar
 var mana_bar: ProgressBar
 var floor_label: Label
@@ -2325,112 +2324,22 @@ func _finish_new_run_awakening(owner: CanvasLayer) -> void:
 func _begin_continue_transition() -> void:
     if _menu_transition_locked or not GameState.has_living_run(): return
     _menu_transition_locked = true
-    _menu_transition_id += 1
-    var transition_id := _menu_transition_id
     var nodes := _make_transition_layer()
     _transition_canvas = nodes.canvas as CanvasLayer
-    var root := nodes.root as Control
-    var underlay := nodes.underlay as ColorRect
     var top_cover := nodes.top as ColorRect
-    var static_hero := menu_layer.find_child("CloakedHero",true,false) as CanvasItem
-    var menu_background := menu_layer.find_child("MenuBackground",true,false) as Control
-    var walker := AnimatedSprite2D.new()
-    walker.name = "StairDescentWalker"
-    walker.sprite_frames = _make_stair_descent_frames()
-    walker.centered = true
-    walker.scale = Vector2.ONE * 2.0
-    walker.position = Vector2(room_size.x*0.30,room_size.y*0.51)
-    walker.animation = "idle_se"
-    walker.speed_scale = 1.0
-    walker.play()
-    walker.modulate.a = 0.0
-    root.add_child(walker)
-    var fog := TextureRect.new()
-    fog.name = "StairDescentFog"
-    fog.texture = load("res://assets/menu/menu_fog.png") as Texture2D
-    fog.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    fog.stretch_mode = TextureRect.STRETCH_SCALE
-    fog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-    fog.position = Vector2(-room_size.x*0.18,room_size.y*0.58)
-    fog.size = Vector2(room_size.x*1.36,room_size.y*0.38)
-    fog.modulate = Color(0.18,0.79,0.82,0.0)
-    fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.add_child(fog)
     var tween := create_tween()
-    tween.tween_property(underlay,"color:a",0.52,0.4).set_trans(Tween.TRANS_SINE)
-    _fade_menu_nodes(tween,0.4)
-    tween.parallel().tween_property(walker,"modulate:a",1.0,0.3)
-    if is_instance_valid(static_hero): tween.parallel().tween_property(static_hero,"modulate:a",0.0,0.35)
-    if is_instance_valid(menu_music_player): tween.parallel().tween_property(menu_music_player,"volume_db",-40.0,0.75)
-    tween.tween_property(walker,"position",Vector2(room_size.x*0.325,room_size.y*0.54),0.5).set_trans(Tween.TRANS_SINE)
-    tween.tween_callback(_start_stair_walking.bind(walker))
-    tween.tween_callback(_schedule_stair_footsteps.bind(_transition_canvas))
-    var stair_end := Vector2(room_size.x*0.53,room_size.y*0.77)
-    tween.tween_property(walker,"position",stair_end,2.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-    tween.parallel().tween_property(walker,"scale",Vector2.ONE*0.92,2.3).set_trans(Tween.TRANS_SINE)
-    tween.parallel().tween_property(fog,"modulate:a",0.88,2.15).set_trans(Tween.TRANS_SINE)
-    if is_instance_valid(menu_background):
-        tween.parallel().tween_property(menu_background,"position",Vector2(-2.4,-3.2),2.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-    tween.tween_property(top_cover,"color:a",1.0,0.8).set_trans(Tween.TRANS_SINE)
-    tween.tween_callback(_finish_continue_transition.bind(transition_id))
+    tween.tween_property(top_cover,"color:a",1.0,0.5).set_trans(Tween.TRANS_SINE)
+    tween.tween_callback(_load_continue_under_black.bind(_transition_canvas,top_cover))
 
-func _schedule_stair_footsteps(owner: Node) -> void:
-    if not is_instance_valid(owner): return
-    var footsteps := owner.create_tween()
-    var pitches: Array[float] = [0.92,0.78,0.88,0.76]
-    for index in pitches.size():
-        footsteps.tween_interval(0.28 if index == 0 else 0.56)
-        footsteps.tween_callback(_play_stair_footstep.bind(owner,pitches[index]))
-
-func _start_stair_walking(walker: AnimatedSprite2D) -> void:
-    if is_instance_valid(walker): walker.play("walk_se")
-
-func _make_stair_descent_frames() -> SpriteFrames:
-    var frames := SpriteFrames.new()
-    frames.remove_animation("default")
-    for clip: Dictionary in [
-        {"name":"idle_se","path":"res://assets/characters/player/hero_v3/atlases/idle_calm.png","fps":2.4,"loop":true},
-        {"name":"walk_se","path":"res://assets/characters/player/hero_v3/atlases/walk.png","fps":24.0,"loop":true}
-    ]:
-        var atlas := load(str(clip.path)) as Texture2D
-        if atlas == null: continue
-        frames.add_animation(str(clip.name))
-        frames.set_animation_speed(str(clip.name),float(clip.fps))
-        frames.set_animation_loop(str(clip.name),bool(clip.loop))
-        for frame_index in 12:
-            var region := AtlasTexture.new()
-            region.atlas = atlas
-            region.region = Rect2(frame_index * 96.0,3.0 * 96.0,96.0,96.0)
-            frames.add_frame(str(clip.name),region)
-    return frames
-
-func _play_stair_footstep(owner: Node, pitch: float) -> void:
-    if not is_instance_valid(owner): return
-    var step := AudioStreamPlayer.new()
-    step.name = "EchoingStairFootstep"
-    step.bus = "SFX"
-    step.stream = load("res://assets/audio/combat/impact_soft.wav") as AudioStream
-    step.volume_db = -10.0
-    step.pitch_scale = pitch
-    owner.add_child(step)
-    step.finished.connect(step.queue_free)
-    step.play()
-    var echo := AudioStreamPlayer.new()
-    echo.name = "EchoingStairFootstepReflection"
-    echo.bus = "SFX"
-    echo.stream = step.stream
-    echo.volume_db = -19.0
-    echo.pitch_scale = pitch * 0.97
-    owner.add_child(echo)
-    echo.finished.connect(echo.queue_free)
-    var echo_delay := owner.create_tween()
-    echo_delay.tween_interval(0.18)
-    echo_delay.tween_callback(echo.play)
-
-func _finish_continue_transition(transition_id: int) -> void:
-    if transition_id != _menu_transition_id or not _menu_transition_locked: return
+func _load_continue_under_black(owner: CanvasLayer, black_cover: ColorRect) -> void:
+    if not _menu_transition_locked or not is_instance_valid(owner) or not is_instance_valid(black_cover): return
     _continue_run_immediate()
-    if is_instance_valid(_transition_canvas): _transition_canvas.queue_free()
+    var reveal := owner.create_tween()
+    reveal.tween_property(black_cover,"color:a",0.0,0.5).set_trans(Tween.TRANS_SINE)
+    reveal.tween_callback(_finish_continue_transition.bind(owner))
+
+func _finish_continue_transition(owner: CanvasLayer) -> void:
+    if is_instance_valid(owner): owner.queue_free()
     _transition_canvas = null
     _menu_transition_locked = false
 

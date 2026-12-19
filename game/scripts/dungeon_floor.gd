@@ -18,11 +18,14 @@ var route_loops := 0
 var navigation := AStarGrid2D.new()
 var stairs_position := Vector2.ZERO
 var trap_visual_elapsed := 0.0
+var legacy_layout_generation := false
 
 func _init():
 	name = "GeneratedDungeonFloor"
 
-func generate(seed: int = 1, bake_visuals: bool = true) -> void:
+func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = false) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	legacy_layout_generation = legacy_layout
 	seed_value = seed
 	rng.seed = seed
 	floors.clear()
@@ -40,9 +43,21 @@ func generate(seed: int = 1, bake_visuals: bool = true) -> void:
 	lattice.sort_custom(func(a: Vector2i, b: Vector2i): return a.y * 4 + a.x < b.y * 4 + b.x)
 	for index in range(lattice.size()):
 		var p := lattice[index]
-		# Phone-height rooms need enough physical depth to fill the local camera view.
-		var w := rng.randi_range(17, 20)
-		var h := rng.randi_range(17, 20)
+		var w: int
+		var h: int
+		if legacy_layout_generation:
+			w = rng.randi_range(17, 20)
+			h = rng.randi_range(17, 20)
+		else:
+			var room_range: Vector2i
+			if index < 3:
+				room_range = Vector2i(5, 7)
+			elif index < 9:
+				room_range = Vector2i(7, 11)
+			else:
+				room_range = Vector2i(12, 16)
+			w = rng.randi_range(room_range.x, room_range.y)
+			h = rng.randi_range(room_range.x, room_range.y)
 		var rect := Rect2i(Vector2i(p.x * CELL + 4, p.y * CELL + 4), Vector2i(w,h))
 		rooms.append(rect)
 		room_centers.append(cell_to_world_center(rect.position + rect.size / 2))
@@ -201,17 +216,26 @@ func _carve_rect(rect: Rect2i) -> void:
 		for x in range(rect.position.x, rect.end.x): floors[Vector2i(x,y)] = true
 
 func _carve_corridor(a: Vector2i, b: Vector2i) -> void:
-	corridors.append({"from": [a.x,a.y], "to": [b.x,b.y]})
+	var corridor_width := 3 if legacy_layout_generation else rng.randi_range(1, 3)
+	var corridor_data := {"from": [a.x,a.y], "to": [b.x,b.y]}
+	if not legacy_layout_generation: corridor_data["width"] = corridor_width
+	corridors.append(corridor_data)
 	var p := a
 	var horizontal_first := rng.randf() < 0.5
 	var points = [Vector2i(b.x,p.y), b] if horizontal_first else [Vector2i(p.x,b.y),b]
 	for point in points:
 		var horizontal: bool = p.y == point.y
 		while p != point:
-			for offset in range(-1,2):
+			for offset in _corridor_offsets(corridor_width):
 				floors[Vector2i(p.x, p.y + offset) if horizontal else Vector2i(p.x + offset, p.y)] = true
 			p += Vector2i(signi(point.x-p.x), signi(point.y-p.y))
-		for offset in range(-1,2): floors[point + (Vector2i(0,offset) if horizontal else Vector2i(offset,0))] = true
+		for offset in _corridor_offsets(corridor_width): floors[point + (Vector2i(0,offset) if horizontal else Vector2i(offset,0))] = true
+
+func _corridor_offsets(width: int) -> Array[int]:
+	var offsets: Array[int] = []
+	var first_offset := -int(width / 2)
+	for index in range(width): offsets.append(first_offset + index)
+	return offsets
 
 func _is_open(cell: Vector2i) -> bool:
 	return floors.has(cell)

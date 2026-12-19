@@ -31,6 +31,10 @@ const TURN_EFFECTS_SCRIPT := preload("res://scripts/core/turn_effect_manager.gd"
 const BG_TEXTURE := preload("res://assets/environments/dungeon/forgotten_dungeon_bg.png")
 const FLOOR_ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
 const WORLD_LIMIT := Vector2(3200.0, 3200.0)
+const MIN_CAMERA_COLUMNS := 9.0
+const MAX_CAMERA_COLUMNS := 11.0
+const DEFAULT_CAMERA_COLUMNS := 10.0
+const HERO_SPRITE_SCALE := 0.48
 const WALK_WORLD_SPEED := 128.0
 var room_size := Vector2(480.0, 854.0)
 func _hero_home() -> Vector2:
@@ -140,6 +144,10 @@ var _last_debug_state := false
 var _last_hud_hp := -INF
 var _last_hud_mana := -INF
 var _last_discovery_cell := Vector2i(-1, -1)
+var _touch_points: Dictionary = {}
+var _pinch_active := false
+var _pinch_start_distance := 0.0
+var _pinch_start_columns := DEFAULT_CAMERA_COLUMNS
 
 func _ready() -> void:
     y_sort_enabled = true
@@ -231,10 +239,10 @@ func _build_player() -> void:
     hero_sprite = AnimatedSprite2D.new()
     hero_animation_controller = HERO_ANIMATION_CONTROLLER.new() as LAGHeroAnimationController
     hero_animation_controller.configure(hero_sprite)
-    # The 1.10 scale was selected from the real-dungeon emulator comparison
-    # (74 px baseline vs. +10% / +20%). Move the sprite origin by the same
-    # factor so its authored FeetAnchor remains on the actor/navigation root.
-    hero_sprite.scale = Vector2.ONE * 1.1
+    # The source silhouette is about 74 px tall in its 96 px canvas. At 0.48x
+    # it stays close to one tile high while the authored foot anchor remains
+    # aligned with the navigation root in every animation.
+    hero_sprite.scale = Vector2.ONE * HERO_SPRITE_SCALE
     hero_sprite.centered = false
     hero_sprite.position = HERO_VISUAL_PROFILE.ROOT_OFFSET * hero_sprite.scale
     hero_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -254,15 +262,16 @@ func _build_player() -> void:
     player.add_child(equipment_attachment)
     passive_fx = Sprite2D.new()
     passive_fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-    passive_fx.position = Vector2(0, -58)
-    passive_fx.scale = Vector2(0.92, 0.92)
+    passive_fx.position = Vector2(0, -58) * HERO_SPRITE_SCALE
+    passive_fx.scale = Vector2.ONE * 0.92 * HERO_SPRITE_SCALE
     passive_fx.z_index = 2
     passive_fx.hide()
     player.add_child(passive_fx)
     var camera := Camera2D.new()
     game_camera = camera
-    camera.position_smoothing_enabled = true
-    camera.position_smoothing_speed = 16.0
+    camera.position = Vector2.ZERO
+    camera.position_smoothing_enabled = false
+    camera.ignore_rotation = true
     camera.limit_left = 0
     camera.limit_top = 0
     camera.limit_right = int(WORLD_LIMIT.x)
@@ -271,6 +280,7 @@ func _build_player() -> void:
     camera.enabled = true
     camera.make_current()
     camera.call_deferred("make_current")
+    _apply_camera_columns(float(GameState.settings.get("camera_columns", DEFAULT_CAMERA_COLUMNS)), false)
     player.set_script(preload("res://scripts/player_runtime.gd"))
     player.health_changed.connect(_on_health_changed)
     navigation = NAVIGATION_SCRIPT.new() as LAGPlayerNavigation
@@ -1178,7 +1188,8 @@ func _unhandled_input(event: InputEvent) -> void:
             return
     var viewport_position := Vector2.ZERO
     var move_tap := false
-    if event is InputEventScreenTouch and event.pressed:
+    if event is InputEventScreenTouch:
+        if event.pressed: return
         viewport_position = event.position
         move_tap = true
     elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
@@ -1186,6 +1197,60 @@ func _unhandled_input(event: InputEvent) -> void:
         move_tap = true
     if move_tap:
         _handle_world_tap(_viewport_to_world(viewport_position))
+
+func _input(event: InputEvent) -> void:
+    if not running or paused or game_over or not is_instance_valid(game_camera): return
+    if event is InputEventScreenTouch:
+        if event.pressed:
+            _touch_points[event.index] = event.position
+            if _touch_points.size() >= 2:
+                _begin_camera_pinch()
+                get_viewport().set_input_as_handled()
+        else:
+            var was_pinch := _pinch_active
+            _touch_points.erase(event.index)
+            if was_pinch:
+                get_viewport().set_input_as_handled()
+                if _touch_points.is_empty():
+                    _pinch_active = false
+                    GameState.set_setting("camera_columns", _current_camera_columns())
+        return
+    if event is InputEventScreenDrag and _touch_points.has(event.index):
+        _touch_points[event.index] = event.position
+        if _pinch_active:
+            _update_camera_pinch()
+            get_viewport().set_input_as_handled()
+
+func _begin_camera_pinch() -> void:
+    var ids: Array = _touch_points.keys()
+    if ids.size() < 2: return
+    var first: Vector2 = _touch_points[ids[0]]
+    var second: Vector2 = _touch_points[ids[1]]
+    _pinch_start_distance = first.distance_to(second)
+    if _pinch_start_distance < 1.0: return
+    _pinch_start_columns = _current_camera_columns()
+    _pinch_active = true
+
+func _update_camera_pinch() -> void:
+    if not _pinch_active or _pinch_start_distance <= 0.0: return
+    var ids: Array = _touch_points.keys()
+    if ids.size() < 2: return
+    var first: Vector2 = _touch_points[ids[0]]
+    var second: Vector2 = _touch_points[ids[1]]
+    var columns := _pinch_start_columns * (_pinch_start_distance / maxf(1.0, first.distance_to(second)))
+    _apply_camera_columns(columns, false)
+
+func _current_camera_columns() -> float:
+    if not is_instance_valid(game_camera): return DEFAULT_CAMERA_COLUMNS
+    var visible_world_width := room_size.x / maxf(0.001, game_camera.zoom.x)
+    return clampf(visible_world_width / float(dungeon.TILE), MIN_CAMERA_COLUMNS, MAX_CAMERA_COLUMNS)
+
+func _apply_camera_columns(columns: float, persist: bool) -> void:
+    if not is_instance_valid(game_camera): return
+    var selected_columns := clampf(columns, MIN_CAMERA_COLUMNS, MAX_CAMERA_COLUMNS)
+    var zoom_value := room_size.x / (float(dungeon.TILE) * selected_columns)
+    game_camera.zoom = Vector2.ONE * zoom_value
+    if persist: GameState.set_setting("camera_columns", selected_columns)
 
 func _handle_world_tap(world_position: Vector2) -> void:
     if not running or paused or game_over: return
@@ -1863,7 +1928,14 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
     var states: Dictionary = GameState.run_data.get("floor_states", {})
     floor_state = states.get(str(floor_number), {})
     if not floor_state.is_empty(): floor_seed = int(floor_state.get("floor_seed", floor_seed))
-    dungeon.generate(floor_seed)
+    var legacy_room_layout := false
+    if not floor_state.is_empty():
+        for saved_room: Dictionary in floor_state.get("rooms", []):
+            var bounds: Array = saved_room.get("bounds", [])
+            if bounds.size() >= 4 and (int(bounds[2]) > 16 or int(bounds[3]) > 16):
+                legacy_room_layout = true
+                break
+    dungeon.generate(floor_seed, true, legacy_room_layout)
     if floor_state.is_empty():
         floor_state = FLOOR_MANAGER.create_floor_state(floor_number, floor_seed, dungeon)
         GameState.store_floor_state(floor_state)
@@ -2497,6 +2569,7 @@ func _direction_for_vector(direction: Vector2) -> String:
 
 func _on_viewport_resized() -> void:
     room_size = get_viewport_rect().size
+    _apply_camera_columns(float(GameState.settings.get("camera_columns", DEFAULT_CAMERA_COLUMNS)), false)
     # Fog is anchored to its CanvasLayer viewport and resizes with the viewport.
     if is_instance_valid(hud):
         var top: PanelContainer = hud.get_child(0) as PanelContainer

@@ -28,6 +28,9 @@ var selected_for_player := false
 var target_pulse := 0.0
 var telegraph_turns := 0
 var skip_next_action := false
+var visual_height_tiles := 1.0
+var visual_height_pixels := 32.0
+var art_home_position := Vector2.ZERO
 
 func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D, nearby: Callable) -> void:
 	record = enemy_record
@@ -62,11 +65,28 @@ func _ready() -> void:
 	else:
 		speed = 63.0; damage = 8.0
 	art.texture = load(path) as Texture2D
-	art.scale = Vector2(0.56, 0.56)
+	visual_height_tiles = _visual_height_for_record()
+	visual_height_pixels = float(dungeon.TILE) * visual_height_tiles
+	var art_scale := visual_height_pixels / maxf(1.0, float(art.texture.get_height()))
+	art.scale = Vector2.ONE * art_scale
+	art.centered = false
+	art_home_position = Vector2(-float(art.texture.get_width()) * art_scale * 0.5, -float(art.texture.get_height()) * art_scale)
+	art.position = art_home_position
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(art)
 	z_index = 0
 	_sync_record()
+
+func _visual_height_for_record() -> float:
+	if bool(record.get("is_boss", false)): return 2.5
+	if bool(record.get("is_elite", false)): return 1.6
+	match archetype:
+		"crawler": return 0.6
+		"rat": return 0.7
+		"wraith": return 0.95
+		"guard": return 1.05
+		"cultist": return 1.0
+		_: return 1.0
 
 func _process(delta: float) -> void:
 	if dead:
@@ -135,9 +155,9 @@ func perform_turn_action() -> Variant:
 	var previous_position := global_position
 	global_position = destination
 	_sync_record()
-	art.position = previous_position - destination
+	art.position = art_home_position + previous_position - destination
 	var tween := create_tween()
-	tween.tween_property(art, "position", Vector2.ZERO, 0.10).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(art, "position", art_home_position, 0.10).set_trans(Tween.TRANS_SINE)
 	return tween.finished
 
 func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
@@ -186,19 +206,24 @@ func _draw() -> void:
 	if selected_for_player:
 		var pulse := 1.0 + sin(target_pulse * 4.0) * 0.04
 		var ring_color := Color(0.72,0.24,0.20,0.88)
-		draw_arc(Vector2(0,38), 26.0 * pulse, 0.0, TAU, 28, ring_color, 2.0, true)
+		var ring_radius := maxf(9.0, visual_height_pixels * 0.34)
+		draw_arc(Vector2(0,2), ring_radius * pulse, 0.0, TAU, 28, ring_color, 2.0, true)
 		for index in range(4):
 			var axis := Vector2.RIGHT.rotated(float(index) * TAU / 4.0)
-			draw_line(Vector2(0,38) + axis * 22.0, Vector2(0,38) + axis * 29.0, Color(0.88,0.68,0.38,0.96), 2.0, true)
+			draw_line(Vector2(0,2) + axis * ring_radius * 0.84, Vector2(0,2) + axis * ring_radius * 1.1, Color(0.88,0.68,0.38,0.96), 2.0, true)
 	if windup > 0.0:
 		var ratio := 0.78
-		draw_arc(Vector2(0,-18), 30.0, -PI*0.85, -PI*0.15, 24, Color(1.0,0.25+ratio*0.4,0.18,0.85), 3.0, true)
+		draw_arc(Vector2(0,-visual_height_pixels - 10.0), maxf(13.0, visual_height_pixels * 0.4), -PI*0.85, -PI*0.15, 24, Color(1.0,0.25+ratio*0.4,0.18,0.85), 3.0, true)
 	var maximum := float(record.get("maximum_health", 42.0)) if not record.is_empty() else 42.0
-	var w := 42.0
-	draw_rect(Rect2(-w/2,-70,w,5), Color(0.035,0.045,0.06,0.9))
-	draw_rect(Rect2(-w/2,-70,w*clampf(health/maxf(1.0,maximum),0.0,1.0),5), Color(0.68,0.24,0.26,0.95))
+	var w := maxf(26.0, visual_height_pixels * 0.9)
+	var bar_y := -visual_height_pixels - 8.0
+	var bar_height := 4.0
+	draw_rect(Rect2(-w/2,bar_y,w,bar_height), Color(0.035,0.045,0.06,0.9))
+	draw_rect(Rect2(-w/2,bar_y,w*clampf(health/maxf(1.0,maximum),0.0,1.0),bar_height), Color(0.68,0.24,0.26,0.95))
 
 func _draw_shadow() -> void:
-	draw_set_transform(Vector2(0, 38), 0.0, Vector2(1.0,0.34))
-	draw_circle(Vector2.ZERO, 29.0, Color(0.01,0.015,0.03,0.5))
+	draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0,0.34))
+	var shadow_radius := maxf(9.0, visual_height_pixels * 0.31)
+	draw_circle(Vector2.ZERO, shadow_radius, Color(0.01,0.015,0.03,0.48))
+	draw_circle(Vector2.ZERO, shadow_radius * 0.62, Color(0.025,0.035,0.052,0.34))
 	draw_set_transform(Vector2.ZERO)

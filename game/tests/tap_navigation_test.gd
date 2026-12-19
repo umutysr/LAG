@@ -71,7 +71,9 @@ func _wait_for_arrival(game: Node2D, max_frames: int) -> bool:
 func _send_touch(game: Node2D, world_position: Vector2) -> void:
     var event := InputEventScreenTouch.new()
     event.index = 0
-    event.pressed = true
+    # World taps resolve on release so a second finger can turn the gesture
+    # into a pinch without first issuing a movement command.
+    event.pressed = false
     event.position = game.get_viewport().get_canvas_transform() * world_position
     game._unhandled_input(event)
 

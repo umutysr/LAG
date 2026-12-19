@@ -35,18 +35,26 @@ static func create_floor_state(floor_number: int, floor_seed: int, dungeon: LAGD
 	var types := ["rat", "guard", "wraith", "crawler", "cultist"]
 	var total := floor_enemy_count(floor_number)
 	for index in range(total):
-		var room_index := -1
-		var best_count := 999
+		var room_cap := 3 if floor_number == 1 else 5
+		var available_rooms: Array[int] = []
 		for candidate_room in eligible_rooms:
-			var current_count := int(occupancy.get(candidate_room, 0))
-			var room_cap := 3 if floor_number == 1 else 5
-			if current_count < room_cap and current_count < best_count:
+			if int(occupancy.get(candidate_room, 0)) < room_cap:
+				available_rooms.append(candidate_room)
+		available_rooms.sort_custom(func(a: int, b: int):
+			var count_a := int(occupancy.get(a, 0))
+			var count_b := int(occupancy.get(b, 0))
+			if count_a != count_b: return count_a < count_b
+			return dungeon.rooms[a].get_area() > dungeon.rooms[b].get_area()
+		)
+		var room_index := -1
+		var position := Vector2.INF
+		for candidate_room in available_rooms:
+			var candidate_position := _position_in_room(dungeon.rooms[candidate_room], dungeon, stairs, population, rng)
+			if candidate_position != Vector2.INF:
 				room_index = candidate_room
-				best_count = current_count
+				position = candidate_position
+				break
 		if room_index < 0: break
-		var room := dungeon.rooms[room_index]
-		var position := _position_in_room(room, dungeon, stairs, population, rng)
-		if position == Vector2.INF: continue
 		occupancy[room_index] = int(occupancy.get(room_index, 0)) + 1
 		var enemy_type := str(types[rng.randi_range(0, types.size() - 1)])
 		var enemy_id := "F%02d_E%03d" % [floor_number, index + 1]

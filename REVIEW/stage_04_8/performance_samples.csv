@@ -1,0 +1,6 @@
+elapsed_s,android_gfx_total_frames,android_gfx_janky_frames,android_gfx_p95_ms,process_pss_kb,process_cpu
+0,0,0,4950ms,172771,20.0
+30,0,0,4950ms,172791,16.0
+60,0,0,4950ms,172731,16.0
+570,0,0,4950ms,172907
+600,0,0,4950ms,172843

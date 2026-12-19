@@ -10,7 +10,10 @@ func _initialize() -> void:
 	floor.trap_cells.clear()
 	floor._build_navigation()
 	var room: Rect2i = floor.rooms[0]
-	var start_cell := room.position + Vector2i(4, 4)
+	for candidate: Rect2i in floor.rooms:
+		if candidate.size.x * candidate.size.y > room.size.x * room.size.y:
+			room = candidate
+	var start_cell := room.position + room.size / 2
 	var start := floor.cell_to_world_center(start_cell)
 	for direction: Vector2i in DIRECTIONS:
 		var destination := floor.cell_to_world_center(start_cell + direction * 3)
@@ -26,7 +29,7 @@ func _initialize() -> void:
 		var previous := start if i == 0 else diagonal[i - 1]
 		assert(floor.world_to_cell(diagonal[i]) - floor.world_to_cell(previous) == Vector2i.ONE, "Open diagonal route zigzags")
 	assert(floor.get_world_path(start, floor.cell_to_world_center(start_cell)).is_empty(), "Same tile should produce no path/action")
-	var corner_start := start_cell + Vector2i(7, 2)
+	var corner_start := room.position + Vector2i(room.size.x - 2, 2)
 	var corner_goal := corner_start + Vector2i.ONE
 	for blocked: Vector2i in [corner_start + Vector2i.RIGHT, corner_start + Vector2i.DOWN]:
 		floor.floors.erase(blocked)

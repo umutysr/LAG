@@ -8,6 +8,13 @@ func _initialize() -> void:
 		var floor := FLOOR_SCRIPT.new() as LAGDungeonFloor
 		floor.generate(seed + 7000, false)
 		assert(floor.rooms.size() == 14, "room count seed %d" % seed)
+		for room_index in range(floor.rooms.size()):
+			var room := floor.rooms[room_index]
+			var minimum := 5 if room_index < 3 else (7 if room_index < 9 else 12)
+			var maximum := 7 if room_index < 3 else (11 if room_index < 9 else 16)
+			assert(room.size.x >= minimum and room.size.x <= maximum and room.size.y >= minimum and room.size.y <= maximum, "room size seed %d room %d: %s" % [seed,room_index,str(room.size)])
+		for corridor: Dictionary in floor.corridors:
+			assert(int(corridor.get("width", 0)) in [1, 2, 3], "corridor width seed %d" % seed)
 		assert(floor.route_loops >= 2, "alternate routes seed %d" % seed)
 		assert(floor.trap_cells.size() >= 5 and floor.trap_cells.size() <= 15, "trap count seed %d" % seed)
 		assert(floor.floors.size() >= 1000, "floor coverage seed %d" % seed)
@@ -19,6 +26,12 @@ func _initialize() -> void:
 			for point in route: assert(floor.is_world_walkable(point), "tap route crosses wall seed %d" % seed)
 		tested += 1
 		floor.free()
+		if seed < 10:
+			var legacy_floor := FLOOR_SCRIPT.new() as LAGDungeonFloor
+			legacy_floor.generate(seed + 7000, false, true)
+			assert(legacy_floor.rooms.all(func(room: Rect2i): return room.size.x >= 17 and room.size.x <= 20 and room.size.y >= 17 and room.size.y <= 20), "legacy save room layout seed %d" % seed)
+			assert(legacy_floor.corridors.all(func(corridor: Dictionary): return int(corridor.get("width", 3)) == 3), "legacy save corridor seed %d" % seed)
+			legacy_floor.free()
 	print("DUNGEON_GENERATION_PASS: %d deterministic seeds, 14 rooms, >=2 route loops, safe traps, full walkability connectivity" % tested)
 	quit()
 

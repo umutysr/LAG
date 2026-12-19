@@ -1,0 +1,9 @@
+direction,before_turn,after_turn,damage,animation,result
+n,0,1,8.0,unarmed_attack_1_n,PASS
+ne,1,2,8.0,unarmed_attack_1_ne,PASS
+e,2,3,8.0,unarmed_attack_1_e,PASS
+se,3,4,8.0,unarmed_attack_1_se,PASS
+s,4,5,8.0,unarmed_attack_1_s,PASS
+sw,5,6,8.0,unarmed_attack_1_sw,PASS
+w,6,7,8.0,unarmed_attack_1_w,PASS
+nw,7,8,8.0,unarmed_attack_1_nw,PASS

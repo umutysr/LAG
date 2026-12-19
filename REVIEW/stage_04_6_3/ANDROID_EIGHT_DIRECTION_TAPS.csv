@@ -1,0 +1,9 @@
+direction,from_x,from_y,to_x,to_y,center_error_px,turn_delta,result
+n,85,33,85,32,0.000,1,PASS
+ne,85,32,86,31,0.000,1,PASS
+e,86,31,87,31,0.000,1,PASS
+se,87,31,88,32,0.000,1,PASS
+s,88,32,88,33,0.000,1,PASS
+sw,88,33,87,34,0.000,1,PASS
+w,87,34,86,34,0.000,1,PASS
+nw,86,34,85,33,0.000,1,PASS

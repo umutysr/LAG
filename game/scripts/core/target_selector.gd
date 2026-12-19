@@ -28,7 +28,9 @@ static func is_visible_target(enemy: DungeonEnemy, player: Node2D, dungeon: LAGD
 static func can_attack(player_position: Vector2, enemy: DungeonEnemy, weapon_profile: Dictionary, dungeon: LAGDungeonFloor) -> bool:
 	if not is_instance_valid(enemy) or enemy.dead: return false
 	var effective_range := float(weapon_profile.get("range", TILE_SIZE)) + enemy.target_radius
-	return player_position.distance_to(enemy.global_position) <= effective_range and dungeon.has_line_of_sight(dungeon.to_local(player_position), dungeon.to_local(enemy.global_position))
+	var delta := (enemy.global_position - player_position).abs()
+	var chebyshev_distance := maxf(delta.x, delta.y)
+	return chebyshev_distance <= effective_range and dungeon.has_line_of_sight(dungeon.to_local(player_position), dungeon.to_local(enemy.global_position))
 
 static func best_attack_position(player_position: Vector2, enemy: DungeonEnemy, weapon_profile: Dictionary, navigation: LAGPlayerNavigation, dungeon: LAGDungeonFloor) -> Vector2:
 	var reach: float = float(weapon_profile.get("range", TILE_SIZE))

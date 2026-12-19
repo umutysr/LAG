@@ -1,0 +1,3 @@
+weapon,direction,chebyshev_px,max_range_px,damage,result
+bow,ne,128.0,320.0,10.0,PASS
+staff,ne,128.0,224.0,9.0,PASS

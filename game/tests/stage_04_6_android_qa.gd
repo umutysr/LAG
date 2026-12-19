@@ -318,7 +318,7 @@ func _position_target_for_direction() -> void:
 	var minimum_radius := 1
 	# Keep all fixture sprites below the on-screen QA panel so Android taps
 	# address the enemy itself. Range maxima are covered separately by combat tests.
-	var preferred_radius := clampi(roundi(reach * 0.78 / tile), minimum_radius, 4)
+	var preferred_radius := clampi(roundi(reach * 0.78 / tile), minimum_radius, 6)
 	var perpendicular := Vector2i(roundi(-vector.y), roundi(vector.x))
 	var candidate_cells: Array[Vector2i] = []
 	# Search the requested sector first, with one-tile lateral offsets so a wall
@@ -386,6 +386,80 @@ func _poll_qa_control() -> void:
 					var world := Vector2(float(request.get("x", 0.0)), float(request.get("y", 0.0)))
 					var point: Vector2 = get_viewport().get_canvas_transform() * world
 					response = {"ok": true, "x": point.x, "y": point.y, "viewport_w": get_viewport_rect().size.x, "viewport_h": get_viewport_rect().size.y}
+				"project_points":
+					var projected: Array[Dictionary] = []
+					for item: Variant in request.get("points", []):
+						if not item is Array or item.size() < 2: continue
+						var world := Vector2(float(item[0]), float(item[1]))
+						var point: Vector2 = get_viewport().get_canvas_transform() * world
+						projected.append({"x":point.x,"y":point.y})
+					response = {"ok":true,"points":projected,"viewport_w":get_viewport_rect().size.x,"viewport_h":get_viewport_rect().size.y}
+				"walk_to":
+					var destination := Vector2(float(request.get("x",0.0)),float(request.get("y",0.0)))
+					var path: PackedVector2Array = game.navigation.calculate_path(destination)
+					game.combat_controller.clear_target()
+					game.auto_walk = game.navigation.request_move_to(destination)
+					game._continue_auto_walk()
+					response = {"ok":game.auto_walk,"destination":_vec(destination),"steps":path.size()}
+				"face":
+					var direction := str(request.get("direction","s"))
+					game.navigation.cancel_movement()
+					game.move_dir = Vector2.ZERO
+					game.facing = DIRECTION_VECTORS.get(direction,Vector2.DOWN).normalized()
+					game.hero_visual_state = 0
+					game.hero_animation_controller.finish_action()
+					game._update_hero_animation()
+					response = {"ok":true,"direction":direction,"animation":game.hero_sprite.animation,"position":_vec(game.player.global_position)}
+				"attack_direction":
+					var direction := str(request.get("direction","s"))
+					_select_direction(direction)
+					if bool(request.get("perform", false)) and is_instance_valid(target):
+						game.combat_controller.select_target(target)
+						game._attack()
+					var point := _project_world(target.global_position)
+					response = {"ok":true,"direction":direction,"target":_vec(target.global_position),"project_target":point,"player":_vec(game.player.global_position),"range":float(game.combat_controller.current_profile().get("range",32.0)),"animation":game.hero_sprite.animation}
+				"dash":
+					var direction := str(request.get("direction", "e"))
+					game.facing = DIRECTION_VECTORS.get(direction, Vector2.RIGHT).normalized()
+					game.dash_cooldown = 0.0
+					game._dash()
+					response = {"ok":true,"direction":direction,"position":_vec(game.player.global_position),"animation":game.hero_sprite.animation}
+				"weapon":
+					var label := str(request.get("weapon", "YUMRUK"))
+					if label in WEAPONS and is_instance_valid(target): _select_weapon(label)
+					response = {"ok":label in WEAPONS,"weapon":label,"profile":game.combat_controller.current_profile()}
+				"wall_attack_check":
+					var wall_target := qa_enemy_a
+					if is_instance_valid(wall_target): game.combat_controller.select_target(wall_target)
+					var visible: bool = is_instance_valid(wall_target) and game.dungeon.has_line_of_sight(game.dungeon.to_local(game.player.global_position), game.dungeon.to_local(wall_target.global_position))
+					var can_attack: bool = is_instance_valid(wall_target) and game.combat_controller.in_attack_range()
+					response = {"ok":is_instance_valid(wall_target) and not visible and not can_attack,"visible":visible,"can_attack":can_attack,"target":_vec(wall_target.global_position) if is_instance_valid(wall_target) else []}
+				"obstacle_course":
+					for y in range(38, 55): game.dungeon.floors.erase(Vector2i(47, y))
+					game.dungeon.floors[Vector2i(47, 54)] = true
+					game.dungeon._bake_map_texture()
+					var start_world := _cell_to_world(Vector2i(42, 45))
+					game.player.global_position = start_world
+					qa_fixture_origin = start_world
+					game.navigation.cancel_movement()
+					game._rebuild_enemy_spatial_index()
+					var route: PackedVector2Array = game.navigation.calculate_path(_cell_to_world(Vector2i(52, 45)))
+					response = {"ok":route.size() > 10,"steps":route.size(),"start":_vec(start_world),"destination":_vec(_cell_to_world(Vector2i(52,45))),"wall_gap":_vec(_cell_to_world(Vector2i(47,54)))}
+				"enemy_motion_fixture":
+					var motion_enemy := qa_enemy_a
+					var enemy_world := _cell_to_world(Vector2i(57, 45))
+					if is_instance_valid(motion_enemy):
+						motion_enemy.global_position = enemy_world; motion_enemy.home_position = enemy_world; motion_enemy.visible = true; motion_enemy.set_process(true); motion_enemy.detection_range = 0.0
+						if not game.enemy_nodes.has(motion_enemy): game.enemy_nodes.append(motion_enemy)
+						game._rebuild_enemy_spatial_index(); game.turn_manager.register_enemies(game.enemy_nodes)
+					response = {"ok":is_instance_valid(motion_enemy),"position":_vec(enemy_world)}
+				"escape_target":
+					var direction := str(request.get("direction","s"))
+					var vector: Vector2 = DIRECTION_VECTORS.get(direction,Vector2.DOWN)
+					var cell := _world_to_cell(game.player.global_position) + Vector2i(roundi(vector.x),roundi(vector.y))
+					var world := _cell_to_world(cell)
+					var point := _project_world(world)
+					response = {"ok":game.dungeon.can_step_between_cells(_world_to_cell(game.player.global_position),cell),"direction":direction,"target":_vec(world),"project_target":point,"player":_vec(game.player.global_position)}
 				"event":
 					qa_event = str(request.get("name", "event"))
 					qa_event_started_msec = Time.get_ticks_msec()
@@ -518,6 +592,30 @@ func _qa_prepare_scenario(scenario: String, iteration: int) -> Dictionary:
 		game.call("_spawn_pickup", {"definition_id":"moonlight_sword", "loot_id":"QA_ITEM_%s_%02d" % [scenario,iteration], "position":[a_pos.x+20.0,a_pos.y], "collected":false})
 	game.call("_rebuild_enemy_spatial_index")
 	game.turn_manager.register_enemies([qa_enemy_a, qa_enemy_b, qa_enemy_c])
+	if scenario == "tile_center_automation":
+		game.enemy_nodes.clear()
+		for enemy: Variant in [qa_enemy_a,qa_enemy_b,qa_enemy_c]:
+			if is_instance_valid(enemy): enemy.visible = false; enemy.set_process(false)
+		game._rebuild_enemy_spatial_index()
+		game.turn_manager.register_enemies([])
+	if scenario == "long_motion_automation":
+		var motion_room := Rect2i(Vector2i(30, 30), Vector2i(32, 40))
+		game.dungeon.floors.clear()
+		game.dungeon.rooms.clear()
+		game.dungeon.rooms.append(motion_room)
+		game.dungeon.room_centers.clear()
+		game.dungeon.room_centers.append(game.dungeon.cell_to_world_center(motion_room.position + motion_room.size / 2))
+		game.dungeon.corridors.clear()
+		game.dungeon.trap_cells.clear()
+		game.dungeon._carve_rect(motion_room)
+		game.dungeon._bake_map_texture()
+		qa_fixture_origin = _cell_to_world(Vector2i(34, 45))
+		game.player.global_position = qa_fixture_origin
+		game.enemy_nodes.clear()
+		for enemy: Variant in [qa_enemy_a,qa_enemy_b,qa_enemy_c]:
+			if is_instance_valid(enemy): enemy.visible = false; enemy.set_process(false)
+		game._rebuild_enemy_spatial_index()
+		game.turn_manager.register_enemies([])
 	game.facing = Vector2.RIGHT
 	game.hero_animation_controller.finish_action()
 	game.hero_visual_state = 0
@@ -535,13 +633,28 @@ func _qa_prepare_scenario(scenario: String, iteration: int) -> Dictionary:
 	qa_event = "await_touch"
 	qa_event_started_msec = Time.get_ticks_msec()
 	qa_move_targets.clear()
+	var center_cells: Array[Array] = []
+	if scenario == "tile_center_automation":
+		Engine.time_scale = 1.0
+		var room_index: int = game.dungeon.room_index_at(game.dungeon.to_local(qa_fixture_origin))
+		if room_index < 0: return {"ok":false,"error":"tile automation origin is outside a room"}
+		var room: Rect2i = game.dungeon.rooms[room_index]
+		for row in range(10):
+			var columns: Array[int] = []
+			for column in range(10): columns.append(column)
+			if row % 2 == 1: columns.reverse()
+			for column in columns:
+				var cell := room.position + Vector2i(2 + column, 2 + row)
+				if not game.dungeon.is_world_position_walkable(_cell_to_world(cell)): continue
+				center_cells.append([cell.x,cell.y])
+		if center_cells.size() != 100: return {"ok":false,"error":"room does not provide 100 walkable center-test cells","count":center_cells.size()}
 	var escape_world := _qa_escape_position(a_pos)
 	var opposite_world := _qa_move_position(Vector2.LEFT * 2.0)
 	var walk_world := _qa_move_position(Vector2.RIGHT * 2.0)
 	var corridor_world := _qa_move_position(Vector2.LEFT * 3.0)
 	var rapid_first_world := _qa_move_position(Vector2.UP * 3.0)
 	var rapid_last_world := _qa_move_position(Vector2.DOWN * 3.0)
-	return {"ok": true, "scenario": scenario, "iteration": iteration, "origin": _vec(qa_fixture_origin), "a": _vec(a_pos), "b": _vec(b_pos), "c": _vec(c_pos), "escape_world":_vec(escape_world), "opposite_world":_vec(opposite_world), "walk_world":_vec(walk_world), "corridor_world":_vec(corridor_world), "rapid_first_world":_vec(rapid_first_world), "rapid_last_world":_vec(rapid_last_world), "rapid_last_cell":_vec(Vector2(_world_to_cell(rapid_last_world))), "target_a": str(qa_enemy_a.record.get("enemy_id", "")), "target_b": str(qa_enemy_b.record.get("enemy_id", "")), "project_a": _project_world(a_pos), "project_player": _project_world(game.player.global_position), "camera_position":_vec(qa_camera.global_position) if qa_camera != null else [], "camera_center":_vec(qa_camera.get_screen_center_position()) if qa_camera != null else [], "camera_current":qa_camera.is_current() if qa_camera != null else false, "project_b": _project_world(b_pos), "escape": _vec(escape_world), "project_escape": _project_world(escape_world), "project_opposite": _project_world(opposite_world), "project_walk": _project_world(walk_world), "project_corridor": _project_world(corridor_world), "project_rapid_first": _project_world(rapid_first_world), "project_rapid_last": _project_world(rapid_last_world), "los_a": game.dungeon.has_line_of_sight(game.dungeon.to_local(qa_fixture_origin), game.dungeon.to_local(a_pos)), "weapon": weapon, "viewport_w": get_viewport_rect().size.x, "viewport_h": get_viewport_rect().size.y}
+	return {"ok": true, "scenario": scenario, "iteration": iteration, "origin": _vec(qa_fixture_origin), "center_cells":center_cells, "a": _vec(a_pos), "b": _vec(b_pos), "c": _vec(c_pos), "escape_world":_vec(escape_world), "opposite_world":_vec(opposite_world), "walk_world":_vec(walk_world), "corridor_world":_vec(corridor_world), "rapid_first_world":_vec(rapid_first_world), "rapid_last_world":_vec(rapid_last_world), "rapid_last_cell":_vec(Vector2(_world_to_cell(rapid_last_world))), "target_a": str(qa_enemy_a.record.get("enemy_id", "")), "target_b": str(qa_enemy_b.record.get("enemy_id", "")), "project_a": _project_world(a_pos), "project_player": _project_world(game.player.global_position), "camera_position":_vec(qa_camera.global_position) if qa_camera != null else [], "camera_center":_vec(qa_camera.get_screen_center_position()) if qa_camera != null else [], "camera_current":qa_camera.is_current() if qa_camera != null else false, "project_b": _project_world(b_pos), "escape": _vec(escape_world), "project_escape": _project_world(escape_world), "project_opposite": _project_world(opposite_world), "project_walk": _project_world(walk_world), "project_corridor": _project_world(corridor_world), "project_rapid_first": _project_world(rapid_first_world), "project_rapid_last": _project_world(rapid_last_world), "los_a": game.dungeon.has_line_of_sight(game.dungeon.to_local(qa_fixture_origin), game.dungeon.to_local(a_pos)), "weapon": weapon, "viewport_w": get_viewport_rect().size.x, "viewport_h": get_viewport_rect().size.y}
 
 func _reset_qa_enemy(enemy: DungeonEnemy) -> void:
 	enemy.dead = false; enemy.health = 1000000.0; enemy.telegraph_turns = 0; enemy.windup = 0.0
@@ -673,7 +786,8 @@ func _qa_status() -> Dictionary:
 			var enemy := candidate as DungeonEnemy
 			enemies.append({"id":str(enemy.record.get("enemy_id","")),"alive":not enemy.dead,"hp":enemy.health,"position":_vec(enemy.global_position),"cell":_vec(Vector2(_world_to_cell(enemy.global_position)))})
 	var selected_id := str(game.combat_controller.selected_enemy_id) if is_instance_valid(game.combat_controller) else ""
-	return {"ok":true,"scenario":qa_scenario,"iteration":qa_iteration,"event":qa_event,"event_elapsed_ms":Time.get_ticks_msec()-qa_event_started_msec,"position":_vec(game.player.global_position),"cell":_vec(Vector2(_world_to_cell(game.player.global_position))),"facing":_vec(game.facing),"target_id":selected_id,"last_tapped_enemy_id":qa_last_tapped_enemy_id,"touch_count":qa_touch_count,"touch_history":qa_touch_history.duplicate(true),"attack_target":str(game.pending_attack_enemy.record.get("enemy_id","") if is_instance_valid(game.pending_attack_enemy) else ""),"animation":str(game.hero_sprite.animation),"frame":game.hero_sprite.frame,"move_dir":_vec(game.move_dir),"nav_active":game.navigation.active,"auto_walk":game.auto_walk,"attack_approach":game.attack_after_approach,"attack_active":game.attack_action_active,"turn_state":str(game.turn_manager.state),"turn_number":game.turn_manager.action_number,"pending_kind":str(game.pending_player_command.get("kind","")),"pending_enemy_id":str(game.pending_player_command.get("enemy_id","")),"player_hp":game.hp,"enemies":enemies,"viewport_w":get_viewport_rect().size.x,"viewport_h":get_viewport_rect().size.y}
+	var center: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position))))
+	return {"ok":true,"scenario":qa_scenario,"iteration":qa_iteration,"event":qa_event,"event_elapsed_ms":Time.get_ticks_msec()-qa_event_started_msec,"position":_vec(game.player.global_position),"cell":_vec(Vector2(_world_to_cell(game.player.global_position))),"center_error":game.player.global_position.distance_to(center),"facing":_vec(game.facing),"target_id":selected_id,"last_tapped_enemy_id":qa_last_tapped_enemy_id,"touch_count":qa_touch_count,"touch_history":qa_touch_history.duplicate(true),"attack_target":str(game.pending_attack_enemy.record.get("enemy_id","") if is_instance_valid(game.pending_attack_enemy) else ""),"animation":str(game.hero_sprite.animation),"frame":game.hero_sprite.frame,"move_dir":_vec(game.move_dir),"nav_active":game.navigation.active,"auto_walk":game.auto_walk,"attack_approach":game.attack_after_approach,"attack_active":game.attack_action_active,"turn_state":str(game.turn_manager.state),"turn_number":game.turn_manager.action_number,"pending_kind":str(game.pending_player_command.get("kind","")),"pending_enemy_id":str(game.pending_player_command.get("enemy_id","")),"player_hp":game.hp,"enemies":enemies,"viewport_w":get_viewport_rect().size.x,"viewport_h":get_viewport_rect().size.y}
 
 func _record_touch(world_position: Vector2) -> void:
 	qa_event = "android_world_touch"

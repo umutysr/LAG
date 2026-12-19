@@ -41,6 +41,29 @@ func run() -> void:
     target.visible = true
     target.health = 10000.0
     target.record["maximum_health"] = 10000.0
+    var diagonal_origin := Vector2.ZERO
+    for room: Rect2i in game.dungeon.rooms:
+        var from_cell := room.position + Vector2i(2, 2)
+        var to_cell := from_cell + Vector2i(10, 10)
+        var from_world: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(from_cell))
+        var to_world: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(to_cell))
+        if game.dungeon.is_world_position_walkable(game.dungeon.to_local(from_world)) and game.dungeon.is_world_position_walkable(game.dungeon.to_local(to_world)) and game.dungeon.has_line_of_sight(game.dungeon.to_local(from_world), game.dungeon.to_local(to_world)):
+            diagonal_origin = from_world
+            break
+    if diagonal_origin == Vector2.ZERO:
+        failures.append("Unable to locate an open diagonal range lane")
+    else:
+        game.player.global_position = diagonal_origin
+        target.global_position = diagonal_origin + Vector2(320.0, 320.0)
+        var bow_profile: Dictionary = profiles["bow"]
+        var staff_profile: Dictionary = profiles["staff"]
+        if not SELECTOR.can_attack(game.player.global_position, target, bow_profile, game.dungeon): failures.append("Bow rejected a clear ten-tile diagonal at its Chebyshev maximum range")
+        target.global_position = diagonal_origin + Vector2(224.0, 224.0)
+        if not SELECTOR.can_attack(game.player.global_position, target, staff_profile, game.dungeon): failures.append("Staff rejected a clear seven-tile diagonal at its Chebyshev maximum range")
+        target.global_position = diagonal_origin + Vector2(352.0, 352.0)
+        if SELECTOR.can_attack(game.player.global_position, target, bow_profile, game.dungeon): failures.append("Bow accepted a clear eleven-tile diagonal beyond maximum range")
+        target.global_position = diagonal_origin + Vector2(256.0, 256.0)
+        if SELECTOR.can_attack(game.player.global_position, target, staff_profile, game.dungeon): failures.append("Staff accepted a clear eight-tile diagonal beyond maximum range")
     var pair := _straight_pair(game.dungeon, 5)
     if pair.size() < 2: failures.append("Unable to locate walkable five tile range lane")
     else:

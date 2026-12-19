@@ -1,0 +1,6 @@
+scenario,astar_steps,start_cell,target_cell,turns,center_error_px,result
+straight_20,20,"[34.0, 45.0]","(54, 45)",20,0.000,PASS
+diagonal_20,20,"[54.0, 45.0]","(54, 65)",20,0.000,PASS
+obstacle_wall_gap,18,"[42.0, 45.0]","(52, 45)",18,0.000,PASS
+approach_enemy,2,"[52.0, 45.0]","(54, 45)",2,0.000,PASS
+retreat_from_enemy,18,"[54.0, 45.0]","(42, 45)",18,0.000,PASS

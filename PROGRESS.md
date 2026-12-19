@@ -57,3 +57,12 @@
 - 100 karo × 9 nokta motor testi 900/900 (0 px sapma); açık 5×5 diyagonal rota 5 adım; sekiz yön testi ve köşe engeli geçti.
 - `./test.sh` tam geçti; APK yeniden üretildi/Pixel_10_Pro AVD'ye yüklendi ve oyun sahnesi açıldı. Emulator screen recordings, atlas scale review ve test raporu `REVIEW/stage_04_6_2/` altında.
 - Sınırlı doğrulama: 900 fiziksel ADB dokunuşu, her yönde savaş/kaçış, köşe engeli oyun içi dokunuşu ve Android runtime idle/walk/run overlay testi yapılmadı. `CHARACTER_SCALE_AUDIT.md` atlas/sahne transform denetimidir; canlı kamera ölçek ölçümü değildir. Dodge için ayrı hero_v3 atlası yok.
+
+## 2026-12-19 — Stage 04.6.3 Android hareket ve karakter görsel denetimi
+- Başlangıç commit'i `be789370c9ac169a24b31020d025c13cf89c7689`; sekiz yön ve karo merkezli hareket korundu. Yakın/menzilli saldırı uzaklığı piksel düzleminde Chebyshev olarak sınırlandı; duvar görüş hattı denetimi yerinde.
+- Android'de 100 karo × 9 gerçek ADB dokunuşu 900/900 geçti; ölçülen merkez hatası 0 px. Aynı karo içindeki tekrarlar ilave tur harcamadı. Sekiz yön gerçek dokunma hareketi 8/8; saldırı 8/8; dash/kaçış 8/8 geçti.
+- Emülatörde düz 20 karo ve çapraz 20 karo rotaları A* tarafından 20'şer adım ve turda tamamlandı. Tek geçitli engel rotası 18 adımda, düşmana yaklaşma 2 adımda ve uzaklaşma 18 adımda tamamlandı; bütün varışlar karonun merkezinde kaldı.
+- Çapraz yay ve asa saldırısı Android'de geçti; 128 px Chebyshev mesafesinde 320 px yay ve 224 px asa menzili doğrulandı. Duvar köşesinde görüş hattı/atak reddi geçti. Desktop combat regression ayrıca çapraz maksimum menzil sınırlarını denetledi.
+- Idle/walk/run ve sekiz yönlü animasyonlar canlı Android sahnesinde incelendi. Hero V3 tasarımı/atlası korunarak sabit 96×96 hücre, sprite ölçeği 1.10 ve FeetAnchor (48,92) kullanımı doğrulandı. Kılavuz çizgileri yalnızca kaydedilmiş test PNG'sinde; APK'da yok. Ayrı dodge atlası ertelendi.
+- `REVIEW/stage_04_6_3/` içine test CSV'leri, Android `screenrecord` kaynaklı dört H.264 video ve raporlar eklendi. `./test.sh` geçti; mevcut headless ObjectDB/resource cleanup uyarıları geçiş mesajlarından sonra çıktı.
+- `game/builds/android/LAG_04_6_3_FinalMovement.apk` üretildi; APK v2/v3 imzası doğrulandı, emülatöre kuruldu, menüden gerçek oyuna ADB dokunuşuyla geçildi. Fatal/ANR/script hatası yok. 04.7 aşamasına geçilmedi.

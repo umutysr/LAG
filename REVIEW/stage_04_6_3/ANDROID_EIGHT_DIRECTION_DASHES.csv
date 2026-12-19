@@ -1,0 +1,9 @@
+direction,from_x,from_y,to_x,to_y,run_animation,result
+n,85,33,85,31,idle_n,PASS
+ne,85,31,87,29,idle_ne,PASS
+e,87,29,89,29,idle_e,PASS
+se,89,29,91,31,idle_se,PASS
+s,91,31,91,33,idle_s,PASS
+sw,91,33,89,35,idle_sw,PASS
+w,89,35,87,35,idle_w,PASS
+nw,87,35,85,33,idle_nw,PASS

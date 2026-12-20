@@ -67,17 +67,16 @@ func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = fa
 			if index < 3:
 				room_range = Vector2i(5, 7)
 			elif index < 9:
-				room_range = Vector2i(7, 11)
+				room_range = Vector2i(7, 9) if floor_number == 1 else Vector2i(7, 11)
 			else:
-				room_range = Vector2i(12, 16)
+				room_range = Vector2i(10, 12) if floor_number == 1 else Vector2i(12, 16)
 			w = rng.randi_range(room_range.x, room_range.y)
 			h = rng.randi_range(room_range.x, room_range.y)
 		var rect_origin := Vector2i(p.x * CELL + 4, p.y * CELL + 4)
 		if index == 0 and floor_number == 1 and not legacy_layout_generation:
-			# The first mausoleum room is a curated landmark chamber; the other
-			# thirteen procedural rooms and the connected floor graph stay intact.
-			w = 16
-			h = 22
+			# A compact, safe landmark room sits within the same connected 14-room floor.
+			w = 12
+			h = 12
 			rect_origin = Vector2i(p.x * CELL + 1, p.y * CELL + 1)
 		var rect := Rect2i(rect_origin, Vector2i(w,h))
 		rooms.append(rect)
@@ -182,28 +181,54 @@ func _build_floor_tile_layer() -> void:
 	var floor_layer := TileMapLayer.new()
 	floor_layer.name = "FloorTileLayer"
 	floor_layer.z_index = -2
-	floor_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	floor_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	floor_layer.tile_set = tileset
 	add_child(floor_layer)
 	floor_tile_layer = floor_layer
 	var themes: Array[String] = ["01_mausoleum", "02_cistern", "03_archive", "04_hanging_cells", "05_threshold"]
 	var selected_theme: String = themes[mini(floor_number-1,4)]
-	var texture_count := 4 if floor_number == 1 else 8
+	var texture_count := 16 if floor_number == 1 else 8
 	var source_ids: Array[int] = []
-	for index in range(texture_count):
-		var path := MAUSOLEUM_ART_ROOT + "/floor_stone_%d.png" % index if floor_number == 1 else "%s/%s/floor_%02d.png" % [THEME_TILE_ROOT,selected_theme,index]
-		var texture := load(path) as Texture2D
-		if texture == null: continue
-		var source := TileSetAtlasSource.new()
-		source.texture = texture
-		source.texture_region_size = Vector2i(texture.get_width(), texture.get_height())
-		source.create_tile(Vector2i.ZERO)
-		source_ids.append(tileset.add_source(source))
+	var floor_pixel_atlas := floor_number == 1
+	var atlas_texture := load(MAUSOLEUM_ART_ROOT + "/floor_pixel_atlas.png") as Texture2D if floor_pixel_atlas else null
+	if floor_pixel_atlas and atlas_texture != null:
+		var atlas_source := TileSetAtlasSource.new()
+		atlas_source.texture = atlas_texture
+		atlas_source.texture_region_size = Vector2i(TILE,TILE)
+		for index in texture_count:
+			atlas_source.create_tile(Vector2i(index % 4,index / 4))
+		var atlas_source_id := tileset.add_source(atlas_source)
+		for _index in texture_count: source_ids.append(atlas_source_id)
+	else:
+		for index in range(8):
+			var path := "%s/%s/floor_%02d.png" % [THEME_TILE_ROOT,selected_theme,index]
+			var texture := load(path) as Texture2D
+			if texture == null: continue
+			var source := TileSetAtlasSource.new()
+			source.texture = texture
+			source.texture_region_size = Vector2i(texture.get_width(), texture.get_height())
+			source.create_tile(Vector2i.ZERO)
+			source_ids.append(tileset.add_source(source))
 	if source_ids.is_empty(): return
-	for key in floors:
-		var cell: Vector2i = key
-		var choice: int = absi(cell.x * 13 + cell.y * 7 + seed_value) % source_ids.size()
-		floor_layer.set_cell(cell,source_ids[choice],Vector2i.ZERO)
+	var floor_cells: Array[Vector2i] = []
+	for key in floors: floor_cells.append(key)
+	floor_cells.sort_custom(func(a: Vector2i,b: Vector2i): return a.y == b.y and a.x < b.x or a.y < b.y)
+	var variation_rng := RandomNumberGenerator.new()
+	variation_rng.seed = seed_value
+	var chosen_variants: Dictionary = {}
+	for cell in floor_cells:
+		var choice := 0
+		if floor_number == 1:
+			var available: Array[int] = []
+			for variant in source_ids.size():
+				if chosen_variants.get(cell + Vector2i.LEFT,-1) != variant and chosen_variants.get(cell + Vector2i.UP,-1) != variant:
+					available.append(variant)
+			choice = available[variation_rng.randi_range(0,available.size()-1)] if not available.is_empty() else variation_rng.randi_range(0,source_ids.size()-1)
+			chosen_variants[cell] = choice
+		else:
+			choice = absi(cell.x * 13 + cell.y * 7 + seed_value) % source_ids.size()
+		var atlas_coords := Vector2i(choice % 4,choice / 4) if floor_pixel_atlas else Vector2i.ZERO
+		floor_layer.set_cell(cell,source_ids[choice],atlas_coords)
 
 func _build_navigation() -> void:
 	navigation.region = Rect2i(Vector2i.ZERO, MAP_TILES)
@@ -361,10 +386,8 @@ func _process(delta: float) -> void:
 		flame.scale = Vector2(0.040 * (0.92 + 0.08 * sin(phase)),0.055 * (0.96 + 0.12 * sin(phase * 1.37)))
 		flame.rotation = 0.035 * sin(phase * 0.73)
 		flame.modulate = Color(1.0,0.79 + 0.15 * sin(phase * 1.9),0.59 + 0.13 * sin(phase * 1.31),0.93)
-	trap_visual_elapsed += delta
-	if trap_visual_elapsed >= 0.10:
-		trap_visual_elapsed = fmod(trap_visual_elapsed, 0.10)
-		if not trap_cells.is_empty(): queue_redraw()
+	# Static floor and wall geometry is drawn once. Torch animation lives on
+	# child sprites, so gameplay updates do not invalidate the entire dungeon.
 
 func is_world_walkable(point: Vector2) -> bool:
 	return _is_open(world_to_cell(point))
@@ -387,7 +410,8 @@ func _draw() -> void:
 	for prop: Dictionary in decorative_props:
 		var texture := prop.get("texture") as Texture2D
 		var rect: Rect2 = prop.get("rect",Rect2(cell_to_world_center(prop.get("cell",Vector2i.ZERO))-Vector2(32,38),Vector2(64,64)))
-		if texture != null and visible_bounds.intersects(rect): draw_texture_rect(texture,rect,false,Color.WHITE)
+		var region: Rect2 = prop.get("region",Rect2(Vector2.ZERO,Vector2(32,32)))
+		if texture != null and visible_bounds.intersects(rect): draw_texture_rect_region(texture,rect,region,Color.WHITE)
 	if stairs_position != Vector2.ZERO:
 		var base := stairs_position + Vector2(0, 8)
 		for index in range(3):
@@ -402,7 +426,10 @@ func _draw() -> void:
 	_draw_mausoleum_motes()
 
 func _draw_connected_walls() -> void:
-	var path := MAUSOLEUM_ART_ROOT + "/wall_run.png" if floor_number == 1 else "%s/%s/wall_00.png" % [THEME_TILE_ROOT,["01_mausoleum","02_cistern","03_archive","04_hanging_cells","05_threshold"][mini(floor_number-1,4)]]
+	if floor_number == 1:
+		_draw_mausoleum_pixel_walls()
+		return
+	var path := "%s/%s/wall_00.png" % [THEME_TILE_ROOT,["01_mausoleum","02_cistern","03_archive","04_hanging_cells","05_threshold"][mini(floor_number-1,4)]]
 	var wall := load(path) as Texture2D
 	if wall == null: return
 	var visible_bounds := _visible_local_bounds().grow(TILE * 2)
@@ -417,7 +444,7 @@ func _draw_connected_walls() -> void:
 			var horizontal := side == 0 or side == 2
 			var axis_cell := cell.x if horizontal else cell.y
 			var segment := floori(float(axis_cell) / 4.0)
-			var segment_key := Vector2i(side,segment)
+			var segment_key := _wall_segment_key(side,segment,cell)
 			if rendered_segments.has(segment_key): continue
 			rendered_segments[segment_key] = true
 			var anchor_axis := segment * 4
@@ -427,6 +454,51 @@ func _draw_connected_walls() -> void:
 			draw_set_transform(center,rotation,Vector2.ONE)
 			draw_texture_rect(wall,Rect2(-TILE*2.0,-TILE*0.65,TILE*4.0,TILE*1.3),false,Color.WHITE)
 	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+
+func _wall_segment_key(side: int, segment: int, cell: Vector2i) -> Vector3i:
+	var transverse_cell := cell.y if side == 0 or side == 2 else cell.x
+	return Vector3i(side,segment,transverse_cell)
+
+func _draw_mausoleum_pixel_walls() -> void:
+	var visible_bounds := _visible_local_bounds().grow(TILE)
+	for key in floors:
+		var cell: Vector2i = key
+		var world := Vector2(cell * TILE)
+		if not visible_bounds.intersects(Rect2(world,Vector2(TILE,TILE))): continue
+		for side in 4:
+			var direction: Vector2i = [Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT][side]
+			if _is_open(cell + direction): continue
+			_draw_pixel_wall_edge(world,side)
+
+func _draw_pixel_wall_edge(world: Vector2, side: int) -> void:
+	# A continuous 32px masonry module: dark vertical face, narrow cap,
+	# chipped upper highlight, and a recessed joint every other block.
+	var rect := Rect2()
+	match side:
+		0: rect = Rect2(world + Vector2(0,-13),Vector2(32,16))
+		1: rect = Rect2(world + Vector2(25,0),Vector2(16,32))
+		2: rect = Rect2(world + Vector2(0,27),Vector2(32,16))
+		3: rect = Rect2(world + Vector2(-13,0),Vector2(16,32))
+	draw_rect(rect,Color("111923"),true)
+	var cap := Rect2()
+	var face := Rect2()
+	match side:
+		0:
+			cap = Rect2(rect.position,Vector2(32,5)); face = Rect2(rect.position + Vector2(0,5),Vector2(32,8))
+		1:
+			cap = Rect2(rect.position,Vector2(5,32)); face = Rect2(rect.position + Vector2(5,0),Vector2(8,32))
+		2:
+			cap = Rect2(rect.position + Vector2(0,3),Vector2(32,5)); face = Rect2(rect.position + Vector2(0,8),Vector2(32,8))
+		3:
+			cap = Rect2(rect.position + Vector2(3,0),Vector2(5,32)); face = Rect2(rect.position + Vector2(8,0),Vector2(8,32))
+	draw_rect(face,Color("29343d"),true)
+	draw_rect(cap,Color("46535b"),true)
+	if side == 0 or side == 2:
+		draw_rect(Rect2(rect.position + Vector2(2,cap.size.y-1),Vector2(28,1)),Color("68747a",0.6),true)
+		draw_rect(Rect2(rect.position + Vector2(15,cap.size.y),Vector2(1,7)),Color("182129"),true)
+	else:
+		draw_rect(Rect2(rect.position + Vector2(cap.size.x-1,2),Vector2(1,28)),Color("68747a",0.6),true)
+		draw_rect(Rect2(rect.position + Vector2(cap.size.x,15),Vector2(7,1)),Color("182129"),true)
 
 func _visible_local_bounds() -> Rect2:
 	var inverse := get_global_transform_with_canvas().affine_inverse()
@@ -439,46 +511,33 @@ func _visible_local_bounds() -> Rect2:
 func _place_mausoleum_reference_room() -> void:
 	if rooms.is_empty(): return
 	var room := rooms[0]
-	var origin := Vector2(room.position * TILE)
+	# Compact room dressing: one-tile props keep the floor and combat silhouettes clear.
 	var placements: Array[Dictionary] = [
-		# These three landmarks are deliberately composed inside the default
-		# 10-cell camera width: the relief, north tomb, and iron gate stay distinct.
-		{"file":"statue_blindfolded_queen.png","rect":Rect2(origin+Vector2(TILE*0.5,TILE*3.2),Vector2(TILE*3.25,TILE*6.1))},
-		{"file":"cell_gate.png","rect":Rect2(origin+Vector2(TILE*6.9,TILE*3.4),Vector2(TILE*2.75,TILE*5.0))},
-		{"file":"sarcophagus.png","rect":Rect2(origin+Vector2(TILE*3.75,TILE*0.6),Vector2(TILE*2.8,TILE*4.0))},
-		{"file":"blood_trail.png","rect":Rect2(origin+Vector2(TILE*6.8,TILE*8.6),Vector2(TILE*2.9,TILE*0.9))},
-		{"file":"wet_puddle.png","rect":Rect2(origin+Vector2(TILE*3.0,TILE*10.2),Vector2(TILE*3.2,TILE*1.35))},
-		{"file":"wet_puddle.png","rect":Rect2(origin+Vector2(TILE*7.0,TILE*10.0),Vector2(TILE*2.7,TILE*1.2))},
-		{"file":"moss_fern_cluster.png","rect":Rect2(origin+Vector2(TILE*0.15,TILE*9.0),Vector2(TILE*1.8,TILE*1.8))},
-		{"file":"moss_fern_cluster.png","rect":Rect2(origin+Vector2(TILE*9.4,TILE*8.8),Vector2(TILE*1.55,TILE*1.55))},
+		{"file":"moss_pixel.png","cell":room.position + Vector2i(1,1)},
+		{"file":"moss_pixel.png","cell":room.position + Vector2i(room.size.x-2,1)},
+		{"file":"urn_pixel.png","cell":room.position + Vector2i(1,room.size.y-2)},
+		{"file":"bones_pixel.png","cell":room.position + Vector2i(room.size.x-2,room.size.y-2)},
 	]
 	for placement: Dictionary in placements:
-		var texture := load(MAUSOLEUM_ART_ROOT + "/" + str(placement.file)) as Texture2D
+		var texture := load(MAUSOLEUM_ART_ROOT + "/props_pixel_atlas.png") as Texture2D
 		if texture != null:
-			decorative_props.append({"texture":texture,"rect":placement.rect})
-			if str(placement.file) in ["statue_blindfolded_queen.png","cell_gate.png","sarcophagus.png"]:
-				_add_landmark_occluder(placement.rect)
-	var flame_texture := load(MAUSOLEUM_ART_ROOT + "/torch_flame.png") as Texture2D
-	if flame_texture != null:
-		for cell in [Vector2i(7,5),Vector2i(9,5)]:
+			var cell: Vector2i = placement.cell
+			var prop_index := ["moss_pixel.png","urn_pixel.png","bones_pixel.png","torch_pixel.png"].find(str(placement.file))
+			decorative_props.append({"texture":texture,"region":Rect2(prop_index*TILE,0,TILE,TILE),"rect":Rect2(Vector2(cell*TILE),Vector2(TILE,TILE))})
+	var props_atlas := load(MAUSOLEUM_ART_ROOT + "/props_pixel_atlas.png") as Texture2D
+	if props_atlas != null:
+		for offset in [Vector2i(2,2),Vector2i(room.size.x-3,2)]:
 			var flame := Sprite2D.new()
-			flame.texture = flame_texture
-			flame.position = origin + Vector2((cell.x+0.5)*TILE,(cell.y+0.5)*TILE)
-			flame.scale = Vector2(0.040,0.055)
-			flame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			var atlas_texture := AtlasTexture.new()
+			atlas_texture.atlas = props_atlas
+			atlas_texture.region = Rect2(3*TILE,0,TILE,TILE)
+			flame.texture = atlas_texture
+			flame.position = cell_to_world_center(room.position + offset)
+			flame.scale = Vector2(0.78,0.82)
+			flame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			flame.z_index = 1
 			add_child(flame)
 			stage05_flames.append(flame)
-
-func _add_landmark_occluder(rect: Rect2) -> void:
-	var occluder := LightOccluder2D.new()
-	occluder.name = "MausoleumLandmarkOccluder"
-	occluder.position = rect.position
-	var polygon := OccluderPolygon2D.new()
-	polygon.polygon = PackedVector2Array([Vector2.ZERO,Vector2(rect.size.x,0),rect.size,Vector2(0,rect.size.y)])
-	occluder.occluder = polygon
-	occluder.set_meta("stage05_light_source",true)
-	add_child(occluder)
 
 func _draw_mausoleum_motes() -> void:
 	if floor_number != 1 or rooms.is_empty(): return

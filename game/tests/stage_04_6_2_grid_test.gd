@@ -44,19 +44,22 @@ func _initialize() -> void:
 	csv.store_line("tile_x,tile_y,sample,point_x,point_y,resolved_x,resolved_y,error_px,result")
 	var tested := 0
 	var samples := [Vector2(0.5,0.5), Vector2(0.5,16.0), Vector2(0.5,31.5), Vector2(16.0,0.5), Vector2(16.0,16.0), Vector2(16.0,31.5), Vector2(31.5,0.5), Vector2(31.5,16.0), Vector2(31.5,31.5)]
-	for y in range(room.position.y + 2, room.end.y - 2):
-		for x in range(room.position.x + 2, room.end.x - 2):
-			if tested >= 100: break
-			var cell := Vector2i(x,y)
-			var expected := floor.cell_to_world_center(cell)
-			for sample_index in range(samples.size()):
-				var point: Vector2 = Vector2(cell) * float(floor.TILE) + samples[sample_index]
-				var center := floor.world_to_cell_center(point)
-				var error := center.distance_to(expected)
-				assert(error == 0.0, "Tile-center sample drift at %s / %d" % [cell, sample_index])
-				csv.store_line("%d,%d,%d,%.2f,%.2f,%.2f,%.2f,%.2f,PASS" % [x,y,sample_index,point.x,point.y,center.x,center.y,error])
-			tested += 1
+	var test_cells: Array[Vector2i] = []
+	for candidate_room: Rect2i in floor.rooms:
+		for y in range(candidate_room.position.y + 2,candidate_room.end.y - 2):
+			for x in range(candidate_room.position.x + 2,candidate_room.end.x - 2):
+				var cell := Vector2i(x,y)
+				if floor.floors.has(cell): test_cells.append(cell)
+	for cell in test_cells:
 		if tested >= 100: break
+		var expected := floor.cell_to_world_center(cell)
+		for sample_index in range(samples.size()):
+			var point: Vector2 = Vector2(cell) * float(floor.TILE) + samples[sample_index]
+			var center := floor.world_to_cell_center(point)
+			var error := center.distance_to(expected)
+			assert(error == 0.0, "Tile-center sample drift at %s / %d" % [cell, sample_index])
+			csv.store_line("%d,%d,%d,%.2f,%.2f,%.2f,%.2f,%.2f,PASS" % [cell.x,cell.y,sample_index,point.x,point.y,center.x,center.y,error])
+		tested += 1
 	assert(tested == 100, "Expected 100 tested walkable tiles, got %d" % tested)
 	csv.close()
 	print("STAGE_04_6_2_GRID_PASS: 8 directions, diagonal 5/5 turns, same-tile no-op, 900/900 exact centers")

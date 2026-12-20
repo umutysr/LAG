@@ -3,6 +3,21 @@ extends SceneTree
 const FLOOR_SCRIPT := preload("res://scripts/dungeon_floor.gd")
 
 func _initialize() -> void:
+	var visual_floor := FLOOR_SCRIPT.new() as LAGDungeonFloor
+	visual_floor.generate(4672026,true)
+	if visual_floor.floor_tile_layer.tile_set.tile_size != Vector2i(32,32):
+		push_error("Logical tile size is not 32x32"); quit(1); return
+	var atlas_id: int = visual_floor.floor_tile_layer.tile_set.get_source_id(0)
+	var floor_source := visual_floor.floor_tile_layer.tile_set.get_source(atlas_id) as TileSetAtlasSource
+	if floor_source.texture.get_width() != 128 or floor_source.texture_region_size != Vector2i(32,32):
+		push_error("128px floor atlas does not map through 32px logical cells"); quit(1); return
+	if visual_floor.floor_tile_layer.get_used_cells().size() != visual_floor.floors.size():
+		push_error("Floor atlas omitted map cells"); quit(1); return
+	if visual_floor._wall_segment_key(0,1,Vector2i(4,8)) == visual_floor._wall_segment_key(0,1,Vector2i(4,9)):
+		push_error("Horizontal wall key collided across rows"); quit(1); return
+	if visual_floor._wall_segment_key(1,1,Vector2i(8,4)) == visual_floor._wall_segment_key(1,1,Vector2i(9,4)):
+		push_error("Vertical wall key collided across columns"); quit(1); return
+	visual_floor.free()
 	var tested := 0
 	for seed in range(1000):
 		var floor := FLOOR_SCRIPT.new() as LAGDungeonFloor
@@ -11,10 +26,10 @@ func _initialize() -> void:
 		for room_index in range(floor.rooms.size()):
 			var room := floor.rooms[room_index]
 			if room_index == 0:
-				assert(room.size == Vector2i(16,22), "mausoleum landmark room seed %d: %s" % [seed,str(room.size)])
+				assert(room.size == Vector2i(12,12), "mausoleum safe room seed %d: %s" % [seed,str(room.size)])
 				continue
-			var minimum := 5 if room_index < 3 else (7 if room_index < 9 else 12)
-			var maximum := 7 if room_index < 3 else (11 if room_index < 9 else 16)
+			var minimum := 5 if room_index < 3 else (7 if room_index < 9 else 10)
+			var maximum := 7 if room_index < 3 else (9 if room_index < 9 else 12)
 			assert(room.size.x >= minimum and room.size.x <= maximum and room.size.y >= minimum and room.size.y <= maximum, "room size seed %d room %d: %s" % [seed,room_index,str(room.size)])
 		for corridor: Dictionary in floor.corridors:
 			assert(int(corridor.get("width", 0)) in [1, 2, 3], "corridor width seed %d" % seed)

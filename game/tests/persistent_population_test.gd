@@ -154,12 +154,15 @@ func _test_seed_matrix() -> bool:
 			var different: LAGDungeonFloor = FLOOR.new(); different.generate(seed_value + 1,false)
 			if not _check(floor_world.rooms != different.rooms,"Independent run seeds reused a map"): return false
 			for floor_number in range(1,31):
-				var floor_state: Dictionary = MANAGER.create_floor_state(floor_number,seed_value + floor_number,floor_world)
+				var population_floor: LAGDungeonFloor = FLOOR.new()
+				population_floor.generate(seed_value + floor_number,false,false,floor_number)
+				var floor_state: Dictionary = MANAGER.create_floor_state(floor_number,seed_value + floor_number,population_floor)
 				if not _check(floor_state.enemies.size() == expected_counts[floor_number-1],"Floor %02d population mismatch" % floor_number): return false
 				if floor_number == 5:
 					if not _check(floor_state.boss.is_boss and floor_state.boss.enemy_type == "bell_warden" and floor_state.boss.current_state == "DORMANT" and not floor_state.stairs_unlocked,"Floor 05 bell warden encounter was not initialized behind the seal"): return false
 				elif floor_number % 5 == 0:
 					if not _check(floor_state.boss.is_boss and floor_state.boss.current_state == "CONTENT_NOT_IMPLEMENTED" and not floor_state.stairs_unlocked,"Unimplemented later boss F%02d state=%s unlocked=%s" % [floor_number,str(floor_state.boss.get("current_state")),str(floor_state.stairs_unlocked)]): return false
+				population_floor.free()
 			same.free()
 			different.free()
 		floor_world.free()

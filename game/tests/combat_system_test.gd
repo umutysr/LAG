@@ -43,7 +43,7 @@ func run() -> void:
     target.record["maximum_health"] = 10000.0
     var diagonal_origin := Vector2.ZERO
     for room: Rect2i in game.dungeon.rooms:
-        var from_cell := room.position + Vector2i(2, 2)
+        var from_cell := room.position + Vector2i.ONE
         var to_cell := from_cell + Vector2i(10, 10)
         var from_world: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(from_cell))
         var to_world: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(to_cell))

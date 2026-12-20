@@ -40,9 +40,8 @@ var room_size := Vector2(480.0, 854.0)
 func _hero_home() -> Vector2:
     if is_instance_valid(dungeon) and not dungeon.room_centers.is_empty():
         if dungeon.floor_number == 1 and not dungeon.rooms.is_empty():
-            # Keep the hero in the lower middle of the curated chamber so its
-            # three northern landmarks share the initial camera composition.
-            return dungeon.cell_to_world_center(dungeon.rooms[0].position + Vector2i(5,13))
+            var room: Rect2i = dungeon.rooms[0]
+            return dungeon.cell_to_world_center(room.position + Vector2i(room.size.x / 2, room.size.y - 3))
         return dungeon.nearest_room_center(0)
     return Vector2(384.0,384.0)
 
@@ -201,7 +200,16 @@ func _build_world() -> void:
     # Android's native surface can expose its light window background in
     # uncovered parts of the procedural map. Keep dungeon voids consistently
     # dark across host and device renderers.
-    RenderingServer.set_default_clear_color(Color("#071019"))
+    RenderingServer.set_default_clear_color(Color("#020305"))
+    var void_layer := CanvasLayer.new()
+    void_layer.name = "DungeonVoid"
+    void_layer.layer = -2
+    add_child(void_layer)
+    var void_fill := ColorRect.new()
+    void_fill.color = Color("#020305")
+    void_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    void_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    void_layer.add_child(void_fill)
     game_backdrop_layer = CanvasLayer.new()
     game_backdrop_layer.layer = -1
     add_child(game_backdrop_layer)
@@ -334,24 +342,21 @@ func _build_dungeon_lights() -> void:
         var room: Rect2i = dungeon.rooms[0]
         var origin := Vector2(room.position * LAGDungeonFloor.TILE)
         var light_specs: Array[Dictionary] = [
-            {"offset":Vector2(7.4,5.2)*LAGDungeonFloor.TILE,"color":Color(1.0,0.49,0.19),"energy":0.58,"scale":1.9,"phase":0.3,"shadow":true},
-            {"offset":Vector2(9.2,5.2)*LAGDungeonFloor.TILE,"color":Color(1.0,0.55,0.24),"energy":0.62,"scale":1.9,"phase":2.1,"shadow":false},
-            {"offset":Vector2(2.6,5.1)*LAGDungeonFloor.TILE,"color":Color(0.35,0.87,0.91),"energy":0.34,"scale":2.2,"phase":4.7,"shadow":false},
+            {"offset":Vector2(2.5,2.5)*LAGDungeonFloor.TILE,"color":Color(1.0,0.48,0.18,0.32),"scale":1.4},
+            {"offset":Vector2(room.size.x-2.5,2.5)*LAGDungeonFloor.TILE,"color":Color(1.0,0.55,0.22,0.32),"scale":1.4},
+            {"offset":Vector2(2.4,room.size.y-3.0)*LAGDungeonFloor.TILE,"color":Color(0.26,0.72,0.79,0.18),"scale":1.3},
         ]
         for spec: Dictionary in light_specs:
-            var light := PointLight2D.new()
-            light.texture = light_texture
-            light.texture_scale = float(spec.scale)
-            light.color = spec.color
-            light.energy = float(spec.energy)
-            light.position = origin + spec.offset
-            light.shadow_enabled = bool(spec.get("shadow",false))
-            light.set_meta("base_energy",float(spec.energy))
-            light.set_meta("flicker_amount",0.07)
-            light.set_meta("flicker_phase",float(spec.phase))
-            light.set_meta("stage05_light_source",true)
-            dungeon.add_child(light)
-            torch_lights.append(light)
+            var glow := Sprite2D.new()
+            glow.name = "BakedStyleGlow"
+            glow.texture = light_texture
+            glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+            glow.scale = Vector2.ONE * float(spec.scale)
+            glow.modulate = spec.color
+            glow.position = origin + spec.offset
+            glow.z_index = -1
+            glow.set_meta("stage05_light_source",true)
+            dungeon.add_child(glow)
         return
     for room_index in range(0, dungeon.room_centers.size(), 2):
         var torch := Sprite2D.new()
@@ -2132,6 +2137,7 @@ func _resolve_active_ability(ability_id: String) -> void:
 
 func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> void:
     floor_number = clampi(target_floor, 1, FLOOR_MANAGER.TOTAL_FLOORS)
+    if is_instance_valid(fog_overlay): fog_overlay.visible = floor_number > 1
     _last_discovery_cell = Vector2i(-1, -1)
     _last_shadow_position = Vector2(INF, INF)
     var floor_seed := FLOOR_MANAGER.floor_seed_for_run(int(GameState.run_data.get("seed", 1)), floor_number)
@@ -2160,9 +2166,8 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
     var saved_position: Variant = player_data.get("position", null)
     var spawn_local := Vector2(float(floor_state.start_position[0]), float(floor_state.start_position[1]))
     if floor_number == 1 and not restore_player_position and not dungeon.rooms.is_empty():
-        # Start the curated mausoleum at its lower-middle aisle. The room
-        # center placed the statue outside the default portrait camera frame.
-        var room_start: Vector2i = dungeon.rooms[0].position + Vector2i(5,13)
+        var start_room: Rect2i = dungeon.rooms[0]
+        var room_start: Vector2i = start_room.position + Vector2i(start_room.size.x / 2,start_room.size.y - 3)
         spawn_local = dungeon.cell_to_world_center(room_start)
         floor_state["start_position"] = [spawn_local.x,spawn_local.y]
     if restore_player_position and saved_position is Array and saved_position.size() >= 2:

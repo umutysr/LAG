@@ -35,7 +35,7 @@ static func create_floor_state(floor_number: int, floor_seed: int, dungeon: LAGD
 	var types := ["rat", "guard", "wraith", "crawler", "cultist"]
 	var total := floor_enemy_count(floor_number)
 	for index in range(total):
-		var room_cap := 3 if floor_number == 1 else 5
+		var room_cap := 3 if floor_number == 1 else (6 if floor_number > 5 else 5)
 		var available_rooms: Array[int] = []
 		for candidate_room in eligible_rooms:
 			if int(occupancy.get(candidate_room, 0)) < room_cap:

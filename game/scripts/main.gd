@@ -205,12 +205,6 @@ func _build_world() -> void:
     game_backdrop_layer = CanvasLayer.new()
     game_backdrop_layer.layer = -1
     add_child(game_backdrop_layer)
-    var void_fill := ColorRect.new()
-    void_fill.name = "DungeonVoidFill"
-    void_fill.color = Color("#071019")
-    void_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    void_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    game_backdrop_layer.add_child(void_fill)
     menu_backdrop = TextureRect.new()
     menu_backdrop.texture = BG_TEXTURE
     menu_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -223,17 +217,6 @@ func _build_world() -> void:
     dungeon.generate(1,false)
     dungeon.z_index = -10
     add_child(dungeon)
-    var world_void := Node2D.new()
-    world_void.name = "DungeonWorldVoid"
-    world_void.z_index = -100
-    add_child(world_void)
-    var void_ground := ColorRect.new()
-    void_ground.name = "DungeonVoidGround"
-    void_ground.position = Vector2.ZERO
-    void_ground.size = WORLD_LIMIT
-    void_ground.color = Color("#071019")
-    void_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    world_void.add_child(void_ground)
     var world_tint := CanvasModulate.new()
     world_tint.name = "DungeonAmbientTint"
     world_tint.color = Color(0.82,0.86,0.89,1.0)
@@ -2176,6 +2159,12 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
     var player_data: Dictionary = GameState.run_data.get("player", {})
     var saved_position: Variant = player_data.get("position", null)
     var spawn_local := Vector2(float(floor_state.start_position[0]), float(floor_state.start_position[1]))
+    if floor_number == 1 and not restore_player_position and not dungeon.rooms.is_empty():
+        # Start the curated mausoleum at its lower-middle aisle. The room
+        # center placed the statue outside the default portrait camera frame.
+        var room_start: Vector2i = dungeon.rooms[0].position + Vector2i(5,13)
+        spawn_local = dungeon.cell_to_world_center(room_start)
+        floor_state["start_position"] = [spawn_local.x,spawn_local.y]
     if restore_player_position and saved_position is Array and saved_position.size() >= 2:
         var saved_local := dungeon.to_local(Vector2(float(saved_position[0]), float(saved_position[1])))
         var saved_center := dungeon.cell_to_world_center(dungeon.world_to_cell(saved_local))

@@ -18,8 +18,8 @@
 - Kalıcı düşman nüfusu, kayıt/yükleme, savaş menzili ve görüş hattı
 - Tur sistemi, idle ve 9–11 karo kamera ölçeği
 
-APK imzası `apksigner` ile doğrulandı; Android emülatörüne kuruldu ve başlatıldı. QA görselleri yalnızca izole QA paketinde üretildi; üretim kaydı silinmedi.
+Yeni başlangıç koordinatı değişikliğinden sonra `smoke_test.gd` tekrar geçti. APK imzası `apksigner` ile doğrulandı; üretim APK'sı Android emülatörüne kuruldu ve başlatıldı. QA görselleri yalnızca izole QA paketinde üretildi; üretim kaydı silinmedi.
 
 ## Görsel ve performans notu
 
-60 saniyelik Android ekran kaydı `live_gameplay_60s.mp4` içinde mevcut (ffprobe: 60.055 sn). Emülatör QA HUD örneğinde yaklaşık 655 draw call, 163 MiB texture belleği ve 66.9 ms process/frame ölçümü görüldü. Bu örnek kararlı 60 FPS hedefini doğrulamıyor; ölçüm performans başarısı olarak raporlanmamalıdır.
+Android ekranından 60 saniyelik kayıt `live_gameplay_60s.mp4` içinde mevcut. Emülatör QA HUD örneğinde yaklaşık 655 draw call, 163 MiB texture belleği ve 66.9 ms process/frame ölçümü görüldü. Bu örnek kararlı 60 FPS hedefini doğrulamıyor; ölçüm performans başarısı olarak raporlanmamalıdır.

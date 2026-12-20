@@ -38,7 +38,13 @@ const HERO_SPRITE_SCALE := 0.48
 const WALK_WORLD_SPEED := 128.0
 var room_size := Vector2(480.0, 854.0)
 func _hero_home() -> Vector2:
-    return dungeon.nearest_room_center(0) if is_instance_valid(dungeon) and not dungeon.room_centers.is_empty() else Vector2(384.0,384.0)
+    if is_instance_valid(dungeon) and not dungeon.room_centers.is_empty():
+        if dungeon.floor_number == 1 and not dungeon.rooms.is_empty():
+            # Keep the hero in the lower middle of the curated chamber so its
+            # three northern landmarks share the initial camera composition.
+            return dungeon.cell_to_world_center(dungeon.rooms[0].position + Vector2i(5,13))
+        return dungeon.nearest_room_center(0)
+    return Vector2(384.0,384.0)
 
 var player: Node2D
 var game_camera: Camera2D
@@ -158,6 +164,8 @@ var _pinch_start_columns := DEFAULT_CAMERA_COLUMNS
 
 func _ready() -> void:
     y_sort_enabled = true
+    get_viewport().transparent_bg = false
+    RenderingServer.set_default_clear_color(Color("#071019"))
     room_size = get_viewport_rect().size
     _apply_frame_limit()
     get_viewport().size_changed.connect(_on_viewport_resized)
@@ -190,9 +198,19 @@ func _exit_tree() -> void:
             ambience_layer.queue_free()
 
 func _build_world() -> void:
+    # Android's native surface can expose its light window background in
+    # uncovered parts of the procedural map. Keep dungeon voids consistently
+    # dark across host and device renderers.
+    RenderingServer.set_default_clear_color(Color("#071019"))
     game_backdrop_layer = CanvasLayer.new()
     game_backdrop_layer.layer = -1
     add_child(game_backdrop_layer)
+    var void_fill := ColorRect.new()
+    void_fill.name = "DungeonVoidFill"
+    void_fill.color = Color("#071019")
+    void_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    void_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    game_backdrop_layer.add_child(void_fill)
     menu_backdrop = TextureRect.new()
     menu_backdrop.texture = BG_TEXTURE
     menu_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -205,7 +223,21 @@ func _build_world() -> void:
     dungeon.generate(1,false)
     dungeon.z_index = -10
     add_child(dungeon)
-    _build_dungeon_lights()
+    var world_void := Node2D.new()
+    world_void.name = "DungeonWorldVoid"
+    world_void.z_index = -100
+    add_child(world_void)
+    var void_ground := ColorRect.new()
+    void_ground.name = "DungeonVoidGround"
+    void_ground.position = Vector2.ZERO
+    void_ground.size = WORLD_LIMIT
+    void_ground.color = Color("#071019")
+    void_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    world_void.add_child(void_ground)
+    var world_tint := CanvasModulate.new()
+    world_tint.name = "DungeonAmbientTint"
+    world_tint.color = Color(0.82,0.86,0.89,1.0)
+    add_child(world_tint)
     game_atmosphere_layer = CanvasLayer.new()
     game_atmosphere_layer.layer = 1
     add_child(game_atmosphere_layer)
@@ -304,6 +336,10 @@ func _build_player() -> void:
     )
 
 func _build_dungeon_lights() -> void:
+    for child in dungeon.get_children():
+        if child.has_meta("stage05_light_source"):
+            child.queue_free()
+    torch_lights.clear()
     var gradient := Image.create(128,128,false,Image.FORMAT_RGBA8)
     for y in range(128):
         for x in range(128):
@@ -311,6 +347,29 @@ func _build_dungeon_lights() -> void:
             var alpha := pow(maxf(0.0,1.0-distance),2.2)
             gradient.set_pixel(x,y,Color(1,1,1,alpha))
     var light_texture := ImageTexture.create_from_image(gradient)
+    if floor_number == 1 and not dungeon.rooms.is_empty():
+        var room: Rect2i = dungeon.rooms[0]
+        var origin := Vector2(room.position * LAGDungeonFloor.TILE)
+        var light_specs: Array[Dictionary] = [
+            {"offset":Vector2(7.4,5.2)*LAGDungeonFloor.TILE,"color":Color(1.0,0.49,0.19),"energy":0.58,"scale":1.9,"phase":0.3,"shadow":true},
+            {"offset":Vector2(9.2,5.2)*LAGDungeonFloor.TILE,"color":Color(1.0,0.55,0.24),"energy":0.62,"scale":1.9,"phase":2.1,"shadow":false},
+            {"offset":Vector2(2.6,5.1)*LAGDungeonFloor.TILE,"color":Color(0.35,0.87,0.91),"energy":0.34,"scale":2.2,"phase":4.7,"shadow":false},
+        ]
+        for spec: Dictionary in light_specs:
+            var light := PointLight2D.new()
+            light.texture = light_texture
+            light.texture_scale = float(spec.scale)
+            light.color = spec.color
+            light.energy = float(spec.energy)
+            light.position = origin + spec.offset
+            light.shadow_enabled = bool(spec.get("shadow",false))
+            light.set_meta("base_energy",float(spec.energy))
+            light.set_meta("flicker_amount",0.07)
+            light.set_meta("flicker_phase",float(spec.phase))
+            light.set_meta("stage05_light_source",true)
+            dungeon.add_child(light)
+            torch_lights.append(light)
+        return
     for room_index in range(0, dungeon.room_centers.size(), 2):
         var torch := Sprite2D.new()
         var atlas := AtlasTexture.new()
@@ -329,8 +388,11 @@ func _build_dungeon_lights() -> void:
         light.color = Color(1.0,0.61,0.31,1.0)
         light.energy = 0.42
         light.position = torch.position + Vector2(0,-18)
-        light.shadow_enabled = false
+        light.shadow_enabled = room_index == 0
         light.set_meta("flicker_phase", float(room_index)*1.17)
+        light.set_meta("base_energy",0.42)
+        light.set_meta("flicker_amount",0.08)
+        light.set_meta("stage05_light_source",true)
         dungeon.add_child(light)
         torch_lights.append(light)
 
@@ -350,18 +412,18 @@ func _make_action_button(key: String, caption: String, dimensions: Vector2, emph
     button.focus_mode = Control.FOCUS_NONE
     button.mouse_filter = Control.MOUSE_FILTER_STOP
     button.text = ""
-    var border := Color(0.84,0.57,0.2,0.94) if emphasized else Color(0.49,0.39,0.25,0.92)
-    var fill := Color(0.09,0.065,0.035,0.94) if emphasized else Color(0.018,0.024,0.035,0.94)
-    button.add_theme_stylebox_override("normal", _panel_style(fill,border,2 if emphasized else 1))
+    var border := Color(0.92,0.65,0.28,0.98) if emphasized else Color(0.67,0.47,0.24,0.96)
+    var fill := Color(0.075,0.046,0.025,0.97) if emphasized else Color(0.022,0.020,0.017,0.97)
+    button.add_theme_stylebox_override("normal", _panel_style(fill,border,2))
     button.add_theme_stylebox_override("hover", _panel_style(fill.lightened(0.13),border.lightened(0.2),2 if emphasized else 1))
     button.add_theme_stylebox_override("pressed", _panel_style(Color(0.28,0.16,0.055,0.98),Color(1.0,0.73,0.34,1.0),2))
     var icon := TextureRect.new()
     icon.name = "Icon"
-    icon.position = Vector2(7,5)
-    icon.size = dimensions - Vector2(14,15)
+    icon.position = Vector2(5,4)
+    icon.size = dimensions - Vector2(10,10)
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
     icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
     button.add_child(icon)
     action_icon_nodes[key] = icon
@@ -377,7 +439,7 @@ func _make_action_button(key: String, caption: String, dimensions: Vector2, emph
     label.add_theme_color_override("font_shadow_color",Color(0.02,0.02,0.02,0.95))
     label.add_theme_constant_override("shadow_offset_x",1)
     label.add_theme_constant_override("shadow_offset_y",1)
-    label.text = caption
+    label.text = ""
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     button.add_child(label)
     action_label_nodes[key] = label
@@ -416,7 +478,7 @@ func _build_hud() -> void:
     top.position = Vector2(14,18)
     top.size = Vector2(room_size.x - 28,76)
     top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    top.add_theme_stylebox_override("panel", _panel_style(Color(0.018,0.03,0.055,0.92), Color(0.36,0.55,0.62,0.6)))
+    top.add_theme_stylebox_override("panel", _panel_style(Color(0.025,0.021,0.017,0.96), Color(0.67,0.46,0.22,0.92)))
     hud.add_child(top)
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 10)
@@ -431,7 +493,8 @@ func _build_hud() -> void:
     portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
     row.add_child(portrait)
     var bars := VBoxContainer.new()
-    bars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    bars.custom_minimum_size.x = 164.0
+    bars.size_flags_horizontal = Control.SIZE_FILL
     bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
     hero_name_label = _small_label("%s  ·  SEV. 1" % str(GameState.run_data.get("character_name","YOLCU")).to_upper(),12,Color(0.81,0.86,0.85))
     bars.add_child(hero_name_label)
@@ -440,9 +503,14 @@ func _build_hud() -> void:
     bars.add_child(health_bar)
     bars.add_child(mana_bar)
     row.add_child(bars)
-    floor_label = _small_label("KAT 01  ·  01 / 05", 13, Color(0.86,0.75,0.52))
-    floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-    row.add_child(floor_label)
+    var top_spacer := Control.new()
+    top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    row.add_child(top_spacer)
+    floor_label = _small_label("KAT 01", 14, Color(0.91,0.78,0.54))
+    floor_label.position = Vector2((room_size.x-100.0)*0.5,22.0)
+    floor_label.size = Vector2(100.0,22.0)
+    floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hud.add_child(floor_label)
     var pause := _make_button("Ⅱ", Vector2(38,44), 19)
     pause.pressed.connect(_toggle_pause)
     row.add_child(pause)
@@ -1111,7 +1179,9 @@ func _process(delta: float) -> void:
         var light_time := Time.get_ticks_msec() * 0.006
         for light in torch_lights:
             var phase := float(light.get_meta("flicker_phase"))
-            light.energy = 0.38 + 0.08 * sin(light_time + phase)
+            var base_energy := float(light.get_meta("base_energy",0.38))
+            var flicker_amount := float(light.get_meta("flicker_amount",0.08))
+            light.energy = base_energy + flicker_amount * sin(light_time + phase)
     save_timer += delta
     spatial_timer -= delta
     if spatial_timer <= 0.0:
@@ -1928,7 +1998,7 @@ func _refresh_ability_buttons() -> void:
         var key := "ability_%d" % i
         if id.is_empty():
             _set_action_icon(key, "")
-            action_label_nodes[key].text = "BOŞ"
+            action_label_nodes[key].text = ""
             ability_buttons[i].tooltip_text = "Bu kayıt için atanmış bir yetenek yok."
             ability_buttons[i].modulate = Color(0.58,0.58,0.58,0.86)
             continue
@@ -1939,7 +2009,7 @@ func _refresh_ability_buttons() -> void:
         var cost := float(ability.get("resource_cost",12.0))
         var insufficient := mana < cost
         _set_action_icon(key, str(ability.get("icon_path", "")))
-        action_label_nodes[key].text = "EKİPMAN" if locked else ("%d TUR" % remaining if remaining > 0 else ("MANA" if insufficient else name.to_upper().substr(0,9)))
+        action_label_nodes[key].text = str(remaining) if remaining > 0 else ("!" if locked or insufficient else "")
         ability_buttons[i].modulate = Color(0.56,0.57,0.60,0.88) if locked or remaining > 0 or insufficient else Color.WHITE
         var requirements: Array = ability.get("required_equipment_tags", [])
         ability_buttons[i].tooltip_text = "%s\nMana: %.0f  ·  Bekleme: %.0f tur%s\n%s" % [name,cost,float(ability.get("cooldown",4.0)),("\nGerekli: " + ", ".join(PackedStringArray(requirements))) if not requirements.is_empty() else "",str(ability.get("description",{}).get("tr",""))]
@@ -1954,8 +2024,8 @@ func _refresh_quick_potion_button() -> void:
     if not is_instance_valid(quick_potion_button): return
     var count := GameState.consumable_count("healing_potion") if GameState.has_active_run() else 0
     var definition := GameState.consumable_definition("healing_potion")
-    _set_action_icon("quick_potion", str(definition.get("icon_path","res://assets/ui/icons/healing_potion.svg")))
-    action_label_nodes["quick_potion"].text = "İKSİR %d" % count
+    _set_action_icon("quick_potion", "res://assets/ui/icons/stage05/ui_potion.png")
+    action_label_nodes["quick_potion"].text = "×%d" % count if count > 0 else ""
     quick_potion_button.modulate = Color.WHITE if count > 0 else Color(0.55,0.55,0.58,0.78)
     quick_potion_button.tooltip_text = "%s · %s" % [str(definition.get("name",{}).get("tr","Can İksiri")),str(definition.get("description",{}).get("tr","Can yeniler."))]
 
@@ -1965,13 +2035,13 @@ func _refresh_combat_controls() -> void:
     if is_instance_valid(attack_button):
         var weapon := _equipped_weapon_definition()
         var icon := str(weapon.get("icon_path", ""))
-        _set_action_icon("weapon_attack", icon if not icon.is_empty() else "res://assets/ui/icons/unarmed_attack.svg")
+        _set_action_icon("weapon_attack", icon if not icon.is_empty() else "res://assets/ui/icons/stage05/ui_unarmed.png")
         var profile := WEAPON_PROFILE.from_equipment(weapon, GameState.stat_totals())
         var label := "SALDIRI" if weapon.is_empty() else str(weapon.get("name",{}).get("tr","SİLAH")).to_upper().substr(0,8)
-        action_label_nodes["weapon_attack"].text = label
+        action_label_nodes["weapon_attack"].text = ""
         attack_button.tooltip_text = "%s · Menzil %.0f karo" % [label,float(profile.get("range",32.0))/32.0]
     if is_instance_valid(inventory_button):
-        _set_action_icon("inventory", "res://assets/ui/icons/inventory.svg")
+        _set_action_icon("inventory", "res://assets/ui/icons/stage05/ui_inventory.png")
         inventory_button.tooltip_text = "Envanteri aç · Zaman tüketmez"
 
 func _use_quick_potion() -> void:
@@ -2093,6 +2163,7 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
                 legacy_room_layout = true
                 break
     dungeon.generate(floor_seed, true, legacy_room_layout, floor_number)
+    _build_dungeon_lights()
     if floor_state.is_empty():
         floor_state = FLOOR_MANAGER.create_floor_state(floor_number, floor_seed, dungeon)
         GameState.store_floor_state(floor_state)
@@ -2124,7 +2195,7 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
     _spawn_floor_loot()
     stairs_requested = false
     stairs_prompt_open = false
-    floor_label.text = "KAT %02d  ·  %02d / 30" % [floor_number, floor_number]
+    floor_label.text = "KAT %02d" % floor_number
     GameState.store_floor_state(floor_state)
     GameState.save_run()
 

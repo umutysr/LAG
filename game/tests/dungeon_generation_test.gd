@@ -10,6 +10,9 @@ func _initialize() -> void:
 		assert(floor.rooms.size() == 14, "room count seed %d" % seed)
 		for room_index in range(floor.rooms.size()):
 			var room := floor.rooms[room_index]
+			if room_index == 0:
+				assert(room.size == Vector2i(16,22), "mausoleum landmark room seed %d: %s" % [seed,str(room.size)])
+				continue
 			var minimum := 5 if room_index < 3 else (7 if room_index < 9 else 12)
 			var maximum := 7 if room_index < 3 else (11 if room_index < 9 else 16)
 			assert(room.size.x >= minimum and room.size.x <= maximum and room.size.y >= minimum and room.size.y <= maximum, "room size seed %d room %d: %s" % [seed,room_index,str(room.size)])

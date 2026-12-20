@@ -480,6 +480,30 @@ func _poll_qa_control() -> void:
 					if is_instance_valid(status): status.hide()
 					if is_instance_valid(perf_status): perf_status.hide()
 					response = {"ok":true}
+				"stage05_prop_positions":
+					var landmarks: Array[Dictionary] = []
+					for prop: Dictionary in game.dungeon.decorative_props:
+						var rect: Rect2 = prop.get("rect",Rect2())
+						landmarks.append({"path":str((prop.get("texture") as Texture2D).resource_path) if prop.get("texture") is Texture2D else "","world_rect":[rect.position.x,rect.position.y,rect.size.x,rect.size.y],"screen_origin":_project_world(game.dungeon.to_global(rect.position))})
+					response = {"ok":true,"room":[game.dungeon.rooms[0].position.x,game.dungeon.rooms[0].position.y,game.dungeon.rooms[0].size.x,game.dungeon.rooms[0].size.y],"player":_vec(game.player.global_position),"landmarks":landmarks}
+				"stage05_hide_fog":
+					if is_instance_valid(game.fog_overlay): game.fog_overlay.hide()
+					response = {"ok":true}
+				"stage05_hide_backdrop":
+					if is_instance_valid(game.game_backdrop_layer): game.game_backdrop_layer.hide()
+					response = {"ok":true}
+				"stage05_hide_hud":
+					if is_instance_valid(game.hud): game.hud.hide()
+					response = {"ok":true}
+				"stage05_lighting_off":
+					for light: PointLight2D in game.torch_lights: light.visible=false
+					response = {"ok":true}
+				"stage05_lighting_on":
+					for light: PointLight2D in game.torch_lights: light.visible=true
+					response = {"ok":true}
+				"stage05_normal_time":
+					Engine.time_scale=1.0
+					response = {"ok":true}
 				"pose": response = _prepare_pose(str(request.get("name", "")))
 				"set_zoom":
 					game._apply_camera_columns(float(request.get("columns",10.0)),true)

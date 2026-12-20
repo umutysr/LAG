@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "art_source/produced/stage_05"
@@ -31,6 +31,7 @@ CELL_NAMES = [
     "wall_00", "wall_01", "wall_02", "wall_03",
     "prop_00", "prop_01", "prop_02", "prop_03",
 ]
+CELL_SIZES = [(128, 128)] * 8 + [(128, 192)] * 4 + [(256, 256)] * 4
 
 
 def cell_bounds(index: int, width: int, height: int, inset: int = 3) -> tuple[int, int, int, int]:
@@ -52,8 +53,13 @@ def main() -> None:
         records: list[dict[str, object]] = []
         for index, name in enumerate(CELL_NAMES):
             cell = atlas.crop(cell_bounds(index, *atlas.size))
-            target_size = (32, 32) if index < 12 else (64, 64)
-            cell = cell.resize(target_size, Image.Resampling.LANCZOS)
+            target_size = CELL_SIZES[index]
+            # Keep every source-pixel; fit large wall/prop crops into the
+            # target canvas without enlarging a small source crop.
+            fitted = ImageOps.contain(cell, target_size, Image.Resampling.LANCZOS)
+            normalized = Image.new("RGBA", target_size, (0, 0, 0, 0))
+            normalized.alpha_composite(fitted, ((target_size[0] - fitted.width) // 2, (target_size[1] - fitted.height) // 2))
+            cell = normalized
             path = theme_dir / f"{name}.png"
             cell.save(path, optimize=True)
             preview = cell.resize((248, 248), Image.Resampling.NEAREST)

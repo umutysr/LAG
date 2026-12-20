@@ -3,11 +3,12 @@ class_name LAGDungeonFloor
 
 const ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
 const TILE := 32
-const BAKED_TILE := 24
+const BAKED_TILE := 32
 const MAP_TILES := Vector2i(100, 100)
 const CELL := 24
 const STAGE05_THEME_FLOORS := 5
 const THEME_TILE_ROOT := "res://assets/environments/dungeon/stage05"
+const MAUSOLEUM_ART_ROOT := "res://assets/environments/dungeon/stage05_1/01_mausoleum"
 var rng := RandomNumberGenerator.new()
 var floors: Dictionary = {}
 var rooms: Array[Rect2i] = []
@@ -23,9 +24,13 @@ var trap_visual_elapsed := 0.0
 var legacy_layout_generation := false
 var floor_number := 1
 var decorative_props: Array[Dictionary] = []
+var floor_tile_layer: TileMapLayer
+var stage05_flames: Array[Sprite2D] = []
+var stage05_animation_time := 0.0
 
 func _init():
 	name = "GeneratedDungeonFloor"
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = false, target_floor: int = 1) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -39,6 +44,9 @@ func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = fa
 	corridors.clear()
 	trap_cells.clear()
 	decorative_props.clear()
+	for flame in stage05_flames:
+		if is_instance_valid(flame): flame.queue_free()
+	stage05_flames.clear()
 	route_loops = 0
 	stairs_position = Vector2.ZERO
 	var lattice: Array[Vector2i] = []
@@ -64,7 +72,14 @@ func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = fa
 				room_range = Vector2i(12, 16)
 			w = rng.randi_range(room_range.x, room_range.y)
 			h = rng.randi_range(room_range.x, room_range.y)
-		var rect := Rect2i(Vector2i(p.x * CELL + 4, p.y * CELL + 4), Vector2i(w,h))
+		var rect_origin := Vector2i(p.x * CELL + 4, p.y * CELL + 4)
+		if index == 0 and floor_number == 1 and not legacy_layout_generation:
+			# The first mausoleum room is a curated landmark chamber; the other
+			# thirteen procedural rooms and the connected floor graph stay intact.
+			w = 16
+			h = 22
+			rect_origin = Vector2i(p.x * CELL + 1, p.y * CELL + 1)
+		var rect := Rect2i(rect_origin, Vector2i(w,h))
 		rooms.append(rect)
 		room_centers.append(cell_to_world_center(rect.position + rect.size / 2))
 		_carve_rect(rect)
@@ -152,28 +167,43 @@ func has_line_of_sight(from_world: Vector2, to_world: Vector2) -> bool:
 	return true
 
 func _bake_map_texture() -> void:
-	var bake_started := Time.get_ticks_msec()
-	var atlas_image := ATLAS.get_image()
-	var cell_size := 1254.0 / 8.0
-	var floor_tiles := _load_theme_floor_tiles()
-	var wall_tiles := _load_theme_wall_tiles()
-	if wall_tiles.is_empty(): wall_tiles.append(_extract_tile(atlas_image, Vector2i(0,2), cell_size, BAKED_TILE))
-	var baked := Image.create(MAP_TILES.x * BAKED_TILE, MAP_TILES.y * BAKED_TILE, false, Image.FORMAT_RGBA8)
-	baked.fill(Color(0.018,0.026,0.043,1))
-	var wall_cells: Dictionary = {}
-	for key in floors:
-		var c: Vector2i = key
-		var tile_index: int = abs(c.x * 13 + c.y * 7 + seed_value) % floor_tiles.size()
-		baked.blit_rect(floor_tiles[tile_index], Rect2i(0,0,BAKED_TILE,BAKED_TILE), c * BAKED_TILE)
-		for neighbor: Vector2i in [c + Vector2i.UP, c + Vector2i.LEFT, c + Vector2i.RIGHT, c + Vector2i.DOWN]:
-			if not _is_open(neighbor): wall_cells[neighbor] = true
-	for key in wall_cells:
-		var c: Vector2i = key
-		var wall_index: int = abs(c.x * 7 + c.y * 11 + seed_value) % wall_tiles.size()
-		baked.blit_rect(wall_tiles[wall_index], Rect2i(0,0,BAKED_TILE,BAKED_TILE), c * BAKED_TILE)
-	map_texture = ImageTexture.create_from_image(baked)
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Keep the world as logical tile cells and let TileMapLayer/AtlasSources
+	# upload source-resolution tiles. No 100x100 baked map texture is created.
+	map_texture = null
+	_build_floor_tile_layer()
 	_build_navigation()
+	queue_redraw()
+
+func _build_floor_tile_layer() -> void:
+	if is_instance_valid(floor_tile_layer):
+		floor_tile_layer.queue_free()
+	var tileset := TileSet.new()
+	tileset.tile_size = Vector2i(TILE,TILE)
+	var floor_layer := TileMapLayer.new()
+	floor_layer.name = "FloorTileLayer"
+	floor_layer.z_index = -2
+	floor_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	floor_layer.tile_set = tileset
+	add_child(floor_layer)
+	floor_tile_layer = floor_layer
+	var themes: Array[String] = ["01_mausoleum", "02_cistern", "03_archive", "04_hanging_cells", "05_threshold"]
+	var selected_theme: String = themes[mini(floor_number-1,4)]
+	var texture_count := 4 if floor_number == 1 else 8
+	var source_ids: Array[int] = []
+	for index in range(texture_count):
+		var path := MAUSOLEUM_ART_ROOT + "/floor_stone_%d.png" % index if floor_number == 1 else "%s/%s/floor_%02d.png" % [THEME_TILE_ROOT,selected_theme,index]
+		var texture := load(path) as Texture2D
+		if texture == null: continue
+		var source := TileSetAtlasSource.new()
+		source.texture = texture
+		source.texture_region_size = Vector2i(texture.get_width(), texture.get_height())
+		source.create_tile(Vector2i.ZERO)
+		source_ids.append(tileset.add_source(source))
+	if source_ids.is_empty(): return
+	for key in floors:
+		var cell: Vector2i = key
+		var choice: int = absi(cell.x * 13 + cell.y * 7 + seed_value) % source_ids.size()
+		floor_layer.set_cell(cell,source_ids[choice],Vector2i.ZERO)
 
 func _build_navigation() -> void:
 	navigation.region = Rect2i(Vector2i.ZERO, MAP_TILES)
@@ -225,6 +255,9 @@ func _load_theme_wall_tiles() -> Array[Image]:
 	return output
 
 func _place_stage05_props() -> void:
+	if floor_number == 1:
+		_place_mausoleum_reference_room()
+		return
 	var themes := ["01_mausoleum", "02_cistern", "03_archive", "04_hanging_cells", "05_threshold"]
 	var theme: String = themes[floor_number-1]
 	var placements: Array[int] = [maxi(1,rooms.size()/2)]
@@ -320,11 +353,18 @@ func _is_open(cell: Vector2i) -> bool:
 	return floors.has(cell)
 
 func _process(delta: float) -> void:
-	if trap_cells.is_empty(): return
+	stage05_animation_time += delta
+	for index in stage05_flames.size():
+		var flame := stage05_flames[index]
+		if not is_instance_valid(flame): continue
+		var phase := stage05_animation_time * (8.0 + float(index % 3)) + float(index) * 2.13
+		flame.scale = Vector2(0.040 * (0.92 + 0.08 * sin(phase)),0.055 * (0.96 + 0.12 * sin(phase * 1.37)))
+		flame.rotation = 0.035 * sin(phase * 0.73)
+		flame.modulate = Color(1.0,0.79 + 0.15 * sin(phase * 1.9),0.59 + 0.13 * sin(phase * 1.31),0.93)
 	trap_visual_elapsed += delta
 	if trap_visual_elapsed >= 0.10:
 		trap_visual_elapsed = fmod(trap_visual_elapsed, 0.10)
-		queue_redraw()
+		if not trap_cells.is_empty(): queue_redraw()
 
 func is_world_walkable(point: Vector2) -> bool:
 	return _is_open(world_to_cell(point))
@@ -342,11 +382,12 @@ func map_size_pixels() -> Vector2:
 	return Vector2(MAP_TILES * TILE)
 
 func _draw() -> void:
-	if map_texture != null: draw_texture_rect(map_texture, Rect2(Vector2.ZERO,map_size_pixels()),false)
+	_draw_connected_walls()
+	var visible_bounds := _visible_local_bounds().grow(TILE * 2)
 	for prop: Dictionary in decorative_props:
 		var texture := prop.get("texture") as Texture2D
-		var cell: Vector2i = prop.get("cell",Vector2i.ZERO)
-		if texture != null: draw_texture_rect(texture,Rect2(cell_to_world_center(cell)-Vector2(32,38),Vector2(64,64)),false)
+		var rect: Rect2 = prop.get("rect",Rect2(cell_to_world_center(prop.get("cell",Vector2i.ZERO))-Vector2(32,38),Vector2(64,64)))
+		if texture != null and visible_bounds.intersects(rect): draw_texture_rect(texture,rect,false,Color.WHITE)
 	if stairs_position != Vector2.ZERO:
 		var base := stairs_position + Vector2(0, 8)
 		for index in range(3):
@@ -358,4 +399,94 @@ func _draw() -> void:
 		var alpha := 0.34 + 0.18 * sin(Time.get_ticks_msec() * 0.002 + index)
 		draw_circle(Vector2(cell * TILE) + Vector2(16,16), 8.0, Color(0.24,0.79,0.89,alpha))
 		draw_circle(Vector2(cell * TILE) + Vector2(16,16), 3.0, Color(0.74,0.95,0.96,alpha))
+	_draw_mausoleum_motes()
 
+func _draw_connected_walls() -> void:
+	var path := MAUSOLEUM_ART_ROOT + "/wall_run.png" if floor_number == 1 else "%s/%s/wall_00.png" % [THEME_TILE_ROOT,["01_mausoleum","02_cistern","03_archive","04_hanging_cells","05_threshold"][mini(floor_number-1,4)]]
+	var wall := load(path) as Texture2D
+	if wall == null: return
+	var visible_bounds := _visible_local_bounds().grow(TILE * 2)
+	var rendered_segments: Dictionary = {}
+	for key in floors:
+		var cell: Vector2i = key
+		var cell_center := cell_to_world_center(cell)
+		if not visible_bounds.has_point(cell_center): continue
+		for side in 4:
+			var direction: Vector2i = [Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT][side]
+			if _is_open(cell + direction): continue
+			var horizontal := side == 0 or side == 2
+			var axis_cell := cell.x if horizontal else cell.y
+			var segment := floori(float(axis_cell) / 4.0)
+			var segment_key := Vector2i(side,segment)
+			if rendered_segments.has(segment_key): continue
+			rendered_segments[segment_key] = true
+			var anchor_axis := segment * 4
+			var anchor_cell := Vector2i(anchor_axis,cell.y) if horizontal else Vector2i(cell.x,anchor_axis)
+			var center := cell_to_world_center(anchor_cell) + (Vector2.RIGHT if horizontal else Vector2.DOWN) * (TILE*2.0) - Vector2(direction) * (TILE*0.65)
+			var rotation := float(side) * PI * 0.5
+			draw_set_transform(center,rotation,Vector2.ONE)
+			draw_texture_rect(wall,Rect2(-TILE*2.0,-TILE*0.65,TILE*4.0,TILE*1.3),false,Color.WHITE)
+	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+
+func _visible_local_bounds() -> Rect2:
+	var inverse := get_global_transform_with_canvas().affine_inverse()
+	var screen := get_viewport_rect()
+	var points := [inverse * screen.position,inverse * (screen.position+Vector2(screen.size.x,0)),inverse * (screen.position+screen.size),inverse * (screen.position+Vector2(0,screen.size.y))]
+	var bounds := Rect2(points[0],Vector2.ZERO)
+	for point: Vector2 in points: bounds = bounds.expand(point)
+	return bounds
+
+func _place_mausoleum_reference_room() -> void:
+	if rooms.is_empty(): return
+	var room := rooms[0]
+	var origin := Vector2(room.position * TILE)
+	var placements: Array[Dictionary] = [
+		# These three landmarks are deliberately composed inside the default
+		# 10-cell camera width: the relief, north tomb, and iron gate stay distinct.
+		{"file":"statue_blindfolded_queen.png","rect":Rect2(origin+Vector2(TILE*0.5,TILE*3.2),Vector2(TILE*3.25,TILE*6.1))},
+		{"file":"cell_gate.png","rect":Rect2(origin+Vector2(TILE*6.9,TILE*3.4),Vector2(TILE*2.75,TILE*5.0))},
+		{"file":"sarcophagus.png","rect":Rect2(origin+Vector2(TILE*3.75,TILE*0.6),Vector2(TILE*2.8,TILE*4.0))},
+		{"file":"blood_trail.png","rect":Rect2(origin+Vector2(TILE*6.8,TILE*8.6),Vector2(TILE*2.9,TILE*0.9))},
+		{"file":"wet_puddle.png","rect":Rect2(origin+Vector2(TILE*3.0,TILE*10.2),Vector2(TILE*3.2,TILE*1.35))},
+		{"file":"wet_puddle.png","rect":Rect2(origin+Vector2(TILE*7.0,TILE*10.0),Vector2(TILE*2.7,TILE*1.2))},
+		{"file":"moss_fern_cluster.png","rect":Rect2(origin+Vector2(TILE*0.15,TILE*9.0),Vector2(TILE*1.8,TILE*1.8))},
+		{"file":"moss_fern_cluster.png","rect":Rect2(origin+Vector2(TILE*9.4,TILE*8.8),Vector2(TILE*1.55,TILE*1.55))},
+	]
+	for placement: Dictionary in placements:
+		var texture := load(MAUSOLEUM_ART_ROOT + "/" + str(placement.file)) as Texture2D
+		if texture != null:
+			decorative_props.append({"texture":texture,"rect":placement.rect})
+			if str(placement.file) in ["statue_blindfolded_queen.png","cell_gate.png","sarcophagus.png"]:
+				_add_landmark_occluder(placement.rect)
+	var flame_texture := load(MAUSOLEUM_ART_ROOT + "/torch_flame.png") as Texture2D
+	if flame_texture != null:
+		for cell in [Vector2i(7,5),Vector2i(9,5)]:
+			var flame := Sprite2D.new()
+			flame.texture = flame_texture
+			flame.position = origin + Vector2((cell.x+0.5)*TILE,(cell.y+0.5)*TILE)
+			flame.scale = Vector2(0.040,0.055)
+			flame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			flame.z_index = 1
+			add_child(flame)
+			stage05_flames.append(flame)
+
+func _add_landmark_occluder(rect: Rect2) -> void:
+	var occluder := LightOccluder2D.new()
+	occluder.name = "MausoleumLandmarkOccluder"
+	occluder.position = rect.position
+	var polygon := OccluderPolygon2D.new()
+	polygon.polygon = PackedVector2Array([Vector2.ZERO,Vector2(rect.size.x,0),rect.size,Vector2(0,rect.size.y)])
+	occluder.occluder = polygon
+	occluder.set_meta("stage05_light_source",true)
+	add_child(occluder)
+
+func _draw_mausoleum_motes() -> void:
+	if floor_number != 1 or rooms.is_empty(): return
+	var room := rooms[0]
+	var origin := Vector2(room.position * TILE)
+	for index in range(18):
+		var t := stage05_animation_time * (0.10 + float(index % 5) * 0.013) + float(index) * 19.17
+		var x := fposmod(t * (17.0 + float(index % 4) * 4.0),float(room.size.x*TILE))
+		var y := fposmod(t * (9.0 + float(index % 3) * 3.0) + float(index * 41),float(room.size.y*TILE))
+		var alpha := 0.16 + 0.12 * sin(t * 1.8)
+		draw_circle(origin + Vector2(x,y),1.0 if index % 3 else 1.5,Color(0.56,0.86,0.83,alpha))

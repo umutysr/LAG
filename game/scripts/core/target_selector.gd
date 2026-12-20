@@ -23,7 +23,44 @@ static func select_at(point: Vector2, player: Node2D, enemies: Array, dungeon: L
 	return best
 
 static func is_visible_target(enemy: DungeonEnemy, player: Node2D, dungeon: LAGDungeonFloor) -> bool:
-	return is_instance_valid(enemy) and not enemy.dead and enemy.visible and dungeon.has_line_of_sight(dungeon.to_local(player.global_position), dungeon.to_local(enemy.global_position))
+	if not is_instance_valid(enemy) or enemy.dead or not enemy.visible: return false
+	var viewport_point := enemy.get_viewport().get_canvas_transform() * enemy.global_position
+	var transform := enemy.get_viewport().get_canvas_transform()
+	var rendered_radius := maxf(12.0,transform.basis_xform(Vector2(enemy.target_radius,0.0)).length())
+	if not enemy.get_viewport().get_visible_rect().grow(rendered_radius).has_point(viewport_point): return false
+	return dungeon.has_line_of_sight(dungeon.to_local(player.global_position), dungeon.to_local(enemy.global_position))
+
+static func select_best_attack_target(player: Node2D, enemies: Array, weapon_profile: Dictionary, navigation: LAGPlayerNavigation, dungeon: LAGDungeonFloor) -> DungeonEnemy:
+	if not is_instance_valid(player) or not is_instance_valid(dungeon): return null
+	var candidates: Array[Dictionary] = []
+	for value in enemies:
+		if not value is DungeonEnemy: continue
+		var enemy := value as DungeonEnemy
+		if not is_visible_target(enemy, player, dungeon): continue
+		var delta := (enemy.global_position - player.global_position).abs()
+		var chebyshev_tiles := maxf(delta.x, delta.y) / float(dungeon.TILE)
+		if chebyshev_tiles > MAX_TARGET_DISTANCE / float(dungeon.TILE): continue
+		var ranged := str(weapon_profile.get("kind", "")) in ["bow", "focus"]
+		if ranged and not can_attack(player.global_position,enemy,weapon_profile,dungeon): continue
+		var route_steps := 0
+		if not can_attack(player.global_position, enemy, weapon_profile, dungeon):
+			var approach := best_attack_position(player.global_position, enemy, weapon_profile, navigation, dungeon)
+			if approach == Vector2.ZERO: continue
+			var path := navigation.calculate_path(approach)
+			if path.is_empty(): continue
+			route_steps = path.size()
+		candidates.append({"enemy": enemy, "distance": chebyshev_tiles, "route": route_steps, "id": str(enemy.record.get("enemy_id", ""))})
+	if candidates.is_empty(): return null
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var distance_a := float(a["distance"])
+		var distance_b := float(b["distance"])
+		if not is_equal_approx(distance_a, distance_b): return distance_a < distance_b
+		var route_a := int(a["route"])
+		var route_b := int(b["route"])
+		if route_a != route_b: return route_a < route_b
+		return str(a["id"]) < str(b["id"])
+	)
+	return candidates[0]["enemy"] as DungeonEnemy
 
 static func can_attack(player_position: Vector2, enemy: DungeonEnemy, weapon_profile: Dictionary, dungeon: LAGDungeonFloor) -> bool:
 	if not is_instance_valid(enemy) or enemy.dead: return false

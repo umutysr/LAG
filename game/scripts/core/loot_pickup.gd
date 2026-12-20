@@ -31,8 +31,9 @@ func collect_now() -> bool:
     if collect_requested: return false
     if not is_instance_valid(player) or global_position.distance_to(player.global_position) >= 38.0: return false
     collect_requested = true
-    var instance_id: String = GameState.add_item(str(definition.get("id", "")), loot_id)
-    if instance_id.is_empty():
+    var is_consumable := str(definition.get("category", "")) == "consumable"
+    var added := GameState.add_consumable(str(definition.get("id", "")), loot_id) if is_consumable else not GameState.add_item(str(definition.get("id", "")), loot_id).is_empty()
+    if not added:
         collect_requested = false
         label.text="ENVANTER DOLU"
         return false

@@ -28,7 +28,7 @@ func clear_target() -> void:
 	state = CombatState.IDLE
 
 func target_is_valid() -> bool:
-	return is_instance_valid(target) and not target.dead and is_instance_valid(owner) and is_instance_valid(owner.player)
+	return is_instance_valid(target) and is_instance_valid(owner) and is_instance_valid(owner.player) and LAGTargetSelector.is_visible_target(target, owner.player, owner.dungeon)
 
 func current_profile() -> Dictionary:
 	var weapon: Dictionary = owner._equipped_weapon_definition()

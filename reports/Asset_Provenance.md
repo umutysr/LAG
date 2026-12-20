@@ -25,5 +25,10 @@ Konseptler elle katmanlanmış animasyon dosyaları değildir; üretilen görsel
 | `game/assets/menu/dungeon_master.png` | 04.7 için image generation; sağlanan ikon yalnız kimlik/palet referansı | Yeni dikey hapishane sahnesi; kaynak master korunuyor |
 | `game/assets/menu/dungeon_death_master.png` | 04.7 için image edit; aynı üretilen zindan sahnesi | Kahraman kaldırıldı, basamaklarda pelerinli ölüm varyantı üretildi |
 | `game/assets/menu/dungeon_menu.png`, `dungeon_death.png` | Yukarıdaki iki kaynak master | 384×576'e downsample, 72 renkli palette quantization, nearest upsample 768×1152 |
-| `game/assets/audio/menu/main_theme.ogg`, `main_theme_sample.ogg` | `tools/audio/build_menu_audio.py` içinde özgün deterministik nota ve sentez düzeni | 142,22 saniyelik stereo tema ve 24 saniyelik örnek; üçüncü taraf kayıt/sesfon yok |
+| `game/assets/audio/menu/main_theme.ogg` | Kullanıcının sağladığı `/Users/umutyasar/Downloads/LAG_Echoes.ogg` | Menü açılışında tek müzik kaynağı olarak aynen kullanıldı; yeniden sentezlenmedi |
+| `game/assets/audio/menu/main_theme_sample.ogg` | `tools/audio/build_menu_audio.py` içinde özgün deterministik nota ve sentez düzeni | Eski 24 saniyelik örnek; menüde çalınmıyor |
 | `game/assets/audio/menu/*_*.ogg` atmosfer sesleri | `tools/audio/build_menu_audio.py` içinde procedural ses sentezi | Meşale, zincir, damla, rüzgâr, uzak çığlık; sample/kayıt kullanılmadı |
+
+| `art_source/references/stage_05/LAG_05/*.png` | Stage 05 için kullanıcı tarafından sağlanan altı kat/boss sanat referansı | Orijinal PNG’ler ayrı ayrı korunuyor; runtime arka planı olarak kullanılmıyor |
+| `art_source/produced/stage_05/*_atlas_master.png` | Stage 05 temalarına özel OpenAI image generation ile üretilen bağımsız atlas masterları | Tematik hücrelere bölünüp `game/assets/environments/dungeon/stage05/` altına çıkarıldı; `asset_manifest.json` ile referans ve çıktı izleniyor |
+| `game/assets/abilities/icons/*.svg`, `game/assets/ui/icons/*.svg` | Bu oturumda özgün SVG çizimleri | 40 aktif beceri kimliği, iksir/envanter/saldırı paneli ikonları |

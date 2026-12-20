@@ -442,6 +442,44 @@ func _poll_qa_control() -> void:
 					response = await _qa_locomotion_start_stop(int(request.get("cycles", 100)))
 					qa_control_busy = false
 				"capture_scene": response = _prepare_scene_capture(str(request.get("name", "")))
+				"set_stage05_floor":
+					var requested_floor := clampi(int(request.get("floor",1)),1,5)
+					if is_instance_valid(game):
+						game.navigation.cancel_movement()
+						game._clear_modal()
+						game.paused = false
+						game.floor_number = requested_floor
+						GameState.run_data["floor"] = requested_floor
+						game.call("_create_or_load_floor",requested_floor,false)
+						game._refresh_combat_controls()
+						game.game_camera.force_update_scroll()
+						response = {"ok":true,"floor":requested_floor,"rooms":game.dungeon.rooms.size(),"props":game.dungeon.decorative_props.size(),"enemies":game.enemy_nodes.size(),"boss":str(game.floor_state.get("boss",{}).get("enemy_type",""))}
+				"stage05_boss_fixture":
+					if game.floor_number != 5: game.call("_create_or_load_floor",5,false)
+					var boss: DungeonEnemy
+					for enemy: DungeonEnemy in game.enemy_nodes:
+						if bool(enemy.record.get("is_boss",false)): boss = enemy
+						else: enemy.visible=false; enemy.set_process(false)
+					if is_instance_valid(boss):
+						game.enemy_nodes.clear(); game.enemy_nodes.append(boss); game.turn_manager.register_enemies(game.enemy_nodes)
+						boss.health=180.0; boss.record["current_health"]=180.0; boss.telegraph_turns=0; boss.boss_attack_kind=""; boss.boss_marked_cells.clear(); boss._sync_record()
+						var cell: Vector2i = game.dungeon.world_to_cell(game.dungeon.to_local(boss.global_position)) + Vector2i(0,1)
+						if not game.dungeon.is_world_position_walkable(game.dungeon.cell_to_world_center(cell)): cell += Vector2i(1,0)
+						game.player.global_position=game.dungeon.to_global(game.dungeon.cell_to_world_center(cell)); game.facing=Vector2.DOWN
+						game._update_hero_animation(); game.game_camera.force_update_scroll()
+						response={"ok":true,"boss":boss.record.get("enemy_id",""),"boss_position":[boss.global_position.x,boss.global_position.y],"player_position":[game.player.global_position.x,game.player.global_position.y],"health":boss.health}
+					else: response={"ok":false,"error":"Floor 05 boss record missing"}
+				"boss_status":
+					var found: DungeonEnemy
+					for enemy: DungeonEnemy in game.enemy_nodes:
+						if bool(enemy.record.get("is_boss",false)): found=enemy
+					if is_instance_valid(found): response={"ok":true,"health":found.health,"attack":found.boss_attack_kind,"telegraph":found.telegraph_turns,"marked":found.record.get("boss_marked_cells",[]),"player_hp":game.hp,"boss_position":[found.global_position.x,found.global_position.y],"player_position":[game.player.global_position.x,game.player.global_position.y]}
+					else: response={"ok":false,"error":"no live boss"}
+				"hide_qa_overlay":
+					if is_instance_valid(qa_control_panel): qa_control_panel.hide()
+					if is_instance_valid(status): status.hide()
+					if is_instance_valid(perf_status): perf_status.hide()
+					response = {"ok":true}
 				"pose": response = _prepare_pose(str(request.get("name", "")))
 				"set_zoom":
 					game._apply_camera_columns(float(request.get("columns",10.0)),true)

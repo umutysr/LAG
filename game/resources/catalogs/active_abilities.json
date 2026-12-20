@@ -30,7 +30,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A01"
+    "animation_profile_id": "A01",
+    "icon_path": "res://assets/abilities/icons/A01.svg"
   },
   {
     "id": "A02",
@@ -63,7 +64,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A02"
+    "animation_profile_id": "A02",
+    "icon_path": "res://assets/abilities/icons/A02.svg"
   },
   {
     "id": "A03",
@@ -96,7 +98,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A03"
+    "animation_profile_id": "A03",
+    "icon_path": "res://assets/abilities/icons/A03.svg"
   },
   {
     "id": "A04",
@@ -129,7 +132,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A04"
+    "animation_profile_id": "A04",
+    "icon_path": "res://assets/abilities/icons/A04.svg"
   },
   {
     "id": "A05",
@@ -162,7 +166,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A05"
+    "animation_profile_id": "A05",
+    "icon_path": "res://assets/abilities/icons/A05.svg"
   },
   {
     "id": "A06",
@@ -195,7 +200,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A06"
+    "animation_profile_id": "A06",
+    "icon_path": "res://assets/abilities/icons/A06.svg"
   },
   {
     "id": "A07",
@@ -228,7 +234,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A07"
+    "animation_profile_id": "A07",
+    "icon_path": "res://assets/abilities/icons/A07.svg"
   },
   {
     "id": "A08",
@@ -261,7 +268,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A08"
+    "animation_profile_id": "A08",
+    "icon_path": "res://assets/abilities/icons/A08.svg"
   },
   {
     "id": "A09",
@@ -294,7 +302,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A09"
+    "animation_profile_id": "A09",
+    "icon_path": "res://assets/abilities/icons/A09.svg"
   },
   {
     "id": "A10",
@@ -327,7 +336,8 @@
       4,
       5
     ],
-    "animation_profile_id": "A10"
+    "animation_profile_id": "A10",
+    "icon_path": "res://assets/abilities/icons/A10.svg"
   },
   {
     "id": "W01",
@@ -360,7 +370,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W01"
+    "animation_profile_id": "W01",
+    "icon_path": "res://assets/abilities/icons/W01.svg"
   },
   {
     "id": "W02",
@@ -393,7 +404,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W02"
+    "animation_profile_id": "W02",
+    "icon_path": "res://assets/abilities/icons/W02.svg"
   },
   {
     "id": "W03",
@@ -424,7 +436,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W03"
+    "animation_profile_id": "W03",
+    "icon_path": "res://assets/abilities/icons/W03.svg"
   },
   {
     "id": "W04",
@@ -455,7 +468,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W04"
+    "animation_profile_id": "W04",
+    "icon_path": "res://assets/abilities/icons/W04.svg"
   },
   {
     "id": "W05",
@@ -486,7 +500,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W05"
+    "animation_profile_id": "W05",
+    "icon_path": "res://assets/abilities/icons/W05.svg"
   },
   {
     "id": "W06",
@@ -519,7 +534,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W06"
+    "animation_profile_id": "W06",
+    "icon_path": "res://assets/abilities/icons/W06.svg"
   },
   {
     "id": "W07",
@@ -550,7 +566,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W07"
+    "animation_profile_id": "W07",
+    "icon_path": "res://assets/abilities/icons/W07.svg"
   },
   {
     "id": "W08",
@@ -583,7 +600,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W08"
+    "animation_profile_id": "W08",
+    "icon_path": "res://assets/abilities/icons/W08.svg"
   },
   {
     "id": "W09",
@@ -614,7 +632,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W09"
+    "animation_profile_id": "W09",
+    "icon_path": "res://assets/abilities/icons/W09.svg"
   },
   {
     "id": "W10",
@@ -647,7 +666,8 @@
       4,
       5
     ],
-    "animation_profile_id": "W10"
+    "animation_profile_id": "W10",
+    "icon_path": "res://assets/abilities/icons/W10.svg"
   },
   {
     "id": "S01",
@@ -678,7 +698,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S01"
+    "animation_profile_id": "S01",
+    "icon_path": "res://assets/abilities/icons/S01.svg"
   },
   {
     "id": "S02",
@@ -711,7 +732,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S02"
+    "animation_profile_id": "S02",
+    "icon_path": "res://assets/abilities/icons/S02.svg"
   },
   {
     "id": "S03",
@@ -742,7 +764,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S03"
+    "animation_profile_id": "S03",
+    "icon_path": "res://assets/abilities/icons/S03.svg"
   },
   {
     "id": "S04",
@@ -775,7 +798,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S04"
+    "animation_profile_id": "S04",
+    "icon_path": "res://assets/abilities/icons/S04.svg"
   },
   {
     "id": "S05",
@@ -806,7 +830,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S05"
+    "animation_profile_id": "S05",
+    "icon_path": "res://assets/abilities/icons/S05.svg"
   },
   {
     "id": "S06",
@@ -837,7 +862,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S06"
+    "animation_profile_id": "S06",
+    "icon_path": "res://assets/abilities/icons/S06.svg"
   },
   {
     "id": "S07",
@@ -870,7 +896,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S07"
+    "animation_profile_id": "S07",
+    "icon_path": "res://assets/abilities/icons/S07.svg"
   },
   {
     "id": "S08",
@@ -901,7 +928,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S08"
+    "animation_profile_id": "S08",
+    "icon_path": "res://assets/abilities/icons/S08.svg"
   },
   {
     "id": "S09",
@@ -934,7 +962,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S09"
+    "animation_profile_id": "S09",
+    "icon_path": "res://assets/abilities/icons/S09.svg"
   },
   {
     "id": "S10",
@@ -967,7 +996,8 @@
       4,
       5
     ],
-    "animation_profile_id": "S10"
+    "animation_profile_id": "S10",
+    "icon_path": "res://assets/abilities/icons/S10.svg"
   },
   {
     "id": "M01",
@@ -1002,7 +1032,8 @@
       4,
       5
     ],
-    "animation_profile_id": "M01"
+    "animation_profile_id": "M01",
+    "icon_path": "res://assets/abilities/icons/M01.svg"
   },
   {
     "id": "M02",
@@ -1033,7 +1064,8 @@
       4,
       5
     ],
-    "animation_profile_id": "M02"
+    "animation_profile_id": "M02",
+    "icon_path": "res://assets/abilities/icons/M02.svg"
   },
   {
     "id": "M03",
@@ -1068,7 +1100,8 @@
       4,
       5
     ],
-    "animation_profile_id": "M03"
+    "animation_profile_id": "M03",
+    "icon_path": "res://assets/abilities/icons/M03.svg"
   },
   {
     "id": "M04",
@@ -1103,7 +1136,8 @@
       4,
       5
     ],
-    "animation_profile_id": "M04"
+    "animation_profile_id": "M04",
+    "icon_path": "res://assets/abilities/icons/M04.svg"
   },
   {
     "id": "M05",
@@ -1134,7 +1168,8 @@
       4,
       5
     ],
-    "animation_profile_id": "M05"
+    "animation_profile_id": "M05",
+    "icon_path": "res://assets/abilities/icons/M05.svg"
   },
   {
     "id": "M06",
@@ -1165,7 +1200,8 @@
       4,
       5
     ],
-    "animation_profile_id": "M06"
+    "animation_profile_id": "M06",
+    "icon_path": "res://assets/abilities/icons/M06.svg"
   },
   {
     "id": "M07",
@@ -1196,7 +1232,8 @@
       4,
       5
     ],
-    "animation_profile_id": "M07"
+    "animation_profile_id": "M07",
+    "icon_path": "res://assets/abilities/icons/M07.svg"
   },
   {
     "id": "M08",
@@ -1231,7 +1268,8 @@
       4,
       5
     ],
-    "animation_profile_id": "M08"
+    "animation_profile_id": "M08",
+    "icon_path": "res://assets/abilities/icons/M08.svg"
   },
   {
     "id": "M09",
@@ -1266,7 +1304,8 @@
       4,
       5
     ],
-    "animation_profile_id": "M09"
+    "animation_profile_id": "M09",
+    "icon_path": "res://assets/abilities/icons/M09.svg"
   },
   {
     "id": "M10",
@@ -1297,6 +1336,7 @@
       4,
       5
     ],
-    "animation_profile_id": "M10"
+    "animation_profile_id": "M10",
+    "icon_path": "res://assets/abilities/icons/M10.svg"
   }
 ]

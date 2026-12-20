@@ -1,3 +1,3 @@
 # Sonraki görev
 
-Stage 04.7 ana menü teslimi kısmi; kare hızı ve uzun Android performans testi açık engel. Mevcut çalışmayı tamamla, emulator performansını çözmeden 04.7'yi tamamlandı olarak işaretleme. Yeni özellik ekleme ve 04.8'e geçme.
+Stage 05’in açık işlerini tamamla. Bu milestone henüz tamamlanmadı: beş kat için oda-özel etkileşim/telegraph ve ayrı boss arena, combat/equipment/LOS kontrol testleri, gerçek Android cihaz/emülatör test matrisi, kat ve boss ekran kayıtları, performans ölçümü ve karşılaştırmalı teslim görselleri eksik. Bu işleri doğrulayıp APK ve kayıtları hazırlamadan aşamayı tamamlandı işaretleme. 06’ya geçme.

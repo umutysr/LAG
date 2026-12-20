@@ -60,6 +60,7 @@ var torch_lights: Array[PointLight2D] = []
 var ambient_player: AudioStreamPlayer
 var menu_music_player: AudioStreamPlayer
 var menu_ambience_player: AudioStreamPlayer
+var menu_music_solo_mode: bool = false
 var menu_ambience_layers: Array[AudioStreamPlayer] = []
 var menu_ambience_delays: Array[float] = []
 var ability_sfx_player: AudioStreamPlayer
@@ -85,6 +86,12 @@ var floor_label: Label
 var status_label: Label
 var hero_name_label: Label
 var ability_buttons: Array[Button] = []
+var action_icon_nodes: Dictionary = {}
+var action_label_nodes: Dictionary = {}
+var action_hold_timers: Dictionary = {}
+var quick_potion_button: Button
+var attack_button: Button
+var inventory_button: Button
 var move_dir := Vector2.ZERO
 var facing := Vector2.UP
 var hp := 100.0
@@ -335,6 +342,68 @@ func _load_ability_animation_profiles() -> void:
 func _profile_for_ability(ability_id: String) -> Dictionary:
     return ability_animation_profiles.get(ability_id, {})
 
+func _make_action_button(key: String, caption: String, dimensions: Vector2, emphasized: bool) -> Button:
+    var button := Button.new()
+    button.name = "Action_" + key
+    button.custom_minimum_size = dimensions
+    button.size = dimensions
+    button.focus_mode = Control.FOCUS_NONE
+    button.mouse_filter = Control.MOUSE_FILTER_STOP
+    button.text = ""
+    var border := Color(0.84,0.57,0.2,0.94) if emphasized else Color(0.49,0.39,0.25,0.92)
+    var fill := Color(0.09,0.065,0.035,0.94) if emphasized else Color(0.018,0.024,0.035,0.94)
+    button.add_theme_stylebox_override("normal", _panel_style(fill,border,2 if emphasized else 1))
+    button.add_theme_stylebox_override("hover", _panel_style(fill.lightened(0.13),border.lightened(0.2),2 if emphasized else 1))
+    button.add_theme_stylebox_override("pressed", _panel_style(Color(0.28,0.16,0.055,0.98),Color(1.0,0.73,0.34,1.0),2))
+    var icon := TextureRect.new()
+    icon.name = "Icon"
+    icon.position = Vector2(7,5)
+    icon.size = dimensions - Vector2(14,15)
+    icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    button.add_child(icon)
+    action_icon_nodes[key] = icon
+    var label := Label.new()
+    label.name = "CountOrState"
+    label.position = Vector2(1,dimensions.y-19)
+    label.size = Vector2(dimensions.x-2,17)
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    label.add_theme_font_override("font",MENU_FONT)
+    label.add_theme_font_size_override("font_size",8)
+    label.add_theme_color_override("font_color",Color(0.95,0.87,0.69))
+    label.add_theme_color_override("font_shadow_color",Color(0.02,0.02,0.02,0.95))
+    label.add_theme_constant_override("shadow_offset_x",1)
+    label.add_theme_constant_override("shadow_offset_y",1)
+    label.text = caption
+    label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    button.add_child(label)
+    action_label_nodes[key] = label
+    var timer := Timer.new()
+    timer.one_shot = true
+    timer.wait_time = 0.58
+    button.add_child(timer)
+    action_hold_timers[key] = timer
+    button.set_meta("action_key",key)
+    button.set_meta("long_press_consumed",false)
+    timer.timeout.connect(func():
+        button.set_meta("long_press_consumed",true)
+        _show_status(button.tooltip_text,Color(0.88,0.79,0.57))
+    )
+    button.button_down.connect(func(): button.set_meta("long_press_consumed",false); timer.start())
+    button.button_up.connect(func(): timer.stop())
+    return button
+
+func _wire_action_button(button: Button, action: Callable) -> void:
+    button.pressed.connect(func():
+        if bool(button.get_meta("long_press_consumed",false)):
+            button.set_meta("long_press_consumed",false)
+            return
+        if action.is_valid(): action.call()
+    )
+
 func _build_hud() -> void:
     hud = Control.new()
     hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -374,34 +443,38 @@ func _build_hud() -> void:
     floor_label = _small_label("KAT 01  ·  01 / 05", 13, Color(0.86,0.75,0.52))
     floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     row.add_child(floor_label)
-    var bag := _make_button("◇", Vector2(38,44), 18)
-    bag.pressed.connect(_open_inventory)
-    row.add_child(bag)
     var pause := _make_button("Ⅱ", Vector2(38,44), 19)
     pause.pressed.connect(_toggle_pause)
     row.add_child(pause)
     var lower := HBoxContainer.new()
-    lower.position = Vector2(18,room_size.y - 134)
-    lower.size = Vector2(444,120)
-    lower.alignment = BoxContainer.ALIGNMENT_END
-    lower.add_theme_constant_override("separation", 7)
-    lower.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var slot_size := 56.0
+    var attack_size := 64.0
+    var gap := 6.0
+    var strip_width := slot_size * 4.0 + attack_size + gap * 4.0
+    var safe_bottom := 18.0
+    lower.position = Vector2((room_size.x - strip_width) * 0.5, room_size.y - safe_bottom - attack_size)
+    lower.size = Vector2(strip_width, attack_size)
+    lower.add_theme_constant_override("separation", int(gap))
+    lower.mouse_filter = Control.MOUSE_FILTER_PASS
     hud.add_child(lower)
-    var spacer := Control.new()
-    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    lower.add_child(spacer)
-    var skill1 := _make_button("BECERİ 1", Vector2(62,62), 9)
-    skill1.pressed.connect(_activate_assigned_slot.bind(0))
+    quick_potion_button = _make_action_button("quick_potion", "İKSİR", Vector2(slot_size,slot_size), false)
+    _wire_action_button(quick_potion_button, Callable(self, "_use_quick_potion"))
+    lower.add_child(quick_potion_button)
+    var skill1 := _make_action_button("ability_0", "", Vector2(slot_size,slot_size), false)
+    _wire_action_button(skill1, func(): _activate_assigned_slot(0))
     lower.add_child(skill1)
     ability_buttons.append(skill1)
-    var skill2 := _make_button("BECERİ 2", Vector2(62,62), 9)
-    skill2.pressed.connect(_activate_assigned_slot.bind(1))
+    var skill2 := _make_action_button("ability_1", "", Vector2(slot_size,slot_size), false)
+    _wire_action_button(skill2, func(): _activate_assigned_slot(1))
     lower.add_child(skill2)
     ability_buttons.append(skill2)
-    var wait_button := _make_button("⌛\nBEKLE", Vector2(62,62), 9)
-    wait_button.pressed.connect(_wait_turn)
-    lower.add_child(wait_button)
+    attack_button = _make_action_button("weapon_attack", "", Vector2(attack_size,attack_size), true)
+    _wire_action_button(attack_button, Callable(self, "_attack"))
+    lower.add_child(attack_button)
+    inventory_button = _make_action_button("inventory", "ÇANTA", Vector2(slot_size,slot_size), false)
+    _wire_action_button(inventory_button, Callable(self, "_open_inventory"))
+    lower.add_child(inventory_button)
+    _refresh_combat_controls()
     status_label = _small_label("", 16, Color(0.86,0.92,0.88))
     status_label.position = Vector2(30,112)
     status_label.size = Vector2(420,32)
@@ -411,6 +484,7 @@ func _build_hud() -> void:
 
 func _show_main_menu() -> void:
     _clear_modal()
+    menu_music_solo_mode = true
     menu_layer = _modal_base()
     var bg := TextureRect.new()
     bg.name = "MenuBackground"
@@ -471,7 +545,7 @@ func _show_main_menu() -> void:
         menu_music_player.name = "MenuMusic"
         menu_music_player.bus = "Music"
         add_child(menu_music_player)
-    var score := (DEATH_THEME if in_memorial_state else MENU_THEME) as AudioStreamOggVorbis
+    var score := MENU_THEME as AudioStreamOggVorbis
     score.loop=true; score.loop_offset=0.0
     var score_changed := not is_instance_valid(menu_music_player.stream) or menu_music_player.stream.resource_path != score.resource_path
     if score_changed:
@@ -487,10 +561,9 @@ func _show_main_menu() -> void:
         var score_fade_change := create_tween()
         score_fade_change.tween_property(menu_music_player, "volume_db", -8.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
     if is_instance_valid(ambient_player): ambient_player.stop()
-    if not is_instance_valid(menu_ambience_player):
-        menu_ambience_player = AudioStreamPlayer.new(); menu_ambience_player.name="MenuAmbience"; menu_ambience_player.bus="Ambience"; var ambience_loop := MENU_AMBIENCE as AudioStreamOggVorbis; ambience_loop.loop=true; menu_ambience_player.stream=ambience_loop; add_child(menu_ambience_player)
-    if not menu_ambience_player.playing and float(GameState.settings.get("ambience",0.65)) > 0.001: menu_ambience_player.play()
-    _ensure_menu_ambience_layers()
+    if is_instance_valid(menu_ambience_player): menu_ambience_player.stop()
+    for ambience_layer: AudioStreamPlayer in menu_ambience_layers:
+        if is_instance_valid(ambience_layer): ambience_layer.stop()
     _play_intro_if_needed()
 
 func _add_reference_menu_ui(in_memorial_state: bool) -> void:
@@ -826,7 +899,7 @@ func _ensure_menu_ambience_layers() -> void:
         menu_ambience_delays.append(randf_range(1.0,8.0) if index < 4 else randf_range(28.0,55.0))
 
 func _tick_menu_ambience(delta: float) -> void:
-    if menu_ambience_layers.is_empty() or float(GameState.settings.get("ambience",0.65)) <= 0.001: return
+    if menu_music_solo_mode or menu_ambience_layers.is_empty() or float(GameState.settings.get("ambience",0.65)) <= 0.001: return
     for index in menu_ambience_layers.size():
         var audio_layer := menu_ambience_layers[index]
         menu_ambience_delays[index] -= delta
@@ -1372,10 +1445,15 @@ func _command_attack_target(selected: DungeonEnemy) -> void:
     navigation.cancel_movement()
     move_dir = Vector2.ZERO
     combat_controller.select_target(selected)
+    var profile := WEAPON_PROFILE.from_equipment(_equipped_weapon_definition(), GameState.stat_totals())
     if combat_controller.in_attack_range():
         facing = player.global_position.direction_to(selected.global_position)
         _update_hero_animation()
         turn_manager.submit("attack", Callable(self, "_perform_target_attack"))
+        return
+    if str(profile.get("kind", "")) in ["bow", "focus"]:
+        _show_status("HEDEF MENZİL DIŞINDA", Color(0.76,0.72,0.61))
+        combat_controller.clear_target()
         return
     var attack_position := combat_controller.best_approach_position()
     if attack_position != Vector2.ZERO and navigation.request_move_to(attack_position):
@@ -1387,8 +1465,20 @@ func _viewport_to_world(viewport_position: Vector2) -> Vector2:
     return get_viewport().get_canvas_transform().affine_inverse() * viewport_position
 
 func _attack() -> void:
-    if not is_instance_valid(combat_controller) or not combat_controller.target_is_valid(): return
-    if combat_controller.in_attack_range(): turn_manager.submit("attack", Callable(self, "_perform_target_attack"))
+    if not running or paused or game_over or not turn_manager.is_waiting(): return
+    if not is_instance_valid(combat_controller): return
+    var selected: DungeonEnemy
+    if combat_controller.target_is_valid():
+        selected = combat_controller.target
+    else:
+        var profile: Dictionary = WEAPON_PROFILE.from_equipment(_equipped_weapon_definition(), GameState.stat_totals())
+        selected = TARGET_SELECTOR.select_best_attack_target(player, enemy_nodes, profile, navigation, dungeon)
+    if not is_instance_valid(selected):
+        combat_controller.clear_target()
+        _show_status("GÖRÜNÜR MENZİLDE HEDEF YOK", Color(0.65,0.69,0.71))
+        _refresh_combat_controls()
+        return
+    _command_attack_target(selected)
 
 func _perform_target_attack() -> Variant:
     if not combat_controller.target_is_valid() or not combat_controller.in_attack_range(): return false
@@ -1547,6 +1637,7 @@ func _continue_auto_walk() -> void:
         _update_hero_animation()
 
 func _on_turn_finished(_number: int) -> void:
+    _refresh_combat_controls()
     if not pending_player_command.is_empty():
         var command := pending_player_command
         pending_player_command = {}
@@ -1834,15 +1925,73 @@ func _refresh_ability_buttons() -> void:
     var slots: Array = GameState.run_data.get("active_slots", [])
     for i in range(ability_buttons.size()):
         var id := str(slots[i]) if i < slots.size() else ""
+        var key := "ability_%d" % i
         if id.is_empty():
-            ability_buttons[i].text = "BOŞ
-YUVA"
+            _set_action_icon(key, "")
+            action_label_nodes[key].text = "BOŞ"
+            ability_buttons[i].tooltip_text = "Bu kayıt için atanmış bir yetenek yok."
+            ability_buttons[i].modulate = Color(0.58,0.58,0.58,0.86)
             continue
         var ability := EquipmentRules.get_ability(id)
         var name: String = ability.get("name", {}).get("tr", id)
         var locked := not EquipmentRules.requirement_met(ability, GameState._equipment_catalog, GameState.equipped_definition_ids())
         var remaining := int(ability_cooldowns.get(id, 0))
-        ability_buttons[i].text = ("🔒 " if locked else "") + name + ("\n%d TUR" % remaining if remaining > 0 else "")
+        var cost := float(ability.get("resource_cost",12.0))
+        var insufficient := mana < cost
+        _set_action_icon(key, str(ability.get("icon_path", "")))
+        action_label_nodes[key].text = "EKİPMAN" if locked else ("%d TUR" % remaining if remaining > 0 else ("MANA" if insufficient else name.to_upper().substr(0,9)))
+        ability_buttons[i].modulate = Color(0.56,0.57,0.60,0.88) if locked or remaining > 0 or insufficient else Color.WHITE
+        var requirements: Array = ability.get("required_equipment_tags", [])
+        ability_buttons[i].tooltip_text = "%s\nMana: %.0f  ·  Bekleme: %.0f tur%s\n%s" % [name,cost,float(ability.get("cooldown",4.0)),("\nGerekli: " + ", ".join(PackedStringArray(requirements))) if not requirements.is_empty() else "",str(ability.get("description",{}).get("tr",""))]
+    _refresh_quick_potion_button()
+
+func _set_action_icon(key: String, resource_path: String) -> void:
+    var icon := action_icon_nodes.get(key) as TextureRect
+    if not is_instance_valid(icon): return
+    icon.texture = load(resource_path) as Texture2D if not resource_path.is_empty() and ResourceLoader.exists(resource_path) else null
+
+func _refresh_quick_potion_button() -> void:
+    if not is_instance_valid(quick_potion_button): return
+    var count := GameState.consumable_count("healing_potion") if GameState.has_active_run() else 0
+    var definition := GameState.consumable_definition("healing_potion")
+    _set_action_icon("quick_potion", str(definition.get("icon_path","res://assets/ui/icons/healing_potion.svg")))
+    action_label_nodes["quick_potion"].text = "İKSİR %d" % count
+    quick_potion_button.modulate = Color.WHITE if count > 0 else Color(0.55,0.55,0.58,0.78)
+    quick_potion_button.tooltip_text = "%s · %s" % [str(definition.get("name",{}).get("tr","Can İksiri")),str(definition.get("description",{}).get("tr","Can yeniler."))]
+
+func _refresh_combat_controls() -> void:
+    if not GameState.has_active_run(): return
+    _refresh_ability_buttons()
+    if is_instance_valid(attack_button):
+        var weapon := _equipped_weapon_definition()
+        var icon := str(weapon.get("icon_path", ""))
+        _set_action_icon("weapon_attack", icon if not icon.is_empty() else "res://assets/ui/icons/unarmed_attack.svg")
+        var profile := WEAPON_PROFILE.from_equipment(weapon, GameState.stat_totals())
+        var label := "SALDIRI" if weapon.is_empty() else str(weapon.get("name",{}).get("tr","SİLAH")).to_upper().substr(0,8)
+        action_label_nodes["weapon_attack"].text = label
+        attack_button.tooltip_text = "%s · Menzil %.0f karo" % [label,float(profile.get("range",32.0))/32.0]
+    if is_instance_valid(inventory_button):
+        _set_action_icon("inventory", "res://assets/ui/icons/inventory.svg")
+        inventory_button.tooltip_text = "Envanteri aç · Zaman tüketmez"
+
+func _use_quick_potion() -> void:
+    if not running or paused or game_over or not turn_manager.is_waiting(): return
+    var definition := GameState.consumable_definition("healing_potion")
+    var count := GameState.consumable_count("healing_potion")
+    if count <= 0:
+        _show_status("İKSİR YOK", Color(0.7,0.72,0.72)); return
+    var healing := float(definition.get("magnitude",definition.get("heal",45.0)))
+    var maximum := float(GameState.stat_totals().get("max_health",100.0))
+    if hp >= maximum:
+        _show_status("CAN ZATEN DOLU", Color(0.7,0.72,0.72)); return
+    turn_manager.submit("consumable", func():
+        if not GameState.consume_consumable("healing_potion"): return false
+        hp = minf(maximum,hp+healing)
+        GameState.run_data["player"]["health"] = hp
+        _show_status("CAN İKSİRİ  ·  +%d" % roundi(healing), Color(0.62,0.91,0.72))
+        _refresh_combat_controls()
+        return true
+    )
 
 func _activate_assigned_slot(slot_index: int) -> void:
     if not running or paused or not GameState.has_active_run(): return
@@ -1943,7 +2092,7 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
             if bounds.size() >= 4 and (int(bounds[2]) > 16 or int(bounds[3]) > 16):
                 legacy_room_layout = true
                 break
-    dungeon.generate(floor_seed, true, legacy_room_layout)
+    dungeon.generate(floor_seed, true, legacy_room_layout, floor_number)
     if floor_state.is_empty():
         floor_state = FLOOR_MANAGER.create_floor_state(floor_number, floor_seed, dungeon)
         GameState.store_floor_state(floor_state)
@@ -1993,7 +2142,12 @@ func _clear_floor_runtime() -> void:
     enemy_spatial_buckets.clear()
 
 func _spawn_floor_population() -> void:
-    for record: Dictionary in floor_state.get("enemies", []):
+    var records: Array = floor_state.get("enemies", [])
+    var boss_record: Dictionary = floor_state.get("boss", {})
+    if floor_number == 5 and bool(boss_record.get("is_alive", false)):
+        records = records.duplicate()
+        records.append(boss_record)
+    for record: Dictionary in records:
         if not bool(record.get("is_alive", false)): continue
         var enemy := ENEMY_SCRIPT.new() as DungeonEnemy
         enemy.configure(record, dungeon, player, Callable(self, "_nearby_enemies"))
@@ -2038,6 +2192,16 @@ func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
     enemy.record["current_health"] = 0.0
     enemy.record["current_position"] = [enemy.global_position.x,enemy.global_position.y]
     enemy.record["current_state"] = "DEAD"
+    if bool(enemy.record.get("is_boss", false)):
+        floor_state["boss_defeated"] = true
+        floor_state["stairs_unlocked"] = true
+        var boss_record: Dictionary = floor_state.get("boss", {})
+        boss_record["is_alive"] = false
+        boss_record["current_health"] = 0.0
+        boss_record["current_state"] = "DEAD"
+        boss_record["current_position"] = [enemy.global_position.x,enemy.global_position.y]
+        floor_state["boss"] = boss_record
+        _show_status("ZİL MUHAFIZI DÜŞTÜ  ·  ÇIKIŞ AÇILDI", Color(0.95,0.74,0.42))
     if not bool(enemy.record.get("loot_generated", false)):
         enemy.record["loot_generated"] = true
         var loot_seed := hash("%d:%s:loot" % [int(GameState.run_data.get("seed",1)),str(enemy.record.get("enemy_id", ""))])
@@ -2079,6 +2243,8 @@ func _on_loot_collected(definition: Dictionary, loot_id: String) -> void:
 
 func _item_definition(definition_id: String) -> Dictionary:
     for definition: Variant in GameState._equipment_catalog:
+        if str(definition.get("id", "")) == definition_id: return definition
+    for definition: Variant in GameState._consumable_catalog:
         if str(definition.get("id", "")) == definition_id: return definition
     return {}
 
@@ -2247,7 +2413,7 @@ func _start_run_immediate(seed_value: int = -1, preserve_menu_ambience: bool = f
     combo_stage = 0
     player.position = _hero_home()
     hud.show()
-    _refresh_ability_buttons()
+    _refresh_combat_controls()
     floor_number = 1
     _create_or_load_floor(floor_number, false)
 
@@ -2291,7 +2457,7 @@ func _continue_run_immediate() -> void:
     dash_cooldown = float(GameState.run_data.get("dash_cooldown_turns", 0))
     floor_number = clampi(int(GameState.run_data.get("floor", 1)),1,FLOOR_MANAGER.TOTAL_FLOORS)
     hud.show()
-    _refresh_ability_buttons()
+    _refresh_combat_controls()
     _create_or_load_floor(floor_number, true)
 
 func _make_transition_layer() -> Dictionary:
@@ -2670,11 +2836,11 @@ func _make_button(text: String, dimensions: Vector2, size: int) -> Button:
     button.pressed.connect(_haptic_feedback)
     return button
 
-func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
+func _panel_style(fill: Color, border: Color, border_width: int = 1) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
     style.bg_color = fill
     style.border_color = border
-    style.set_border_width_all(1)
+    style.set_border_width_all(border_width)
     style.set_corner_radius_all(5)
     style.content_margin_left = 10
     style.content_margin_right = 10

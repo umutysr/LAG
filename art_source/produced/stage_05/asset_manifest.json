@@ -1,0 +1,1290 @@
+{
+  "source": "OpenAI image_gen; original modular sprite atlas generated against the named user level reference",
+  "license": "Project-created artwork; source masters retained in art_source/produced/stage_05",
+  "atlases": {
+    "01_mausoleum": {
+      "master": "art_source/produced/stage_05/01_mausoleum_atlas_master.png",
+      "reference": "art_source/references/stage_05/LAG_05/01_Mahzen.png",
+      "cells": [
+        {
+          "index": 0,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/floor_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            251,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 1,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/floor_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            251,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 2,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/floor_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            250,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 3,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/floor_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            250,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 4,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/floor_04.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            251,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 5,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/floor_05.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            251,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 6,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/floor_06.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            251,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 7,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/floor_07.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            250,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 8,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/wall_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 9,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/wall_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 10,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/wall_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 11,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/wall_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 12,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/prop_00.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 13,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/prop_01.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 14,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/prop_02.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 15,
+          "file": "game/assets/environments/dungeon/stage05/01_mausoleum/prop_03.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        }
+      ]
+    },
+    "02_cistern": {
+      "master": "art_source/produced/stage_05/02_cistern_atlas_master.png",
+      "reference": "art_source/references/stage_05/LAG_05/02_Sarnic.png",
+      "cells": [
+        {
+          "index": 0,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/floor_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            198,
+            246
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 1,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/floor_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            195,
+            247
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 2,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/floor_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            198,
+            246
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 3,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/floor_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            190,
+            248
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 4,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/floor_04.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            201,
+            248
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 5,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/floor_05.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            195,
+            248
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 6,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/floor_06.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            199,
+            250
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 7,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/floor_07.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            194,
+            247
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 8,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/wall_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            196,
+            249
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 9,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/wall_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            160,
+            247
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 10,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/wall_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            187,
+            249
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 11,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/wall_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            178,
+            248
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 12,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/prop_00.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            168,
+            249
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 13,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/prop_01.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            189,
+            250
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 14,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/prop_02.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            149,
+            248
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 15,
+          "file": "game/assets/environments/dungeon/stage05/02_cistern/prop_03.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            174,
+            250
+          ],
+          "purpose": "decor prop"
+        }
+      ]
+    },
+    "03_archive": {
+      "master": "art_source/produced/stage_05/03_archive_atlas_master.png",
+      "reference": "art_source/references/stage_05/LAG_05/03_Arsiv.png",
+      "cells": [
+        {
+          "index": 0,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/floor_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            245,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 1,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/floor_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            246,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 2,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/floor_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            247,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 3,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/floor_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            244,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 4,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/floor_04.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            246,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 5,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/floor_05.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            247,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 6,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/floor_06.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            248,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 7,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/floor_07.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            248,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 8,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/wall_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 9,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/wall_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 10,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/wall_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 11,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/wall_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 12,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/prop_00.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 13,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/prop_01.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 14,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/prop_02.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 15,
+          "file": "game/assets/environments/dungeon/stage05/03_archive/prop_03.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        }
+      ]
+    },
+    "04_hanging_cells": {
+      "master": "art_source/produced/stage_05/04_hanging_cells_atlas_master.png",
+      "reference": "art_source/references/stage_05/LAG_05/04_Zindan.png",
+      "cells": [
+        {
+          "index": 0,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/floor_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            242,
+            249
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 1,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/floor_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            243,
+            249
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 2,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/floor_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            244,
+            250
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 3,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/floor_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            244,
+            250
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 4,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/floor_04.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            243,
+            249
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 5,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/floor_05.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            243,
+            249
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 6,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/floor_06.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            238,
+            249
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 7,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/floor_07.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            218,
+            249
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 8,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/wall_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            152,
+            249
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 9,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/wall_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            145,
+            249
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 10,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/wall_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            213,
+            250
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 11,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/wall_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            142,
+            249
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 12,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/prop_00.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            142,
+            249
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 13,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/prop_01.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            118,
+            249
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 14,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/prop_02.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            132,
+            249
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 15,
+          "file": "game/assets/environments/dungeon/stage05/04_hanging_cells/prop_03.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            161,
+            249
+          ],
+          "purpose": "decor prop"
+        }
+      ]
+    },
+    "05_threshold": {
+      "master": "art_source/produced/stage_05/05_threshold_atlas_master.png",
+      "reference": "art_source/references/stage_05/LAG_05/05_Esik.png",
+      "cells": [
+        {
+          "index": 0,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/floor_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            222,
+            251
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 1,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/floor_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            226,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 2,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/floor_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            220,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 3,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/floor_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            223,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 4,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/floor_04.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            235,
+            250
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 5,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/floor_05.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            239,
+            250
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 6,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/floor_06.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            232,
+            249
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 7,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/floor_07.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            236,
+            250
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 8,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/wall_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            38,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 9,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/wall_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            38,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 10,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/wall_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            37,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 11,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/wall_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            40,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 12,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/prop_00.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            28,
+            254
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 13,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/prop_01.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            36,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 14,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/prop_02.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            41,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 15,
+          "file": "game/assets/environments/dungeon/stage05/05_threshold/prop_03.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            36,
+            255
+          ],
+          "purpose": "decor prop"
+        }
+      ]
+    },
+    "05_bell_warden": {
+      "master": "art_source/produced/stage_05/05_bell_warden_atlas_master.png",
+      "reference": "art_source/references/stage_05/LAG_05/05_Boss.png",
+      "cells": [
+        {
+          "index": 0,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/floor_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            242,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 1,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/floor_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            245,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 2,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/floor_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            242,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 3,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/floor_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            241,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 4,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/floor_04.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            246,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 5,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/floor_05.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            245,
+            252
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 6,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/floor_06.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            244,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 7,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/floor_07.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            244,
+            253
+          ],
+          "purpose": "walkable tile"
+        },
+        {
+          "index": 8,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/wall_00.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 9,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/wall_01.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 10,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/wall_02.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 11,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/wall_03.png",
+          "size": [
+            32,
+            32
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "wall module"
+        },
+        {
+          "index": 12,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/prop_00.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 13,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/prop_01.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 14,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/prop_02.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "purpose": "decor prop"
+        },
+        {
+          "index": 15,
+          "file": "game/assets/environments/dungeon/stage05/05_bell_warden/prop_03.png",
+          "size": [
+            64,
+            64
+          ],
+          "alpha_range": [
+            0,
+            252
+          ],
+          "purpose": "decor prop"
+        }
+      ]
+    }
+  }
+}

@@ -3,9 +3,11 @@ class_name LAGDungeonFloor
 
 const ATLAS := preload("res://assets/environments/dungeon/tiles/modular_atlas.png")
 const TILE := 32
-const BAKED_TILE := 12
+const BAKED_TILE := 24
 const MAP_TILES := Vector2i(100, 100)
 const CELL := 24
+const STAGE05_THEME_FLOORS := 5
+const THEME_TILE_ROOT := "res://assets/environments/dungeon/stage05"
 var rng := RandomNumberGenerator.new()
 var floors: Dictionary = {}
 var rooms: Array[Rect2i] = []
@@ -19,13 +21,16 @@ var navigation := AStarGrid2D.new()
 var stairs_position := Vector2.ZERO
 var trap_visual_elapsed := 0.0
 var legacy_layout_generation := false
+var floor_number := 1
+var decorative_props: Array[Dictionary] = []
 
 func _init():
 	name = "GeneratedDungeonFloor"
 
-func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = false) -> void:
+func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = false, target_floor: int = 1) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	legacy_layout_generation = legacy_layout
+	floor_number = clampi(target_floor, 1, 30)
 	seed_value = seed
 	rng.seed = seed
 	floors.clear()
@@ -33,6 +38,7 @@ func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = fa
 	room_centers.clear()
 	corridors.clear()
 	trap_cells.clear()
+	decorative_props.clear()
 	route_loops = 0
 	stairs_position = Vector2.ZERO
 	var lattice: Array[Vector2i] = []
@@ -89,6 +95,7 @@ func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = fa
 		if trap_cells.size() >= 7: break
 		if cell.distance_to(Vector2i(room_centers[0] / TILE)) > 8:
 			trap_cells.append(cell)
+	if floor_number <= STAGE05_THEME_FLOORS: _place_stage05_props()
 	if bake_visuals: _bake_map_texture()
 	_select_stairs_position()
 	queue_redraw()
@@ -117,21 +124,40 @@ func room_index_at(world_position: Vector2) -> int:
 	return -1
 
 func has_line_of_sight(from_world: Vector2, to_world: Vector2) -> bool:
-	var distance := from_world.distance_to(to_world)
-	var samples := maxi(1, ceili(distance / 12.0))
-	for index in range(1, samples):
-		if not is_world_walkable(from_world.lerp(to_world, float(index) / float(samples))): return false
+	var cell := world_to_cell(from_world)
+	var target_cell := world_to_cell(to_world)
+	var delta := target_cell - cell
+	var step := Vector2i(signi(delta.x),signi(delta.y))
+	var absolute := Vector2i(absi(delta.x),absi(delta.y))
+	var error := absolute.x - absolute.y
+	while cell != target_cell:
+		var doubled := error * 2
+		var move_x := doubled > -absolute.y
+		var move_y := doubled < absolute.x
+		var next := cell
+		if move_x: next.x += step.x
+		if move_y: next.y += step.y
+		# A ray that crosses a grid corner must see both side cells open. This
+		# matches AStarGrid2D's no-corner-cut diagonal movement rule.
+		if move_x and move_y:
+			if not _is_open(cell + Vector2i(step.x,0)) or not _is_open(cell + Vector2i(0,step.y)): return false
+			error -= absolute.y
+			error += absolute.x
+		elif move_x:
+			error -= absolute.y
+		elif move_y:
+			error += absolute.x
+		cell = next
+		if cell != target_cell and not _is_open(cell): return false
 	return true
 
 func _bake_map_texture() -> void:
 	var bake_started := Time.get_ticks_msec()
 	var atlas_image := ATLAS.get_image()
 	var cell_size := 1254.0 / 8.0
-	var floor_tiles: Array[Image] = []
-	for index in range(12):
-		var atlas_cell := Vector2i(index % 6, index / 6)
-		floor_tiles.append(_extract_tile(atlas_image, atlas_cell, cell_size, BAKED_TILE))
-	var wall_tile := _extract_tile(atlas_image, Vector2i(0,2), cell_size, BAKED_TILE)
+	var floor_tiles := _load_theme_floor_tiles()
+	var wall_tiles := _load_theme_wall_tiles()
+	if wall_tiles.is_empty(): wall_tiles.append(_extract_tile(atlas_image, Vector2i(0,2), cell_size, BAKED_TILE))
 	var baked := Image.create(MAP_TILES.x * BAKED_TILE, MAP_TILES.y * BAKED_TILE, false, Image.FORMAT_RGBA8)
 	baked.fill(Color(0.018,0.026,0.043,1))
 	var wall_cells: Dictionary = {}
@@ -143,7 +169,8 @@ func _bake_map_texture() -> void:
 			if not _is_open(neighbor): wall_cells[neighbor] = true
 	for key in wall_cells:
 		var c: Vector2i = key
-		baked.blit_rect(wall_tile, Rect2i(0,0,BAKED_TILE,BAKED_TILE), c * BAKED_TILE)
+		var wall_index: int = abs(c.x * 7 + c.y * 11 + seed_value) % wall_tiles.size()
+		baked.blit_rect(wall_tiles[wall_index], Rect2i(0,0,BAKED_TILE,BAKED_TILE), c * BAKED_TILE)
 	map_texture = ImageTexture.create_from_image(baked)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_navigation()
@@ -163,6 +190,58 @@ func _build_navigation() -> void:
 		navigation.set_point_solid(cell, false)
 	for trap_cell: Vector2i in trap_cells:
 		navigation.set_point_weight_scale(trap_cell, 6.0)
+
+func _load_theme_floor_tiles() -> Array[Image]:
+	var themes := ["01_mausoleum", "02_cistern", "03_archive", "04_hanging_cells", "05_threshold"]
+	var selected_theme: String = themes[mini(floor_number - 1, themes.size() - 1)]
+	var output: Array[Image] = []
+	for index in range(8):
+		var path := "%s/%s/floor_%02d.png" % [THEME_TILE_ROOT, selected_theme, index]
+		var texture := load(path) as Texture2D
+		if texture == null:
+			push_warning("Stage 05 floor tile unavailable: " + path)
+			continue
+		var image := texture.get_image()
+		image.resize(BAKED_TILE, BAKED_TILE, Image.INTERPOLATE_LANCZOS)
+		output.append(image)
+	if output.is_empty():
+		var source := ATLAS.get_image()
+		var cell_size := 1254.0 / 8.0
+		for index in range(12):
+			output.append(_extract_tile(source, Vector2i(index % 6, index / 6), cell_size, BAKED_TILE))
+	return output
+
+func _load_theme_wall_tiles() -> Array[Image]:
+	if floor_number > STAGE05_THEME_FLOORS: return []
+	var themes := ["01_mausoleum", "02_cistern", "03_archive", "04_hanging_cells", "05_threshold"]
+	var theme: String = themes[floor_number-1]
+	var output: Array[Image] = []
+	for index in range(4):
+		var texture := load("%s/%s/wall_%02d.png" % [THEME_TILE_ROOT,theme,index]) as Texture2D
+		if texture == null: continue
+		var image := texture.get_image()
+		image.resize(BAKED_TILE,BAKED_TILE,Image.INTERPOLATE_LANCZOS)
+		output.append(image)
+	return output
+
+func _place_stage05_props() -> void:
+	var themes := ["01_mausoleum", "02_cistern", "03_archive", "04_hanging_cells", "05_threshold"]
+	var theme: String = themes[floor_number-1]
+	var placements: Array[int] = [maxi(1,rooms.size()/2)]
+	for room_index in range(1,rooms.size()):
+		if room_index != placements[0] and room_index % 2 == floor_number % 2: placements.append(room_index)
+	for placement_index in range(placements.size()):
+		var room_index := placements[placement_index]
+		var room: Rect2i = rooms[room_index]
+		var candidates := [Vector2i(room.position.x-1,room.position.y+room.size.y/2),Vector2i(room.end.x,room.position.y+room.size.y/2),Vector2i(room.position.x+room.size.x/2,room.position.y-1),Vector2i(room.position.x+room.size.x/2,room.end.y)]
+		var anchor: Vector2i = Vector2i(-1,-1)
+		for candidate: Vector2i in candidates:
+			if not floors.has(candidate): anchor = candidate; break
+		if anchor.x < 0: continue
+		var prop_index: int = 0 if room_index == placements[0] else 1 + abs(room_index * 3 + floor_number) % 3
+		var path := "%s/%s/prop_%02d.png" % [THEME_TILE_ROOT,theme,prop_index]
+		var texture := load(path) as Texture2D
+		if texture != null: decorative_props.append({"texture":texture,"cell":anchor,"room_index":room_index,"landmark":room_index == placements[0]})
 
 func get_world_path(start: Vector2, destination: Vector2) -> PackedVector2Array:
 	if navigation.region.size == Vector2i.ZERO: _build_navigation()
@@ -264,6 +343,10 @@ func map_size_pixels() -> Vector2:
 
 func _draw() -> void:
 	if map_texture != null: draw_texture_rect(map_texture, Rect2(Vector2.ZERO,map_size_pixels()),false)
+	for prop: Dictionary in decorative_props:
+		var texture := prop.get("texture") as Texture2D
+		var cell: Vector2i = prop.get("cell",Vector2i.ZERO)
+		if texture != null: draw_texture_rect(texture,Rect2(cell_to_world_center(cell)-Vector2(32,38),Vector2(64,64)),false)
 	if stairs_position != Vector2.ZERO:
 		var base := stairs_position + Vector2(0, 8)
 		for index in range(3):

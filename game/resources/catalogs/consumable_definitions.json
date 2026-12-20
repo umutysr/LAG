@@ -1,0 +1,13 @@
+[
+  {
+    "id": "healing_potion",
+    "category": "consumable",
+    "name": {"tr": "Can İksiri", "en": "Healing Potion"},
+    "description": {"tr": "Bir tur harcayarak 45 Can yeniler.", "en": "Restores 45 health at the cost of one turn."},
+    "icon_path": "res://assets/ui/icons/healing_potion.svg",
+    "effect": "heal",
+    "magnitude": 45,
+    "rarity": "common",
+    "stack_limit": 9
+  }
+]

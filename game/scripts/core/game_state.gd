@@ -6,6 +6,7 @@ const TEMP_PATH := "user://lag_run_save.tmp"
 const ACTIVE := "res://resources/catalogs/active_abilities.json"
 const PASSIVES := "res://resources/catalogs/passive_abilities.json"
 const EQUIPMENT := "res://resources/catalogs/equipment_definitions.json"
+const CONSUMABLES := "res://resources/catalogs/consumable_definitions.json"
 const SCHEMA_VERSION := 3
 const PROFILE_PATH := "user://lag_profile.json"
 const INVENTORY_CAPACITY := 25
@@ -16,11 +17,13 @@ var _instance_counter := 0
 var _active_catalog: Array = []
 var _passive_catalog: Array = []
 var _equipment_catalog: Array = []
+var _consumable_catalog: Array = []
 
 func _ready() -> void:
     _active_catalog = _read_json(ACTIVE)
     _passive_catalog = _read_json(PASSIVES)
     _equipment_catalog = _read_json(EQUIPMENT)
+    _consumable_catalog = _read_json(CONSUMABLES)
     load_profile()
     _ensure_audio_buses()
     _apply_audio_settings()
@@ -29,7 +32,12 @@ func _ready() -> void:
 static func starting_pair_for_seed(seed_value: int, active_catalog: Array, passive_catalog: Array) -> Array[String]:
     var rng := RandomNumberGenerator.new()
     rng.seed = seed_value
-    return [str(active_catalog[rng.randi_range(0, active_catalog.size()-1)].get("id", "")), str(passive_catalog[rng.randi_range(0, passive_catalog.size()-1)].get("id", ""))]
+    if active_catalog.size() < 2 or passive_catalog.is_empty(): return []
+    var first_index := rng.randi_range(0, active_catalog.size() - 1)
+    var second_index := rng.randi_range(0, active_catalog.size() - 2)
+    if second_index >= first_index: second_index += 1
+    var passive_index := rng.randi_range(0, passive_catalog.size() - 1)
+    return [str(active_catalog[first_index].get("id", "")), str(active_catalog[second_index].get("id", "")), str(passive_catalog[passive_index].get("id", ""))]
 
 func begin_new_run(seed_value: int = -1) -> Dictionary:
     var rng := RandomNumberGenerator.new()
@@ -40,9 +48,11 @@ func begin_new_run(seed_value: int = -1) -> Dictionary:
     else:
         rng.seed = seed_value
     var pair: Array[String] = starting_pair_for_seed(rng.seed, _active_catalog, _passive_catalog)
-    var active_id := pair[0]
-    var passive_id := pair[1]
-    run_data = {"schema_version": SCHEMA_VERSION, "seed": rng.seed, "rng_stream_seeds": {"map": hash("MAP:%d" % rng.seed), "population": hash("POP:%d" % rng.seed), "loot": hash("LOOT:%d" % rng.seed), "abilities": hash("ABILITY:%d" % rng.seed)}, "active_abilities": [active_id], "passive_abilities": [passive_id], "active_slots": [active_id, ""], "passive_slots": [passive_id, "", "", "", ""], "ability_levels": {active_id: 1, passive_id: 1}, "equipment": {"weapon": "", "helmet": "", "armor": "", "boots": "", "accessory": ""}, "inventory": [], "claimed_loot_ids": [], "gold": 0, "souls": 0, "floor": 1, "floor_seed": 0, "floor_states": {}, "kills": 0, "turn_in_progress": false, "turn_effects": {}, "ability_cooldowns_turns": {}, "dash_cooldown_turns": 0, "turn_state": {"logical_time":0,"player_energy":100.0,"player_speed":100.0,"actor_energy":{},"actor_speeds":{},"action_number":0,"state":0}, "player": {"health": 100.0, "mana": 100.0, "position": [0.0,0.0]}}
+    var active_ids := [pair[0], pair[1]]
+    var passive_id := pair[2]
+    var ability_levels: Dictionary = {passive_id: 1}
+    for active_id: String in active_ids: ability_levels[active_id] = 1
+    run_data = {"schema_version": SCHEMA_VERSION, "seed": rng.seed, "rng_stream_seeds": {"map": hash("MAP:%d" % rng.seed), "population": hash("POP:%d" % rng.seed), "loot": hash("LOOT:%d" % rng.seed), "abilities": hash("ABILITY:%d" % rng.seed)}, "active_abilities": active_ids.duplicate(), "passive_abilities": [passive_id], "active_slots": active_ids.duplicate(), "passive_slots": [passive_id, "", "", "", ""], "ability_levels": ability_levels, "equipment": {"weapon": "", "helmet": "", "armor": "", "boots": "", "accessory": ""}, "inventory": [], "consumables": {"healing_potion": 0}, "claimed_loot_ids": [], "gold": 0, "souls": 0, "floor": 1, "floor_seed": 0, "floor_states": {}, "kills": 0, "turn_in_progress": false, "turn_effects": {}, "ability_cooldowns_turns": {}, "dash_cooldown_turns": 0, "turn_state": {"logical_time":0,"player_energy":100.0,"player_speed":100.0,"actor_energy":{},"actor_speeds":{},"action_number":0,"state":0}, "player": {"health": 100.0, "mana": 100.0, "position": [0.0,0.0]}}
     save_run()
     return run_data
 
@@ -142,6 +152,44 @@ func add_item(definition_id: String, loot_id: String = "") -> String:
     save_run()
     return instance_id
 
+func add_consumable(definition_id: String, loot_id: String = "", amount: int = 1) -> bool:
+    if run_data.is_empty() or amount <= 0 or consumable_definition(definition_id).is_empty(): return false
+    if not loot_id.is_empty() and run_data.get("claimed_loot_ids", []).has(loot_id): return false
+    var counts: Dictionary = run_data.get("consumables", {"healing_potion":0})
+    var definition := consumable_definition(definition_id)
+    var stack_limit := int(definition.get("stack_limit", 9))
+    var current := int(counts.get(definition_id, 0))
+    if current >= stack_limit: return false
+    counts[definition_id] = mini(stack_limit, current + amount)
+    run_data["consumables"] = counts
+    if not loot_id.is_empty():
+        var claimed: Array = run_data.get("claimed_loot_ids", [])
+        claimed.append(loot_id)
+        run_data["claimed_loot_ids"] = claimed
+        var state := current_floor_state()
+        for loot: Dictionary in state.get("uncollected_loot", []):
+            if str(loot.get("loot_id", "")) == loot_id: loot["collected"] = true
+        store_floor_state(state)
+    save_run()
+    return true
+
+func consume_consumable(definition_id: String, amount: int = 1) -> bool:
+    if run_data.is_empty() or amount <= 0: return false
+    var counts: Dictionary = run_data.get("consumables", {})
+    var current := int(counts.get(definition_id, 0))
+    if current < amount: return false
+    counts[definition_id] = current - amount
+    run_data["consumables"] = counts
+    return true
+
+func consumable_count(definition_id: String) -> int:
+    return int(run_data.get("consumables", {}).get(definition_id, 0))
+
+func consumable_definition(definition_id: String) -> Dictionary:
+    for definition: Dictionary in _consumable_catalog:
+        if str(definition.get("id", "")) == definition_id: return definition
+    return {}
+
 func equip_item(instance_id: String) -> bool:
     var item := _find_instance(instance_id)
     if item.is_empty(): return false
@@ -235,6 +283,7 @@ func _migrate_run_data() -> void:
         run_data["seed"] = run_seed
         run_data["rng_stream_seeds"] = {"map": hash("MAP:%d" % run_seed), "population": hash("POP:%d" % run_seed), "loot": hash("LOOT:%d" % run_seed), "abilities": hash("ABILITY:%d" % run_seed)}
     run_data["schema_version"] = SCHEMA_VERSION
+    if not run_data.has("consumables"): run_data["consumables"] = {"healing_potion": 0}
     if not run_data.has("claimed_loot_ids"): run_data["claimed_loot_ids"] = []
     save_run()
 

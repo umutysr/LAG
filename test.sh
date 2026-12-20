@@ -16,3 +16,4 @@ godot --headless --path "$ROOT/game" --script res://tests/combat_system_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/turn_system_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/hero_idle_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/stage_04_8_camera_scale_test.gd
+godot --headless --path "$ROOT/game" --script res://tests/stage_05_content_contract_test.gd

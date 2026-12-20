@@ -36,7 +36,7 @@ func run() -> void:
     if not _check(game.turn_manager.action_number - before_actions == 10, "Ten waypoints did not cost ten movement actions"): return
     if not _check(game.hero_sprite.animation.begins_with("idle_") and game.hero_sprite.is_playing(), "Hero did not idle after arrival"): return
     var action_before_ui: int = game.turn_manager.action_number
-    var inventory_button := game.hud.get_child(0).get_child(0).get_child(3) as Button
+    var inventory_button := _find_node(game.hud, "Action_inventory") as Button
     await _tap_control(inventory_button)
     if not _check(not game.paused and game.turn_manager.action_number == action_before_ui, "Opening inventory consumed time or paused the view"): return
     for _frame in range(6): await process_frame
@@ -47,7 +47,7 @@ func run() -> void:
     var screen_point := Vector2(75, 375)
     var world_point: Vector2 = game.get_viewport().get_canvas_transform().affine_inverse() * screen_point
     if not _check((game.get_viewport().get_canvas_transform() * world_point).distance_to(screen_point) < 0.01, "Canvas-to-world tap conversion changed"): return
-    var pause_button := game.hud.get_child(0).get_child(0).get_child(4) as Button
+    var pause_button := _find_button(game.hud, "Ⅱ")
     await _tap_control(pause_button)
     if not _check(game.paused, "Pause menu did not open at a player decision"): return
     game._toggle_pause()
@@ -85,6 +85,13 @@ func _find_button(node: Node, label: String) -> Button:
     if node is Button and (node as Button).text == label: return node as Button
     for child in node.get_children():
         var found := _find_button(child, label)
+        if found != null: return found
+    return null
+
+func _find_node(node: Node, node_name: String) -> Node:
+    if node.name == node_name: return node
+    for child in node.get_children():
+        var found := _find_node(child, node_name)
         if found != null: return found
     return null
 

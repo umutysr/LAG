@@ -69,24 +69,48 @@ static func create_floor_state(floor_number: int, floor_seed: int, dungeon: LAGD
 		})
 	var boss_record: Dictionary = {}
 	if is_boss_floor(floor_number):
+		var boss_position := stairs
+		if floor_number == 5 and dungeon.room_centers.size() > 2:
+			var arena_room := dungeon.room_index_at(stairs)
+			var arena_center := dungeon.room_centers[arena_room] if arena_room >= 0 else stairs
+			var arena_cell := dungeon.world_to_cell(arena_center) + Vector2i(0,-3)
+			if dungeon.is_world_position_walkable(dungeon.cell_to_world_center(arena_cell)):
+				boss_position = dungeon.cell_to_world_center(arena_cell)
 		boss_record = {
 			"enemy_id": "F%02d_BOSS" % floor_number, "floor_number": floor_number,
-			"enemy_type": "unimplemented_boss_%02d" % floor_number,
-			"initial_position": _vector_data(stairs), "current_position": _vector_data(stairs),
-			"current_health": 0.0, "maximum_health": 0.0, "is_alive": false,
+			"enemy_type": "bell_warden" if floor_number == 5 else "unimplemented_boss_%02d" % floor_number,
+			"initial_position": _vector_data(boss_position), "current_position": _vector_data(boss_position),
+			"current_health": 540.0 if floor_number == 5 else 0.0, "maximum_health": 540.0 if floor_number == 5 else 0.0,
+			"is_alive": floor_number == 5,
 			"is_elite": false, "is_boss": true, "home_room_id": "F%02d_R%02d" % [floor_number, dungeon.room_index_at(stairs) + 1],
-			"patrol_route": [], "current_state": "CONTENT_NOT_IMPLEMENTED",
+			"patrol_route": [], "current_state": "DORMANT" if floor_number == 5 else "CONTENT_NOT_IMPLEMENTED",
 			"loot_generated": false, "reward_claimed": false
 		}
+	var uncollected_loot := _stage05_consumables(dungeon, floor_number, floor_seed)
 	return {
 		"floor_number": floor_number, "floor_seed": floor_seed,
 		"rooms": _room_data(dungeon, floor_number), "corridors": dungeon.corridors.duplicate(true),
 		"start_position": _vector_data(start), "stairs_position": _vector_data(stairs),
 		"enemies": population, "boss": boss_record,
-		"collected_items": [], "uncollected_loot": [],
+		"collected_items": [], "uncollected_loot": uncollected_loot,
 		"discovered_cells": [], "trap_states": _trap_states(dungeon),
 		"boss_defeated": false, "stairs_unlocked": not is_boss_floor(floor_number)
 	}
+
+static func _stage05_consumables(dungeon: LAGDungeonFloor, floor_number: int, floor_seed: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if floor_number < 1 or floor_number > 5 or dungeon.rooms.size() < 3: return result
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("STAGE05_POTION:%d:%d" % [floor_seed, floor_number])
+	var room_index := rng.randi_range(1, dungeon.rooms.size() - 1)
+	var room: Rect2i = dungeon.rooms[room_index]
+	var cells := [room.position + Vector2i(2, 2), room.position + Vector2i(room.size.x - 3, 2), room.position + Vector2i(2, room.size.y - 3), room.position + room.size - Vector2i(3, 3)]
+	for cell: Vector2i in cells:
+		if not dungeon.is_world_position_walkable(dungeon.cell_to_world_center(cell)) or dungeon.trap_cells.has(cell): continue
+		if dungeon.cell_to_world_center(cell).distance_to(dungeon.stairs_position) < 4.0 * dungeon.TILE: continue
+		result.append({"loot_id":"F%02d_POTION_01" % floor_number,"definition_id":"healing_potion","item_type":"consumable","position":_vector_data(dungeon.cell_to_world_center(cell)),"collected":false})
+		break
+	return result
 
 static func _position_in_room(room: Rect2i, dungeon: LAGDungeonFloor, stairs: Vector2, placed: Array[Dictionary], rng: RandomNumberGenerator) -> Vector2:
 	for attempt in range(40):

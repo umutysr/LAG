@@ -70,6 +70,7 @@ func run() -> void:
         game.player.global_position = pair[0]
         target.global_position = pair[1]
         target._sync_record()
+        game.game_camera.force_update_scroll()
         var distance_start: float = game.player.global_position.distance_to(target.global_position)
         game.combat_controller.select_target(target)
         var pos: Vector2 = game.combat_controller.best_approach_position()
@@ -96,11 +97,13 @@ func run() -> void:
                 game.player.global_position = pair15[0]
                 target.global_position = pair15[1]
                 var start15: float = game.player.global_position.distance_to(target.global_position)
-                game.combat_controller.select_target(target)
-                var attack_pos: Vector2 = game.combat_controller.best_approach_position()
-                var remaining: float = game.player.global_position.distance_to(attack_pos) if attack_pos != Vector2.ZERO else INF
-                range_rows.append("bow_15_tile,bow,320,10,%.1f,%.1f,%.0f" % [start15, maxf(0.0,start15-remaining), ceilf(remaining/32.0)])
-                if remaining > 6.0*32.0 or remaining < 0.0: failures.append("Bow approached too far from 15 tile target")
+                game.game_camera.force_update_scroll()
+                game.combat_controller.clear_target()
+                var actions_before: int = game.turn_manager.action_number
+                game._attack()
+                range_rows.append("bow_15_tile,bow,320,10,%.1f,0,0" % start15)
+                if game.navigation.active or game.player.global_position != pair15[0] or game.turn_manager.action_number != actions_before: failures.append("Ranged manual attack moved toward an out-of-range target")
+                if SELECTOR.select_best_attack_target(game.player,[target],bow_profile,game.navigation,game.dungeon) != null: failures.append("Manual ranged target selector accepted an offscreen/out-of-range enemy")
             var pair7 := _straight_pair(game.dungeon,7)
             if pair7.size() >= 2:
                 game.player.global_position=pair7[0]; target.global_position=pair7[1]

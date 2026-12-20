@@ -31,6 +31,9 @@ var skip_next_action := false
 var visual_height_tiles := 1.0
 var visual_height_pixels := 32.0
 var art_home_position := Vector2.ZERO
+var boss_attack_kind := ""
+var boss_marked_cells: Array[Vector2i] = []
+var boss_turn_index := 0
 
 func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D, nearby: Callable) -> void:
 	record = enemy_record
@@ -43,6 +46,10 @@ func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D,
 	home_position = _record_position("initial_position", position)
 	health = float(record.get("current_health", 42.0))
 	telegraph_turns = int(record.get("telegraph_turns", 0))
+	boss_attack_kind = str(record.get("boss_attack_kind", ""))
+	for saved_cell: Variant in record.get("boss_marked_cells", []):
+		if saved_cell is Array and saved_cell.size() >= 2:
+			boss_marked_cells.append(Vector2i(int(saved_cell[0]),int(saved_cell[1])))
 	windup = 1.0 if telegraph_turns > 0 else 0.0
 	if bool(record.get("is_elite", false)): detection_range = 256.0
 
@@ -54,6 +61,7 @@ func _ready() -> void:
 	if archetype == "wraith": path = "res://assets/enemies/chain_wraith.png"
 	if archetype == "crawler": path = "res://assets/enemies/bone_crawler.png"
 	if archetype == "cultist": path = "res://assets/enemies/lantern_cultist.png"
+	if archetype == "bell_warden": path = "res://assets/environments/dungeon/stage05/05_bell_warden/prop_01.png"
 	if archetype == "crawler":
 		speed = 72.0; damage = 7.0; attack_range = 34.0
 	elif archetype == "guard":
@@ -64,6 +72,8 @@ func _ready() -> void:
 		speed = 26.0; damage = 7.0; attack_range = 142.0
 	else:
 		speed = 63.0; damage = 8.0
+	if archetype == "bell_warden":
+		speed = 0.0; damage = 28.0; attack_range = 150.0; defense = 5.0
 	art.texture = load(path) as Texture2D
 	visual_height_tiles = _visual_height_for_record()
 	visual_height_pixels = float(dungeon.TILE) * visual_height_tiles
@@ -110,6 +120,9 @@ func perform_turn_action() -> Variant:
 	var distance := global_position.distance_to(target.global_position)
 	var has_sight := distance <= detection_range and dungeon.has_line_of_sight(dungeon.to_local(global_position), dungeon.to_local(target.global_position))
 	if telegraph_turns > 0:
+		if archetype == "bell_warden":
+			_resolve_boss_attack()
+			return null
 		telegraph_turns = 0
 		windup = 0.0
 		if distance <= attack_range + 12.0 and has_sight:
@@ -129,6 +142,9 @@ func perform_turn_action() -> Variant:
 		state = State.IDLE
 		return null
 	last_seen_target_position = target.global_position
+	if archetype == "bell_warden" and distance <= attack_range:
+		_begin_boss_telegraph()
+		return null
 	if distance <= attack_range + 12.0:
 		state = State.ATTACK
 		telegraph_turns = 1
@@ -159,6 +175,50 @@ func perform_turn_action() -> Variant:
 	var tween := create_tween()
 	tween.tween_property(art, "position", art_home_position, 0.10).set_trans(Tween.TRANS_SINE)
 	return tween.finished
+
+func _begin_boss_telegraph() -> void:
+	boss_turn_index += 1
+	var health_ratio := health / maxf(1.0,float(record.get("maximum_health",540.0)))
+	if health_ratio <= 0.5 and boss_turn_index % 3 == 0:
+		boss_attack_kind = "resonance"
+	elif boss_turn_index % 2 == 0:
+		boss_attack_kind = "chain"
+	else:
+		boss_attack_kind = "hammer"
+	boss_marked_cells.clear()
+	var boss_cell := dungeon.world_to_cell(dungeon.to_local(global_position))
+	var player_cell := dungeon.world_to_cell(dungeon.to_local(target.global_position))
+	var step := Vector2i(signi(player_cell.x-boss_cell.x),signi(player_cell.y-boss_cell.y))
+	match boss_attack_kind:
+		"hammer":
+			for distance_tiles in range(1,4): boss_marked_cells.append(boss_cell+step*distance_tiles)
+		"chain":
+			for y in range(-2,3):
+				for x in range(-2,3):
+					if maxi(absi(x),absi(y)) == 2: boss_marked_cells.append(boss_cell+Vector2i(x,y))
+		"resonance":
+			for y in range(-4,5):
+				for x in range(-4,5):
+					if (absi(x)+absi(y)) % 2 == 0 and maxi(absi(x),absi(y)) <= 4: boss_marked_cells.append(boss_cell+Vector2i(x,y))
+	telegraph_turns = 1
+	windup = 1.0
+	state = State.ATTACK
+	set_process(true)
+	queue_redraw()
+	_sync_record()
+
+func _resolve_boss_attack() -> void:
+	var player_cell := dungeon.world_to_cell(dungeon.to_local(target.global_position))
+	if boss_marked_cells.has(player_cell):
+		var amount := damage if boss_attack_kind == "hammer" else (22.0 if boss_attack_kind == "chain" else 25.0)
+		target.take_damage(amount,target.global_position.direction_to(global_position))
+	telegraph_turns = 0
+	windup = 0.0
+	boss_attack_kind = ""
+	boss_marked_cells.clear()
+	state = State.CHASE
+	_sync_record()
+	queue_redraw()
 
 func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	if dead: return
@@ -191,6 +251,9 @@ func _sync_record(is_dead: bool = false) -> void:
 	record["is_alive"] = not is_dead
 	record["current_state"] = _state_name()
 	record["telegraph_turns"] = telegraph_turns
+	if archetype == "bell_warden":
+		record["boss_attack_kind"] = boss_attack_kind
+		record["boss_marked_cells"] = boss_marked_cells.map(func(cell: Vector2i): return [cell.x,cell.y])
 
 func _record_position(key: String, fallback: Vector2) -> Vector2:
 	var value: Variant = record.get(key, null)
@@ -214,6 +277,12 @@ func _draw() -> void:
 	if windup > 0.0:
 		var ratio := 0.78
 		draw_arc(Vector2(0,-visual_height_pixels - 10.0), maxf(13.0, visual_height_pixels * 0.4), -PI*0.85, -PI*0.15, 24, Color(1.0,0.25+ratio*0.4,0.18,0.85), 3.0, true)
+	if archetype == "bell_warden" and telegraph_turns > 0:
+		var telegraph_color := Color(1.0,0.32,0.12,0.58) if boss_attack_kind != "resonance" else Color(0.32,0.92,0.92,0.58)
+		for cell in boss_marked_cells:
+			var center := dungeon.to_global(dungeon.cell_to_world_center(cell)) - global_position
+			draw_rect(Rect2(center-Vector2(14,14),Vector2(28,28)),Color(telegraph_color.r,telegraph_color.g,telegraph_color.b,0.14),true)
+			draw_rect(Rect2(center-Vector2(14,14),Vector2(28,28)),telegraph_color,false,1.4,true)
 	var maximum := float(record.get("maximum_health", 42.0)) if not record.is_empty() else 42.0
 	var w := maxf(26.0, visual_height_pixels * 0.9)
 	var bar_y := -visual_height_pixels - 8.0

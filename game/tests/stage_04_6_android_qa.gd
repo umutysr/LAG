@@ -437,6 +437,10 @@ func _poll_qa_control() -> void:
 		else:
 			match str(request.get("command", "")):
 				"status": response = _qa_status()
+				"locomotion_start_stop":
+					qa_control_busy = true
+					response = await _qa_locomotion_start_stop(int(request.get("cycles", 100)))
+					qa_control_busy = false
 				"capture_scene": response = _prepare_scene_capture(str(request.get("name", "")))
 				"pose": response = _prepare_pose(str(request.get("name", "")))
 				"set_zoom":
@@ -591,6 +595,51 @@ func _poll_qa_control() -> void:
 	qa_control_peer.disconnect_from_host()
 	qa_control_peer = null
 	qa_control_buffer = ""
+
+func _qa_locomotion_start_stop(cycles: int) -> Dictionary:
+	if not is_instance_valid(game) or not is_instance_valid(game.hero_sprite): return {"ok":false,"error":"hero unavailable"}
+	cycles = clampi(cycles, 1, 100)
+	if is_instance_valid(qa_control_panel): qa_control_panel.hide()
+	if is_instance_valid(status): status.hide()
+	if is_instance_valid(perf_status): perf_status.hide()
+	Engine.time_scale = 1.0
+	game.navigation.cancel_movement()
+	game.auto_walk = false
+	game.attack_after_approach = false
+	var origin: Vector2 = game.player.global_position
+	var starting_turn: int = game.turn_manager.action_number
+	var fixed_scale: Vector2 = game.hero_sprite.scale
+	var samples: Array[Dictionary] = []
+	var directions: Array[String] = ["n","ne","e","se","s","sw","w","nw"]
+	for cycle in range(cycles):
+		var direction: String = directions[cycle % directions.size()]
+		var run_cycle := cycle % 3 == 2
+		game.facing = DIRECTION_VECTORS[direction].normalized()
+		game.move_dir = game.facing
+		game.dash_time = 0.2 if run_cycle else 0.0
+		if run_cycle:
+			game.hero_animation_controller.play_run(direction)
+		else:
+			game._update_hero_animation()
+		await get_tree().create_timer(0.08).timeout
+		var moving_animation := str(game.hero_sprite.animation)
+		game.dash_time = 0.0
+		game.move_dir = Vector2.ZERO
+		game.hero_visual_state = 0
+		game._update_hero_animation()
+		await get_tree().create_timer(0.08).timeout
+		var idle_animation := str(game.hero_sprite.animation)
+		var sample := {"cycle":cycle+1,"direction":direction,"moving":moving_animation,"motion":"run" if run_cycle else "walk","idle":idle_animation,"scale_x":game.hero_sprite.scale.x,"scale_y":game.hero_sprite.scale.y,"turn":game.turn_manager.action_number,"root_error":game.player.global_position.distance_to(origin)}
+		samples.append(sample)
+		if game.hero_sprite.scale != fixed_scale or game.turn_manager.action_number != starting_turn or game.player.global_position.distance_to(origin) > 0.01:
+			return {"ok":false,"failed_at":cycle+1,"sample":sample,"fixed_scale":_vec(fixed_scale)}
+	game.move_dir = Vector2.ZERO
+	game.hero_visual_state = 0
+	game._update_hero_animation()
+	qa_event = "100_locomotion_start_stop_complete"
+	qa_event_started_msec = Time.get_ticks_msec()
+	print("QA_LOCOMOTION_START_STOP cycles=%d directions=8 root_locked=true turns_unchanged=true scale=(%.3f,%.3f)" % [cycles,fixed_scale.x,fixed_scale.y])
+	return {"ok":true,"cycles":cycles,"directions":directions,"scale":_vec(fixed_scale),"turns_unchanged":game.turn_manager.action_number==starting_turn,"root_locked":game.player.global_position.distance_to(origin)<=0.01,"samples":samples}
 
 func _qa_prepare_scenario(scenario: String, iteration: int) -> Dictionary:
 	if not is_instance_valid(game) or not OS.is_debug_build(): return {"ok": false, "error": "debug game scene unavailable"}

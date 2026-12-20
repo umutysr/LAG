@@ -1,0 +1,9 @@
+lap,direction,from_cell,to_cell,path_steps,turn_delta,animation,result
+1,n,"[7, 7]","[7, 6]",1,1,idle_n,PASS
+1,ne,"[7, 6]","[8, 5]",1,1,idle_ne,PASS
+1,e,"[8, 5]","[9, 5]",1,1,idle_e,PASS
+1,se,"[9, 5]","[10, 6]",1,1,idle_se,PASS
+1,s,"[10, 6]","[10, 7]",1,1,idle_s,PASS
+1,sw,"[10, 7]","[9, 8]",1,1,idle_sw,PASS
+1,w,"[9, 8]","[8, 8]",1,1,idle_w,PASS
+1,nw,"[8, 8]","[7, 7]",1,1,idle_nw,PASS

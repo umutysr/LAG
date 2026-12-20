@@ -37,6 +37,20 @@ func run() -> void:
 	if controller.active_clip != "death_ne": _fail("Directional death reaction not selected"); return
 	if VISUAL_PROFILE.ROOT_OFFSET != Vector2(-48,-92) or VISUAL_PROFILE.FEET_ANCHOR != Vector2(48,92):
 		_fail("Feet anchor/root profile changed unexpectedly"); return
+	sprite.scale = Vector2.ONE * 0.48
+	var expected_scale := sprite.scale
+	for cycle in range(100):
+		var direction: String = DIRECTIONS[cycle % DIRECTIONS.size()]
+		controller.finish_action()
+		controller.play_locomotion(direction, false, 0.0)
+		controller.play_locomotion(direction, true, controller.WALK_WORLD_SPEED)
+		controller.play_locomotion(direction, false, 0.0)
+		controller.play_run(direction)
+		controller.finish_action()
+		controller.play_locomotion(direction, true, controller.WALK_WORLD_SPEED)
+		if sprite.scale != expected_scale:
+			_fail("Sprite scale changed during locomotion/action transitions at cycle %d" % cycle); return
+	print("HERO_SCALE_TRANSITIONS_PASS: 100 cycles across 8 directions; idle/walk/run/attack restoration scale=%s" % str(expected_scale))
 	print("HERO_VISUAL_PASS: 8-way idle/walk/run; 11 authored action/reaction clips × 8 directions × 12 frames; distinct directions and frame poses; facing hit/death and projectile release timing checked")
 	frames = null
 	sprite.sprite_frames = null

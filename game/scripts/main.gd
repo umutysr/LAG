@@ -473,11 +473,19 @@ func _show_main_menu() -> void:
         add_child(menu_music_player)
     var score := (DEATH_THEME if in_memorial_state else MENU_THEME) as AudioStreamOggVorbis
     score.loop=true; score.loop_offset=0.0
-    if not is_instance_valid(menu_music_player.stream) or menu_music_player.stream.resource_path != score.resource_path:
-        menu_music_player.stop(); menu_music_player.stream=score
-    menu_music_player.volume_db = -8.0
+    var score_changed := not is_instance_valid(menu_music_player.stream) or menu_music_player.stream.resource_path != score.resource_path
+    if score_changed:
+        menu_music_player.stop()
+        menu_music_player.stream = score
     if not menu_music_player.playing and float(GameState.settings.get("music", 0.7)) > 0.001:
+        menu_music_player.volume_db = -38.0
         menu_music_player.play()
+        var score_fade_in := create_tween()
+        score_fade_in.tween_property(menu_music_player, "volume_db", -8.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    elif menu_music_player.playing and score_changed:
+        menu_music_player.volume_db = -38.0
+        var score_fade_change := create_tween()
+        score_fade_change.tween_property(menu_music_player, "volume_db", -8.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
     if is_instance_valid(ambient_player): ambient_player.stop()
     if not is_instance_valid(menu_ambience_player):
         menu_ambience_player = AudioStreamPlayer.new(); menu_ambience_player.name="MenuAmbience"; menu_ambience_player.bus="Ambience"; var ambience_loop := MENU_AMBIENCE as AudioStreamOggVorbis; ambience_loop.loop=true; menu_ambience_player.stream=ambience_loop; add_child(menu_ambience_player)
@@ -2401,6 +2409,8 @@ func _begin_continue_transition() -> void:
     var top_cover := nodes.top as ColorRect
     var tween := create_tween()
     tween.tween_property(top_cover,"color:a",1.0,0.5).set_trans(Tween.TRANS_SINE)
+    if is_instance_valid(menu_music_player) and menu_music_player.playing:
+        tween.parallel().tween_property(menu_music_player,"volume_db",-42.0,0.5).set_trans(Tween.TRANS_SINE)
     tween.tween_callback(_load_continue_under_black.bind(_transition_canvas,top_cover))
 
 func _load_continue_under_black(owner: CanvasLayer, black_cover: ColorRect) -> void:

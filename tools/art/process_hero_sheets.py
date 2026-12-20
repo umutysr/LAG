@@ -14,6 +14,12 @@ OUTPUT = ROOT / "game/assets/characters/player/hero_v3"
 CANVAS = (96, 96)
 FEET = (48, 92)
 TARGET_HEIGHT = 68
+# Idle reference art is 74–76 alpha-visible pixels tall. Walk and run were
+# authored to 68 px, making the hero visibly shrink at locomotion transitions.
+# A single isotropic scale is chosen for each authored direction sheet and
+# applied to every pose in that clip; pose-specific anatomy and knee bends stay
+# intact, and the boot-contact point remains locked to FEET.
+LOCOMOTION_TARGET_HEIGHT = 75
 
 SHEETS = {
     "walk_south_12_pose_sheet.png": ("walk", "s", True),
@@ -73,9 +79,9 @@ def foot_anchor(frame: Image.Image) -> tuple[float, float]:
     return (frame.width * 0.5, float(frame.height - 1))
 
 
-def normalize_clip(frames: list[Image.Image]) -> list[Image.Image]:
+def normalize_clip(frames: list[Image.Image], target_height: int = TARGET_HEIGHT) -> list[Image.Image]:
     heights = [frame.height for frame in frames]
-    scale = min(TARGET_HEIGHT / statistics.median(heights), 1.0)
+    scale = min(target_height / statistics.median(heights), 1.0)
     output = []
     for frame in frames:
         # One clip-wide scale prevents frame-to-frame character size changes.
@@ -119,7 +125,8 @@ def main() -> None:
         if not source.exists():
             print(f"SKIP missing {filename}")
             continue
-        frames = normalize_clip(split_sheet(source))
+        target_height = LOCOMOTION_TARGET_HEIGHT if name in {"walk", "run"} else TARGET_HEIGHT
+        frames = normalize_clip(split_sheet(source), target_height)
         save_clip(name, direction, frames, mirrored)
         report[f"{name}_{direction}"] = {
             "source": f"art_source/hero/generated/{filename}",
@@ -127,6 +134,7 @@ def main() -> None:
             "fps": 24 if name.startswith("walk") else (18 if name.startswith("run") else 15),
             "loop": name.startswith("walk") or name == "idle",
             "feet_anchor": list(FEET),
+            "anatomy_reference": "idle_calm; locomotion alpha-visible median target is 75px using one uniform sheet-wide scale, with boot contact locked at [48,92]",
             "mirror_source_for_unarmed_symmetric_direction": mirrored,
         }
     meta = OUTPUT / "metadata"

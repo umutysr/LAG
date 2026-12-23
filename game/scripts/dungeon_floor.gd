@@ -187,6 +187,13 @@ func _bake_map_texture() -> void:
 
 func _build_floor_tile_layer() -> void:
 	if vault_plan != null:
+		# The legacy floor generator runs before the saved Vault plan is restored.
+		# Drop its room props and animated braziers so they cannot cover the Vault
+		# painter's biome tiles with oversized, unrelated floor art.
+		decorative_props.clear()
+		for flame: Node2D in stage05_flames:
+			if is_instance_valid(flame): flame.queue_free()
+		stage05_flames.clear()
 		if is_instance_valid(floor_tile_layer): floor_tile_layer.queue_free()
 		floor_tile_layer = null
 		if is_instance_valid(vault_skin_sprite): vault_skin_sprite.queue_free()

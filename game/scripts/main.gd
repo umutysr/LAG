@@ -1183,10 +1183,40 @@ func _show_skill_tree() -> void:
         row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         row.add_theme_constant_override("separation",6)
         list.add_child(row)
-        var label := _small_label("%s · %s  %d/%d" % [id,str(definition.get("name",{}).get("tr",id)),int(levels.get(id,1)),10 if floor_number>30 else 5],11,Color(0.82,0.83,0.77))
+        var art := TextureRect.new()
+        var art_path := "res://assets/abilities/icons/"+id+".svg"
+        if passive:
+            var family := str({"A":"archer","S":"assassin","M":"mage","W":"warrior"}.get(id.left(1),"warrior"))
+            art_path = "res://assets/ui/icons/stage05/archetype_"+family+".png"
+        if ResourceLoader.exists(art_path): art.texture = load(art_path)
+        art.custom_minimum_size = Vector2(40,40)
+        art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        row.add_child(art)
+        var info := VBoxContainer.new()
+        info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        row.add_child(info)
+        var cap := 10 if floor_number>30 else 5
+        var rank := int(levels.get(id,1))
+        var tint := Color("cead76") if passive else Color("98d1c9")
+        var label := _small_label("%s   %d/%d" % [str(definition.get("name",{}).get("tr",id)),rank,cap],14,tint)
         label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        row.add_child(label)
+        info.add_child(label)
+        var condition := GameState.ability_status(id,passive)
+        var note := "Pasif  ·  "+str(definition.get("archetype","")) if passive else "Aktif  ·  %d mana  ·  %d tur" % [int(definition.get("resource_cost",0)),int(definition.get("cooldown",0))]
+        if condition=="OWNED_BUT_EQUIPMENT_LOCKED": note+="  ·  Silah gerekli"
+        var hint := _small_label(note,11,Color("c2b8a7"))
+        hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        info.add_child(hint)
+        var track := HBoxContainer.new()
+        info.add_child(track)
+        for step in cap:
+            var mark := ColorRect.new()
+            mark.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            mark.custom_minimum_size.y = 4
+            mark.color = tint if step<rank else Color("34333a")
+            track.add_child(mark)
         var upgrade := _make_button("+",Vector2(38,34),15)
         upgrade.disabled = int(GameState.run_data.get("skill_points",0))<=0 or int(levels.get(id,1)) >= (10 if floor_number>30 else 5)
         upgrade.pressed.connect(_upgrade_skill.bind(id))
@@ -1388,7 +1418,12 @@ func _move_player_safely(movement: Vector2) -> void:
 func _is_player_position_walkable(world_position: Vector2) -> bool:
     return dungeon.is_world_position_walkable(dungeon.to_local(world_position))
 
+var bound_weapon_instance := "_"
 func _update_hero_animation() -> void:
+    var instance := str(GameState.run_data.get("equipment",{}).get("weapon",""))
+    if instance != bound_weapon_instance or (not instance.is_empty() and equipment_attachment.current.is_empty()):
+        equipment_attachment.apply_definition(_equipped_weapon_definition())
+        bound_weapon_instance = instance
     if hero_visual_state in [HeroVisualState.ATTACKING, HeroVisualState.CASTING, HeroVisualState.HIT_REACTION, HeroVisualState.DYING, HeroVisualState.DEAD]:
         equipment_attachment.apply_pose(hero_animation_controller.active_clip, hero_animation_controller.active_direction, hero_sprite.frame)
         return
@@ -1706,7 +1741,7 @@ func _request_manual_step(direction: Vector2) -> void:
     combat_controller.clear_target()
     var cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
     var next_cell := cell + Vector2i(roundi(direction.x), roundi(direction.y))
-    if dungeon.vault_plan != null and dungeon.vault_plan.doors.has(next_cell):
+    if dungeon.vault_plan != null and dungeon.vault_plan.doors.has(next_cell) and dungeon.vault_plan.blocked(next_cell):
         _submit_vault_door_interaction(next_cell)
         return
     var destination := dungeon.to_global(dungeon.cell_to_world_center(next_cell))

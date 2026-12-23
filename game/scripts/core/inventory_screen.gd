@@ -65,7 +65,7 @@ func _refresh_grid() -> void:
         for d: Dictionary in defs:
             if d.id==item.definition_id: def=d; break
         if def.is_empty() or (not filter_category.is_empty() and def.category!=filter_category): continue
-        var b:=Button.new(); b.custom_minimum_size=Vector2(68,76); b.text=str(def.get("name",{}).get("tr","Eşya")).substr(0,9); b.add_theme_font_size_override("font_size",8); b.add_theme_color_override("font_color",_rarity_color(str(def.rarity))); b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER; b.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP; b.add_theme_stylebox_override("normal",_style(Color(0.025,0.035,0.052,0.96),_rarity_color(str(def.rarity)),1)); b.add_theme_stylebox_override("hover",_style(Color(0.07,0.08,0.10,0.98),_rarity_color(str(def.rarity)),2))
+        var b:=Button.new(); b.custom_minimum_size=Vector2(68,76); b.text=str(def.get("name",{}).get("tr","Eşya")).substr(0,9); b.add_theme_font_size_override("font_size",8); b.add_theme_color_override("font_color",_rarity_color(str(def.rarity))); b.expand_icon=true; b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER; b.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP; b.add_theme_stylebox_override("normal",_style(Color(0.025,0.035,0.052,0.96),_rarity_color(str(def.rarity)),1)); b.add_theme_stylebox_override("hover",_style(Color(0.07,0.08,0.10,0.98),_rarity_color(str(def.rarity)),2))
         var icon_path:=str(def.get("icon_path", ""))
         if not icon_path.is_empty() and ResourceLoader.exists(icon_path): b.icon=load(icon_path)
         b.pressed.connect(_inspect.bind(item.instance_id)); grid.add_child(b)

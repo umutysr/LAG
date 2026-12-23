@@ -5,6 +5,7 @@ const U=Vector2i.UP
 const L=Vector2i.LEFT
 const R=Vector2i.RIGHT
 const D=Vector2i.DOWN
+var floor_tiles:=[]
 var stone:=[]
 var props:=[]
 var cache:={}
@@ -33,6 +34,17 @@ func _init():
 			else: props.append(cut)
 func decorate(a):
 	theme=1+(a.depth-1)%5
+	cache.clear()
+	shaded.clear()
+	floor_tiles.clear()
+	var sheet:Image=load("res://assets/vault/stone36.png").get_image()
+	if sheet.is_compressed(): sheet.decompress()
+	sheet.convert(Image.FORMAT_RGBA8)
+	for n in 6:
+		var slab:=sheet.get_region(Rect2i(160*n,160*a.biome,160,160))
+		slab.resize(T,T,Image.INTERPOLATE_LANCZOS)
+		slab.adjust_bcs(1.19,1.0,0.94)
+		floor_tiles.append(slab)
 	features.clear()
 	ground.clear()
 	crossing.clear()
@@ -84,6 +96,10 @@ func surface(p:Vector2i,wall:bool)->Image:
 	var k:=idx+(16 if wall else 0)
 	if cache.has(-k-1): return cache[-k-1]
 	var pic:Image=stone[idx].duplicate()
+	if not wall and not floor_tiles.is_empty():
+		pic=floor_tiles[idx%6].duplicate()
+		if idx>=6:pic.flip_x()
+		if idx>=12:pic.flip_y()
 	if wall:
 		pic.fill(Color("090c10"))
 		for row in 4:

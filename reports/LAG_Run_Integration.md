@@ -11,8 +11,8 @@ The integration covers 35 floors, six boss identities and attack patterns, story
 - `./test.sh`: passed under Godot 4.7.2, including deterministic generation, persistence, ability, combat, boss, reward, and exit-lock tests. Some headless processes print ObjectDB/resource cleanup warnings after successful test completion.
 - Android 17 `Pixel_10_Pro` AVD: final build launched; main menu, legacy save continuation, floor 1, pause/story archive, and gameplay were inspected from emulator screenshots. A gameplay recording was captured at 720×1600 and approximately 60 fps.
 - APK signature: verified with Android `apksigner` using v2 and v3. Certificate SHA-256: `746d89003ef81b87726855a6743b228d44dfb01ff73dfcf693a066ccc982a969`.
-- A 10-minute run on the build before the Android skill-tree layout correction completed at 600 seconds: PSS was 191.7–196.1 MB from 60–600 seconds, ending at 195.6 MB. That is not the final APK measurement. The final APK run has just started and should be reported only after its own 600-second sample completes.
+- The final APK was measured across 11 samples through the 600-second mark while the legacy save was open in gameplay. PSS was 198.0 MB at the 60-second sample and 195.56–195.59 MB at 120–600 seconds; PID and AVD stayed present. The initial 0-second sample was 112.3 MB during startup. The CSV is at `REVIEW/stage_05_2/lagrun_android_stability.csv`.
 
 ## Limits
 
-Android testing covers the starting floor and old-save compatibility. A sequential Android playthrough of all 35 floors and boss fights was not performed; the floor and boss matrix was verified by headless tests. The original emulator app data backup is at `/tmp/lagrun_android_preserve/app-data-before.tar` and must be restored after QA.
+Android testing covers the starting floor and old-save compatibility. A sequential Android playthrough of all 35 floors and boss fights was not performed; the floor and boss matrix was verified by headless tests. The original emulator app data was restored from `/tmp/lagrun_android_preserve/app-data-before.tar` and verified at floor 1, vault version 2, schema 3.

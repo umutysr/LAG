@@ -1,8 +1,9 @@
 extends RefCounted
 class_name LAGFloorManager
 
-const TOTAL_FLOORS := 30
-const ENEMY_COUNTS := [15,18,20,23,20,25,27,30,32,28,30,33,36,39,32,35,38,41,44,36,40,43,46,49,42,45,48,52,56,50]
+const TOTAL_FLOORS := 35
+const BOSS_TYPES := ["bell_warden", "root_eater", "last_preacher", "grave_king", "ash_merchant", "first_watchman"]
+const ENEMY_COUNTS := [15,18,20,23,20,25,27,30,32,28,30,33,36,39,32,35,38,41,44,36,40,43,46,49,42,45,48,52,56,50,52,54,56,58,60]
 
 static func floor_seed_for_run(run_seed: int, floor_number: int) -> int:
 	var rng := RandomNumberGenerator.new()
@@ -25,8 +26,10 @@ static func create_floor_state(floor_number: int, floor_seed: int, dungeon: LAGD
 	var start_cell := dungeon.world_to_cell(room_start)
 	var start := dungeon.cell_to_world_center(start_cell)
 	var stairs := dungeon.stairs_position
+	var exit_room_index: int = dungeon.vault_plan.exit_index if dungeon.vault_plan != null else -1
 	var eligible_rooms: Array[int] = []
 	for room_index in range(1, dungeon.rooms.size()):
+		if room_index == exit_room_index: continue
 		if dungeon.room_centers[room_index].distance_to(start) >= 8.0 * 32.0:
 			eligible_rooms.append(room_index)
 	_shuffle(eligible_rooms, rng)
@@ -69,21 +72,18 @@ static func create_floor_state(floor_number: int, floor_seed: int, dungeon: LAGD
 		})
 	var boss_record: Dictionary = {}
 	if is_boss_floor(floor_number):
-		var boss_position := stairs
-		if floor_number == 5 and dungeon.room_centers.size() > 2:
-			var arena_room := dungeon.room_index_at(stairs)
-			var arena_center := dungeon.room_centers[arena_room] if arena_room >= 0 else stairs
-			var arena_cell := dungeon.world_to_cell(arena_center) + Vector2i(0,-3)
-			if dungeon.is_world_position_walkable(dungeon.cell_to_world_center(arena_cell)):
-				boss_position = dungeon.cell_to_world_center(arena_cell)
+		var boss_position := dungeon.cell_to_world_center(dungeon.world_to_cell(stairs) + Vector2i.UP * 2)
+		if not dungeon.is_world_position_walkable(boss_position): boss_position = stairs - Vector2(0.0, float(dungeon.TILE) * 2.0)
+		var boss_index := posmod(int(floor_number / 5) - 1, BOSS_TYPES.size())
+		var boss_health := 540.0 + float(floor_number - 5) * 34.0
 		boss_record = {
 			"enemy_id": "F%02d_BOSS" % floor_number, "floor_number": floor_number,
-			"enemy_type": "bell_warden" if floor_number == 5 else "unimplemented_boss_%02d" % floor_number,
+			"enemy_type": BOSS_TYPES[boss_index], "boss_variant": boss_index,
 			"initial_position": _vector_data(boss_position), "current_position": _vector_data(boss_position),
-			"current_health": 540.0 if floor_number == 5 else 0.0, "maximum_health": 540.0 if floor_number == 5 else 0.0,
-			"is_alive": floor_number == 5,
+			"current_health": boss_health, "maximum_health": boss_health,
+			"is_alive": true,
 			"is_elite": false, "is_boss": true, "home_room_id": "F%02d_R%02d" % [floor_number, dungeon.room_index_at(stairs) + 1],
-			"patrol_route": [], "current_state": "DORMANT" if floor_number == 5 else "CONTENT_NOT_IMPLEMENTED",
+			"patrol_route": [], "current_state": "DORMANT",
 			"loot_generated": false, "reward_claimed": false
 		}
 	var uncollected_loot := _stage05_consumables(dungeon, floor_number, floor_seed)
@@ -99,16 +99,21 @@ static func create_floor_state(floor_number: int, floor_seed: int, dungeon: LAGD
 
 static func _stage05_consumables(dungeon: LAGDungeonFloor, floor_number: int, floor_seed: int) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if floor_number < 1 or floor_number > 5 or dungeon.rooms.size() < 3: return result
+	if floor_number < 1 or dungeon.rooms.size() < 3: return result
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("STAGE05_POTION:%d:%d" % [floor_seed, floor_number])
-	var room_index := rng.randi_range(1, dungeon.rooms.size() - 1)
+	var eligible_rooms: Array[int] = []
+	for index in range(1,dungeon.rooms.size()):
+		if dungeon.vault_plan != null and index == dungeon.vault_plan.exit_index: continue
+		eligible_rooms.append(index)
+	if eligible_rooms.is_empty(): return result
+	var room_index: int = eligible_rooms[rng.randi_range(0,eligible_rooms.size()-1)]
 	var room: Rect2i = dungeon.rooms[room_index]
 	var cells := [room.position + Vector2i(2, 2), room.position + Vector2i(room.size.x - 3, 2), room.position + Vector2i(2, room.size.y - 3), room.position + room.size - Vector2i(3, 3)]
 	for cell: Vector2i in cells:
 		if not dungeon.is_world_position_walkable(dungeon.cell_to_world_center(cell)) or dungeon.trap_cells.has(cell): continue
 		if dungeon.cell_to_world_center(cell).distance_to(dungeon.stairs_position) < 4.0 * dungeon.TILE: continue
-		result.append({"loot_id":"F%02d_POTION_01" % floor_number,"definition_id":"healing_potion","item_type":"consumable","position":_vector_data(dungeon.cell_to_world_center(cell)),"collected":false})
+		result.append({"loot_id":"F%02d_POTION_%02d" % [floor_number,cell.x+cell.y],"definition_id":"healing_potion","item_type":"consumable","position":_vector_data(dungeon.cell_to_world_center(cell)),"collected":false})
 		break
 	return result
 

@@ -9,6 +9,7 @@ const CELL := 24
 const STAGE05_THEME_FLOORS := 5
 const THEME_TILE_ROOT := "res://assets/environments/dungeon/stage05"
 const MAUSOLEUM_ART_ROOT := "res://assets/environments/dungeon/stage05_1/01_mausoleum"
+const VAULT_SKIN := preload("res://scripts/vault/skin.gd")
 var rng := RandomNumberGenerator.new()
 var floors: Dictionary = {}
 var rooms: Array[Rect2i] = []
@@ -27,15 +28,26 @@ var decorative_props: Array[Dictionary] = []
 var floor_tile_layer: TileMapLayer
 var stage05_flames: Array[Sprite2D] = []
 var stage05_animation_time := 0.0
+var vault_plan: RefCounted
+var vault_skin: RefCounted
+var vault_skin_sprite: Sprite2D
+var vault_skin_origin := Vector2i(-9999, -9999)
+var vault_skin_texture: ImageTexture
 
 func _init():
 	name = "GeneratedDungeonFloor"
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 func generate(seed: int = 1, bake_visuals: bool = true, legacy_layout: bool = false, target_floor: int = 1) -> void:
+	vault_plan = null
+	vault_skin = null
+	vault_skin_texture = null
+	vault_skin_origin = Vector2i(-9999, -9999)
+	if is_instance_valid(vault_skin_sprite): vault_skin_sprite.queue_free()
+	vault_skin_sprite = null
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	legacy_layout_generation = legacy_layout
-	floor_number = clampi(target_floor, 1, 30)
+	floor_number = clampi(target_floor, 1, 35)
 	seed_value = seed
 	rng.seed = seed
 	floors.clear()
@@ -174,6 +186,22 @@ func _bake_map_texture() -> void:
 	queue_redraw()
 
 func _build_floor_tile_layer() -> void:
+	if vault_plan != null:
+		if is_instance_valid(floor_tile_layer): floor_tile_layer.queue_free()
+		floor_tile_layer = null
+		if is_instance_valid(vault_skin_sprite): vault_skin_sprite.queue_free()
+		vault_skin = VAULT_SKIN.new()
+		vault_skin.decorate(vault_plan)
+		vault_skin_sprite = Sprite2D.new()
+		vault_skin_sprite.name = "VaultSkin"
+		vault_skin_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		vault_skin_sprite.centered = false
+		vault_skin_sprite.z_index = -2
+		vault_skin_sprite.scale = Vector2.ONE * float(TILE) / float(vault_skin.T)
+		add_child(vault_skin_sprite)
+		update_vault_view(vault_plan.start, false, true)
+		_build_navigation()
+		return
 	if is_instance_valid(floor_tile_layer):
 		floor_tile_layer.queue_free()
 	var tileset := TileSet.new()
@@ -309,11 +337,22 @@ func get_world_path(start: Vector2, destination: Vector2) -> PackedVector2Array:
 	if resolved_destination.x < 0.0: return PackedVector2Array()
 	var goal := world_to_cell(resolved_destination)
 	if start_cell == goal: return PackedVector2Array()
-	var ids := navigation.get_id_path(start_cell,goal)
+	var ids := _navigation_path_allowing_interactions(start_cell,goal)
 	if ids.is_empty(): return PackedVector2Array()
 	var path := PackedVector2Array()
 	for index in range(1, ids.size()): path.append(cell_to_world_center(ids[index]))
 	return path
+
+func _navigation_path_allowing_interactions(start_cell: Vector2i, goal: Vector2i) -> Array[Vector2i]:
+	if vault_plan == null: return navigation.get_id_path(start_cell,goal)
+	var closed_doors: Array[Vector2i] = []
+	for door_cell: Vector2i in vault_plan.doors:
+		if vault_plan.blocked(door_cell):
+			navigation.set_point_solid(door_cell,false)
+			closed_doors.append(door_cell)
+	var result := navigation.get_id_path(start_cell,goal)
+	for door_cell: Vector2i in closed_doors: navigation.set_point_solid(door_cell,true)
+	return result
 
 func world_to_cell(world_position: Vector2) -> Vector2i:
 	return Vector2i(floori(world_position.x / float(TILE)), floori(world_position.y / float(TILE)))
@@ -338,7 +377,7 @@ func resolve_walkable_destination(start: Vector2, destination: Vector2) -> Vecto
 	var target_cell := world_to_cell(destination)
 	if not _is_open(target_cell): return Vector2(-1.0, -1.0)
 	if not is_world_position_walkable(cell_to_world_center(target_cell)): return Vector2(-1.0, -1.0)
-	if start_cell != target_cell and navigation.get_id_path(start_cell, target_cell).is_empty(): return Vector2(-1.0, -1.0)
+	if start_cell != target_cell and _navigation_path_allowing_interactions(start_cell,target_cell).is_empty(): return Vector2(-1.0, -1.0)
 	return cell_to_world_center(target_cell)
 
 func _extract_tile(source: Image, atlas_cell: Vector2i, cell_size: float, output_size: int = TILE) -> Image:
@@ -375,6 +414,7 @@ func _corridor_offsets(width: int) -> Array[int]:
 	return offsets
 
 func _is_open(cell: Vector2i) -> bool:
+	if vault_plan != null: return not vault_plan.blocked(cell)
 	return floors.has(cell)
 
 func _process(delta: float) -> void:
@@ -405,7 +445,9 @@ func map_size_pixels() -> Vector2:
 	return Vector2(MAP_TILES * TILE)
 
 func _draw() -> void:
+	if vault_plan != null: return
 	_draw_connected_walls()
+	if vault_plan != null: _draw_vault_markers()
 	var visible_bounds := _visible_local_bounds().grow(TILE * 2)
 	for prop: Dictionary in decorative_props:
 		var texture := prop.get("texture") as Texture2D
@@ -425,7 +467,41 @@ func _draw() -> void:
 		draw_circle(Vector2(cell * TILE) + Vector2(16,16), 3.0, Color(0.74,0.95,0.96,alpha))
 	_draw_mausoleum_motes()
 
+func _draw_vault_markers() -> void:
+	var atlas := load("res://assets/environments/dungeon/vault/theme0.png") as Texture2D
+	if atlas == null: return
+	var visible_bounds := _visible_local_bounds().grow(TILE)
+	for door_cell: Vector2i in vault_plan.doors:
+		if not vault_plan.seen.has(door_cell): continue
+		var state: String = vault_plan.doors[door_cell]
+		if state == "hidden": continue
+		var rect := Rect2(Vector2(door_cell*TILE),Vector2(TILE,TILE))
+		if visible_bounds.intersects(rect): draw_texture_rect_region(atlas,rect,Rect2(Vector2(10 if state == "locked" else 9,0)*TILE,Vector2(TILE,TILE)))
+	var stair_rect := Rect2(Vector2(vault_plan.stairs*TILE),Vector2(TILE,TILE))
+	if visible_bounds.intersects(stair_rect): draw_texture_rect_region(atlas,stair_rect,Rect2(Vector2(11,0)*TILE,Vector2(TILE,TILE)))
+	if vault_plan.key != Vector2i.ZERO and bool(vault_plan.visible.get(vault_plan.key,false)) and not bool(get_meta("vault_key_taken",false)):
+		var key_rect := Rect2(Vector2(vault_plan.key*TILE),Vector2(TILE,TILE))
+		if visible_bounds.intersects(key_rect): draw_texture_rect_region(atlas,key_rect,Rect2(Vector2(12,0)*TILE,Vector2(TILE,TILE)))
+
+func update_vault_view(center: Vector2i, key_taken: bool, force: bool = false) -> void:
+	if vault_plan == null or vault_skin == null or not is_instance_valid(vault_skin_sprite): return
+	var span := Vector2i(13,25)
+	var origin := center - span / 2
+	if not force and origin == vault_skin_origin: return
+	vault_skin_origin = origin
+	var image: Image = vault_skin.render(vault_plan, origin, span, false, key_taken, FLOOR_IS_BOSS())
+	if vault_skin_texture == null:
+		vault_skin_texture = ImageTexture.create_from_image(image)
+		vault_skin_sprite.texture = vault_skin_texture
+	else:
+		vault_skin_texture.update(image)
+	vault_skin_sprite.position = Vector2(origin * TILE)
+
+func FLOOR_IS_BOSS() -> bool:
+	return floor_number % 5 == 0
+
 func _draw_connected_walls() -> void:
+	if vault_plan != null: return
 	if floor_number == 1:
 		_draw_mausoleum_pixel_walls()
 		return

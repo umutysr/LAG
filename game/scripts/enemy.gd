@@ -31,9 +31,14 @@ var skip_next_action := false
 var visual_height_tiles := 1.0
 var visual_height_pixels := 32.0
 var art_home_position := Vector2.ZERO
+var art_default_scale := Vector2.ONE
+var motion_elapsed := 0.0
+var motion_tween: Tween
 var boss_attack_kind := ""
 var boss_marked_cells: Array[Vector2i] = []
 var boss_turn_index := 0
+var boss_variant := 0
+const BOSS_NAMES := ["Çan Muhafızı", "Kök Yiyen", "Son Vaiz", "Mezarların Kralı", "Kül Taciri", "İlk Nöbetçi"]
 
 func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D, nearby: Callable) -> void:
 	record = enemy_record
@@ -51,6 +56,7 @@ func configure(enemy_record: Dictionary, world: LAGDungeonFloor, player: Node2D,
 		if saved_cell is Array and saved_cell.size() >= 2:
 			boss_marked_cells.append(Vector2i(int(saved_cell[0]),int(saved_cell[1])))
 	windup = 1.0 if telegraph_turns > 0 else 0.0
+	boss_variant = clampi(int(record.get("boss_variant", 0)),0,BOSS_NAMES.size()-1)
 	if bool(record.get("is_elite", false)): detection_range = 256.0
 
 func _ready() -> void:
@@ -61,7 +67,7 @@ func _ready() -> void:
 	if archetype == "wraith": path = "res://assets/enemies/chain_wraith.png"
 	if archetype == "crawler": path = "res://assets/enemies/bone_crawler.png"
 	if archetype == "cultist": path = "res://assets/enemies/lantern_cultist.png"
-	if archetype == "bell_warden": path = "res://assets/environments/dungeon/stage05/05_bell_warden/prop_01.png"
+	if _is_boss(): path = "res://assets/enemies/lag_run_bosses.png"
 	if archetype == "crawler":
 		speed = 72.0; damage = 7.0; attack_range = 34.0
 	elif archetype == "guard":
@@ -72,13 +78,20 @@ func _ready() -> void:
 		speed = 26.0; damage = 7.0; attack_range = 142.0
 	else:
 		speed = 63.0; damage = 8.0
-	if archetype == "bell_warden":
-		speed = 0.0; damage = 28.0; attack_range = 150.0; defense = 5.0
-	art.texture = load(path) as Texture2D
+	if _is_boss():
+		speed = 0.0; damage = 25.0 + float(boss_variant) * 1.5; attack_range = 180.0; defense = 5.0 + float(boss_variant) * 0.8
+	if _is_boss():
+		var atlas := AtlasTexture.new()
+		atlas.atlas = load(path) as Texture2D
+		atlas.region = Rect2(Vector2(boss_variant % 3,boss_variant / 3) * 512.0,Vector2.ONE * 512.0)
+		art.texture = atlas
+	else:
+		art.texture = load(path) as Texture2D
 	visual_height_tiles = _visual_height_for_record()
 	visual_height_pixels = float(dungeon.TILE) * visual_height_tiles
 	var art_scale := visual_height_pixels / maxf(1.0, float(art.texture.get_height()))
 	art.scale = Vector2.ONE * art_scale
+	art_default_scale = art.scale
 	art.centered = false
 	art_home_position = Vector2(-float(art.texture.get_width()) * art_scale * 0.5, -float(art.texture.get_height()) * art_scale)
 	art.position = art_home_position
@@ -86,6 +99,12 @@ func _ready() -> void:
 	add_child(art)
 	z_index = 0
 	_sync_record()
+
+func _is_boss() -> bool:
+	return bool(record.get("is_boss", false)) or archetype == "bell_warden"
+
+func boss_name() -> String:
+	return BOSS_NAMES[boss_variant]
 
 func _visual_height_for_record() -> float:
 	if bool(record.get("is_boss", false)): return 2.5
@@ -105,6 +124,10 @@ func _process(delta: float) -> void:
 	# Only animate visual states that are visible. Logical AI remains turn-driven.
 	if selected_for_player or telegraph_turns > 0:
 		target_pulse += delta
+		motion_elapsed += delta
+		if telegraph_turns > 0 and not _is_boss():
+			var bob := float(_motion_profile().get("bob",1.0))
+			art.position.y = art_home_position.y + sin(motion_elapsed*5.0)*bob
 		queue_redraw()
 	if hit_flash > 0.0:
 		hit_flash = maxf(0.0, hit_flash - delta)
@@ -120,7 +143,7 @@ func perform_turn_action() -> Variant:
 	var distance := global_position.distance_to(target.global_position)
 	var has_sight := distance <= detection_range and dungeon.has_line_of_sight(dungeon.to_local(global_position), dungeon.to_local(target.global_position))
 	if telegraph_turns > 0:
-		if archetype == "bell_warden":
+		if _is_boss():
 			_resolve_boss_attack()
 			return null
 		telegraph_turns = 0
@@ -142,13 +165,14 @@ func perform_turn_action() -> Variant:
 		state = State.IDLE
 		return null
 	last_seen_target_position = target.global_position
-	if archetype == "bell_warden" and distance <= attack_range:
+	if _is_boss() and distance <= attack_range:
 		_begin_boss_telegraph()
 		return null
 	if distance <= attack_range + 12.0:
 		state = State.ATTACK
 		telegraph_turns = 1
 		windup = 1.0
+		_animate_attack_prep()
 		set_process(true)
 		queue_redraw()
 		_sync_record()
@@ -173,36 +197,46 @@ func perform_turn_action() -> Variant:
 	_sync_record()
 	art.position = art_home_position + previous_position - destination
 	var tween := create_tween()
-	tween.tween_property(art, "position", art_home_position, 0.10).set_trans(Tween.TRANS_SINE)
+	var motion := _motion_profile()
+	tween.tween_property(art,"scale",art_default_scale*Vector2(float(motion.get("move_squash",1.0)),float(motion.get("move_stretch",1.0))),0.045)
+	tween.parallel().tween_property(art,"rotation",float(motion.get("move_rotation",0.0)),0.045)
+	tween.tween_property(art,"position",art_home_position,0.09).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(art,"scale",art_default_scale,0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(art,"rotation",0.0,0.09)
 	return tween.finished
 
 func _begin_boss_telegraph() -> void:
 	boss_turn_index += 1
 	var health_ratio := health / maxf(1.0,float(record.get("maximum_health",540.0)))
-	if health_ratio <= 0.5 and boss_turn_index % 3 == 0:
-		boss_attack_kind = "resonance"
-	elif boss_turn_index % 2 == 0:
-		boss_attack_kind = "chain"
-	else:
-		boss_attack_kind = "hammer"
+	var pattern := posmod(boss_variant + boss_turn_index - 1,6)
+	if health_ratio <= 0.5 and boss_turn_index % 3 == 0: pattern = posmod(boss_variant + 3,6)
+	boss_attack_kind = ["hammer","root_bloom","sermon_fan","grave_cross","ash_tide","first_watch"][pattern]
 	boss_marked_cells.clear()
 	var boss_cell := dungeon.world_to_cell(dungeon.to_local(global_position))
 	var player_cell := dungeon.world_to_cell(dungeon.to_local(target.global_position))
 	var step := Vector2i(signi(player_cell.x-boss_cell.x),signi(player_cell.y-boss_cell.y))
-	match boss_attack_kind:
-		"hammer":
-			for distance_tiles in range(1,4): boss_marked_cells.append(boss_cell+step*distance_tiles)
-		"chain":
-			for y in range(-2,3):
-				for x in range(-2,3):
-					if maxi(absi(x),absi(y)) == 2: boss_marked_cells.append(boss_cell+Vector2i(x,y))
-		"resonance":
-			for y in range(-4,5):
-				for x in range(-4,5):
-					if (absi(x)+absi(y)) % 2 == 0 and maxi(absi(x),absi(y)) <= 4: boss_marked_cells.append(boss_cell+Vector2i(x,y))
+	for y in range(-6,7):
+		for x in range(-6,7):
+			var offset := Vector2i(x,y)
+			var radius := maxi(absi(x),absi(y))
+			var marked := false
+			match pattern:
+				0: marked = offset == Vector2i.ZERO or (radius <= 3 and (x == 0 or y == 0))
+				1: marked = radius == 1 or (radius == 3 and (absi(x) == 3 or absi(y) == 3))
+				2:
+					var forward: int = offset.x * step.x + offset.y * step.y
+					var side := absi(offset.x * step.y - offset.y * step.x)
+					marked = forward >= 1 and forward <= 5 and side <= int(forward / 2)
+				3: marked = radius == 0 or radius <= 4 and (x == 0 or y == 0 or absi(x) == absi(y))
+				4: marked = absi(x) + absi(y) <= 4 and (x+y+boss_turn_index) % 2 == 0
+				5: marked = (x == 0 or y == 0) and radius <= 5 or radius == 2 and (absi(x) == 2 or absi(y) == 2)
+			if marked:
+				var cell := boss_cell + offset
+				if dungeon.floors.has(cell): boss_marked_cells.append(cell)
 	telegraph_turns = 1
 	windup = 1.0
 	state = State.ATTACK
+	_animate_attack_prep()
 	set_process(true)
 	queue_redraw()
 	_sync_record()
@@ -210,8 +244,11 @@ func _begin_boss_telegraph() -> void:
 func _resolve_boss_attack() -> void:
 	var player_cell := dungeon.world_to_cell(dungeon.to_local(target.global_position))
 	if boss_marked_cells.has(player_cell):
-		var amount := damage if boss_attack_kind == "hammer" else (22.0 if boss_attack_kind == "chain" else 25.0)
+		var amount := damage + float(boss_variant * 2)
+		_animate_attack_contact()
 		target.take_damage(amount,target.global_position.direction_to(global_position))
+	else:
+		_animate_attack_recovery()
 	telegraph_turns = 0
 	windup = 0.0
 	boss_attack_kind = ""
@@ -228,16 +265,66 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO) -> void:
 	if is_instance_valid(art) and knockback.length_squared() > 0.01:
 		var home := art.position
 		var reaction := create_tween()
-		reaction.tween_property(art, "position", home + knockback * 0.45, 0.045)
-		reaction.tween_property(art, "position", home, 0.075)
+		var motion := _motion_profile()
+		reaction.tween_property(art,"position",home+knockback*float(motion.get("hit_push",0.45)),0.045)
+		reaction.parallel().tween_property(art,"scale",art_default_scale*Vector2(1.13,0.88),0.045)
+		reaction.tween_property(art,"position",home,0.075)
+		reaction.parallel().tween_property(art,"scale",art_default_scale,0.075)
 	_sync_record()
 	if health <= 0.0:
 		dead = true
 		state = State.DEAD
+		_spawn_death_burst()
 		_sync_record(true)
 		defeated.emit(self)
 		queue_free()
 	queue_redraw()
+
+func _motion_profile() -> Dictionary:
+	match archetype:
+		"rat": return {"bob":1.5,"move_squash":1.18,"move_stretch":0.84,"move_rotation":0.08,"hit_push":0.68,"wind_scale":Vector2(0.78,1.18),"wind_offset":Vector2(-3,-5),"contact_scale":Vector2(1.25,0.75),"contact_offset":Vector2(9,0),"death_color":Color("b88b56")}
+		"guard": return {"bob":0.45,"move_squash":0.93,"move_stretch":1.07,"move_rotation":-0.03,"hit_push":0.34,"wind_scale":Vector2(1.16,0.88),"wind_offset":Vector2(-5,0),"contact_scale":Vector2(0.84,1.17),"contact_offset":Vector2(12,-2),"death_color":Color("9b8270")}
+		"wraith": return {"bob":2.5,"move_squash":1.04,"move_stretch":1.12,"move_rotation":-0.12,"hit_push":0.82,"wind_scale":Vector2(0.86,1.2),"wind_offset":Vector2(0,-8),"contact_scale":Vector2(1.18,0.88),"contact_offset":Vector2(7,-3),"death_color":Color("82c9cf")}
+		"crawler": return {"bob":0.35,"move_squash":1.28,"move_stretch":0.74,"move_rotation":0.14,"hit_push":0.58,"wind_scale":Vector2(1.22,0.76),"wind_offset":Vector2(-4,4),"contact_scale":Vector2(1.36,0.7),"contact_offset":Vector2(10,4),"death_color":Color("b9b19a")}
+		"cultist": return {"bob":1.2,"move_squash":0.92,"move_stretch":1.08,"move_rotation":0.06,"hit_push":0.5,"wind_scale":Vector2(0.9,1.14),"wind_offset":Vector2(-2,-9),"contact_scale":Vector2(1.12,0.9),"contact_offset":Vector2(8,-7),"death_color":Color("d6a352")}
+		_: return {"bob":0.8,"move_squash":1.0,"move_stretch":1.0,"move_rotation":0.0,"hit_push":0.45,"wind_scale":Vector2(0.86,1.2),"wind_offset":Vector2(0,-8),"contact_scale":Vector2(1.2,0.84),"contact_offset":Vector2(8,0),"death_color":Color("d2a46b")}
+
+func _animate_attack_prep() -> void:
+	if not is_instance_valid(art): return
+	var motion := _motion_profile()
+	if _is_boss():
+		var tilt: float = [-0.04,0.05,-0.07,0.03,0.08,-0.05][boss_variant]
+		motion["wind_scale"] = Vector2(1.0+float(boss_variant%3)*0.08,1.15-float(boss_variant%3)*0.06)
+		motion["wind_offset"] = Vector2(tilt*40.0,-8.0-float(boss_variant%2)*4.0)
+	var tween := create_tween()
+	tween.tween_property(art,"scale",art_default_scale*motion.wind_scale,0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(art,"position",art_home_position+motion.wind_offset,0.14)
+	tween.parallel().tween_property(art,"rotation",float(motion.get("move_rotation",0.0)),0.14)
+
+func _animate_attack_contact() -> void:
+	if not is_instance_valid(art): return
+	var motion := _motion_profile()
+	var tween := create_tween()
+	tween.tween_property(art,"position",art_home_position+motion.contact_offset,0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(art,"scale",art_default_scale*motion.contact_scale,0.07)
+	tween.tween_property(art,"position",art_home_position,0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(art,"scale",art_default_scale,0.12)
+	tween.parallel().tween_property(art,"rotation",0.0,0.12)
+
+func _animate_attack_recovery() -> void:
+	if not is_instance_valid(art): return
+	var tween := create_tween()
+	tween.tween_property(art,"position",art_home_position,0.09)
+	tween.parallel().tween_property(art,"scale",art_default_scale,0.09)
+	tween.parallel().tween_property(art,"rotation",0.0,0.09)
+
+func _spawn_death_burst() -> void:
+	var burst := Node2D.new()
+	burst.position = global_position
+	burst.set_script(preload("res://scripts/enemy_death_fx.gd"))
+	burst.color = _motion_profile().get("death_color",Color.WHITE)
+	burst.variant = boss_variant if _is_boss() else (0 if archetype=="rat" else 1 if archetype=="guard" else 2 if archetype=="wraith" else 3 if archetype=="crawler" else 4)
+	get_parent().add_child(burst)
 
 func set_targeted(value: bool) -> void:
 	selected_for_player = value
@@ -251,7 +338,7 @@ func _sync_record(is_dead: bool = false) -> void:
 	record["is_alive"] = not is_dead
 	record["current_state"] = _state_name()
 	record["telegraph_turns"] = telegraph_turns
-	if archetype == "bell_warden":
+	if _is_boss():
 		record["boss_attack_kind"] = boss_attack_kind
 		record["boss_marked_cells"] = boss_marked_cells.map(func(cell: Vector2i): return [cell.x,cell.y])
 
@@ -277,7 +364,7 @@ func _draw() -> void:
 	if windup > 0.0:
 		var ratio := 0.78
 		draw_arc(Vector2(0,-visual_height_pixels - 10.0), maxf(13.0, visual_height_pixels * 0.4), -PI*0.85, -PI*0.15, 24, Color(1.0,0.25+ratio*0.4,0.18,0.85), 3.0, true)
-	if archetype == "bell_warden" and telegraph_turns > 0:
+	if _is_boss() and telegraph_turns > 0:
 		var telegraph_color := Color(1.0,0.32,0.12,0.58) if boss_attack_kind != "resonance" else Color(0.32,0.92,0.92,0.58)
 		for cell in boss_marked_cells:
 			var center := dungeon.to_global(dungeon.cell_to_world_center(cell)) - global_position

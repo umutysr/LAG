@@ -14,9 +14,17 @@ func run() -> void:
 	await process_frame
 	game._start_run(43043)
 	var state: Node = root.get_node("GameState")
-	for enemy in game.enemy_nodes:
-		if is_instance_valid(enemy): enemy.queue_free()
-	game.enemy_nodes.clear()
+	var ability_target: DungeonEnemy = game.enemy_nodes[0]
+	for enemy in game.enemy_nodes.duplicate():
+		if enemy != ability_target and is_instance_valid(enemy):
+			enemy.queue_free()
+			game.enemy_nodes.erase(enemy)
+	ability_target.visible = true
+	ability_target.detection_range = 0.0
+	ability_target.global_position = game.player.global_position + Vector2(float(game.dungeon.TILE),0.0)
+	ability_target.health = 1000000.0
+	ability_target.record["current_health"] = ability_target.health
+	ability_target.record["maximum_health"] = ability_target.health
 	var active_ids: Array[String] = []
 	var passive_ids: Array[String] = []
 	for id: Variant in game.ability_animation_profiles.keys():
@@ -30,6 +38,9 @@ func run() -> void:
 	for ability_id: String in active_ids:
 		var active_def := EquipmentRules.get_ability(ability_id, "active")
 		for level in range(1, 6):
+			ability_target.health = 1000000.0
+			ability_target.record["current_health"] = ability_target.health
+			ability_target.record["maximum_health"] = ability_target.health
 			state.run_data["ability_levels"][ability_id] = level
 			if not _prepare_equipment(state, active_def, "active_test_%s" % ability_id):
 				_fail("No test equipment matches active " + ability_id); return

@@ -21,9 +21,12 @@ func apply_definition(definition: Dictionary) -> void:
 		visual.hide()
 		return
 	visual.texture = load(texture_path) as Texture2D
+	visual.scale = Vector2.ONE * 0.56
 	visual.visible = visual.texture != null
 
 func apply_pose(clip: String, direction: String, frame_index: int) -> void:
 	var anchors := LAGHeroVisualProfile.attachments_for(direction)
 	visual.position = anchors.get(attachment_name, LAGHeroVisualProfile.RIGHT_HAND_ANCHOR)
 	visual.z_index = 2 if attachment_name in ["RightHand", "LeftHand"] else -1
+	var direction_vector: Vector2 = {"n":Vector2.UP,"ne":Vector2(1,-1).normalized(),"e":Vector2.RIGHT,"se":Vector2(1,1).normalized(),"s":Vector2.DOWN,"sw":Vector2(-1,1).normalized(),"w":Vector2.LEFT,"nw":Vector2(-1,-1).normalized()}.get(direction,Vector2.DOWN)
+	visual.rotation = direction_vector.angle() + PI*0.5

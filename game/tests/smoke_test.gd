@@ -12,6 +12,7 @@ func run() -> void:
     root.add_child(game)
     await process_frame
     game._start_run(12121)
+    await process_frame
     if not _check(game.running and game.enemy_nodes.size() == 15, "Run or first-floor population failed"): return
     for direction in ["n", "ne", "e", "se", "s", "sw", "w", "nw"]:
         if not _check(game.hero_sprite.sprite_frames.has_animation(game._locomotion_animation(direction)), "Missing eight-way locomotion: " + direction): return

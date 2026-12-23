@@ -12,28 +12,56 @@ func run() -> void:
     root.add_child(game)
     await process_frame
     game._start_run(55331)
+    await process_frame
+    game.floor_state["vault_key_taken"] = true
+    game.dungeon.set_meta("vault_key_taken", true)
     if not _check(not ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch", true), "Touch emulation can duplicate clicks"): return
     if not _check(_find_script_node(game.hud, "LAGJoystick") == null, "Joystick exists"): return
     for enemy in game.enemy_nodes: enemy.queue_free()
     game.enemy_nodes.clear()
     var start: Vector2 = game.player.global_position
-    var target := start + Vector2(96.0, 0.0)
-    if not _check(game.dungeon.is_world_position_walkable(target), "Tap destination must be walkable"): return
+    var target := Vector2.ZERO
+    var expected_route := PackedVector2Array()
+    var start_cell: Vector2i = game.dungeon.world_to_cell(game.dungeon.to_local(start))
+    for radius in range(2,8):
+        for y in range(-radius,radius+1):
+            for x in range(-radius,radius+1):
+                var candidate: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(start_cell + Vector2i(x,y)))
+                if not game.dungeon.is_world_position_walkable(game.dungeon.to_local(candidate)): continue
+                var route: PackedVector2Array = game.navigation.calculate_path(candidate)
+                if route.size() >= 2 and route.size() <= 4:
+                    target = candidate
+                    expected_route = route
+                    break
+            if target != Vector2.ZERO: break
+        if target != Vector2.ZERO: break
+    if not _check(target != Vector2.ZERO, "Could not find a short walkable tap destination"): return
+    var expected_action_count := expected_route.size()
+    if game.dungeon.vault_plan != null:
+        for waypoint: Vector2 in expected_route:
+            var door_cell: Vector2i = game.dungeon.world_to_cell(game.dungeon.to_local(waypoint))
+            if game.dungeon.vault_plan.doors.has(door_cell): expected_action_count += 1
     var before_actions: int = game.turn_manager.action_number
-    var expected_route: PackedVector2Array = game.navigation.calculate_path(target)
     _send_touch(game, target)
     if not _check(game.navigation.active, "Tap did not create a route"): return
     if not await _wait_for_arrival(game, 240): return
     if not _check(game.player.global_position.distance_to(target) < 24.0, "Tap movement failed to arrive at its grid destination"): return
     var steps: int = game.turn_manager.action_number - before_actions
-    if not _check(steps == expected_route.size(), "Movement did not resolve as separate tile actions: %d actions for %d waypoints" % [steps, expected_route.size()]): return
-    var far_route: PackedVector2Array = game.navigation.calculate_path(game.dungeon.to_global(game.dungeon.room_centers[13]))
+    if not _check(steps == expected_action_count, "Movement did not resolve as tile and door actions: %d actions for %d expected" % [steps, expected_action_count]): return
+    var far_route := PackedVector2Array()
+    for room_center: Vector2 in game.dungeon.room_centers:
+        var candidate_route: PackedVector2Array = game.navigation.calculate_path(game.dungeon.to_global(room_center))
+        if candidate_route.size() > far_route.size(): far_route = candidate_route
     if not _check(far_route.size() > 10, "Could not find a route longer than ten tiles"): return
     var ten_step_target: Vector2 = far_route[9]
+    var ten_step_action_count := 10
+    for waypoint_index in range(10):
+        var route_cell: Vector2i = game.dungeon.world_to_cell(game.dungeon.to_local(far_route[waypoint_index]))
+        if game.dungeon.vault_plan.doors.has(route_cell): ten_step_action_count += 1
     before_actions = game.turn_manager.action_number
     _send_touch(game, ten_step_target)
     if not await _wait_for_arrival(game, 1200): return
-    if not _check(game.turn_manager.action_number - before_actions == 10, "Ten waypoints did not cost ten movement actions"): return
+    if not _check(game.turn_manager.action_number - before_actions == ten_step_action_count, "Ten waypoints and any doors did not cost the expected actions"): return
     if not _check(game.hero_sprite.animation.begins_with("idle_") and game.hero_sprite.is_playing(), "Hero did not idle after arrival"): return
     var action_before_ui: int = game.turn_manager.action_number
     var inventory_button := _find_node(game.hud, "Action_inventory") as Button

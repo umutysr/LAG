@@ -40,10 +40,13 @@ static func starting_pair_for_seed(seed_value: int, active_catalog: Array, passi
     return [str(active_catalog[first_index].get("id", "")), str(active_catalog[second_index].get("id", "")), str(passive_catalog[passive_index].get("id", ""))]
 
 func begin_new_run(seed_value: int = -1) -> Dictionary:
+    var previous_seed := int(run_data.get("seed", 0))
     var rng := RandomNumberGenerator.new()
     if seed_value < 0:
         rng.randomize()
         seed_value = rng.randi_range(1, 2147483647)
+        while seed_value == previous_seed:
+            seed_value = rng.randi_range(1, 2147483647)
         rng.seed = seed_value
     else:
         rng.seed = seed_value
@@ -52,7 +55,7 @@ func begin_new_run(seed_value: int = -1) -> Dictionary:
     var passive_id := pair[2]
     var ability_levels: Dictionary = {passive_id: 1}
     for active_id: String in active_ids: ability_levels[active_id] = 1
-    run_data = {"schema_version": SCHEMA_VERSION, "seed": rng.seed, "rng_stream_seeds": {"map": hash("MAP:%d" % rng.seed), "population": hash("POP:%d" % rng.seed), "loot": hash("LOOT:%d" % rng.seed), "abilities": hash("ABILITY:%d" % rng.seed)}, "active_abilities": active_ids.duplicate(), "passive_abilities": [passive_id], "active_slots": active_ids.duplicate(), "passive_slots": [passive_id, "", "", "", ""], "ability_levels": ability_levels, "equipment": {"weapon": "", "helmet": "", "armor": "", "boots": "", "accessory": ""}, "inventory": [], "consumables": {"healing_potion": 0}, "claimed_loot_ids": [], "gold": 0, "souls": 0, "floor": 1, "floor_seed": 0, "floor_states": {}, "kills": 0, "turn_in_progress": false, "turn_effects": {}, "ability_cooldowns_turns": {}, "dash_cooldown_turns": 0, "turn_state": {"logical_time":0,"player_energy":100.0,"player_speed":100.0,"actor_energy":{},"actor_speeds":{},"action_number":0,"state":0}, "player": {"health": 100.0, "mana": 100.0, "position": [0.0,0.0]}}
+    run_data = {"schema_version": SCHEMA_VERSION, "seed": rng.seed, "vault_version": 3, "story_archive": [], "level": 1, "experience": 0, "skill_points": 0, "rng_stream_seeds": {"map": hash("MAP:%d" % rng.seed), "population": hash("POP:%d" % rng.seed), "loot": hash("LOOT:%d" % rng.seed), "abilities": hash("ABILITY:%d" % rng.seed)}, "active_abilities": active_ids.duplicate(), "passive_abilities": [passive_id], "active_slots": active_ids.duplicate(), "passive_slots": [passive_id, "", "", "", ""], "ability_levels": ability_levels, "equipment": {"weapon": "", "helmet": "", "armor": "", "boots": "", "accessory": ""}, "inventory": [], "consumables": {"healing_potion": 0}, "claimed_loot_ids": [], "gold": 0, "souls": 0, "floor": 1, "floor_seed": 0, "floor_states": {}, "kills": 0, "turn_in_progress": false, "turn_effects": {}, "ability_cooldowns_turns": {}, "dash_cooldown_turns": 0, "turn_state": {"logical_time":0,"player_energy":100.0,"player_speed":100.0,"actor_energy":{},"actor_speeds":{},"action_number":0,"state":0}, "player": {"health": 100.0, "mana": 100.0, "position": [0.0,0.0]}}
     save_run()
     return run_data
 
@@ -283,6 +286,9 @@ func _migrate_run_data() -> void:
         run_data["seed"] = run_seed
         run_data["rng_stream_seeds"] = {"map": hash("MAP:%d" % run_seed), "population": hash("POP:%d" % run_seed), "loot": hash("LOOT:%d" % run_seed), "abilities": hash("ABILITY:%d" % run_seed)}
     run_data["schema_version"] = SCHEMA_VERSION
+    if not run_data.has("level"): run_data["level"] = 1
+    if not run_data.has("experience"): run_data["experience"] = 0
+    if not run_data.has("skill_points"): run_data["skill_points"] = 0
     if not run_data.has("consumables"): run_data["consumables"] = {"healing_potion": 0}
     if not run_data.has("claimed_loot_ids"): run_data["claimed_loot_ids"] = []
     save_run()

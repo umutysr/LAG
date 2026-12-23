@@ -22,6 +22,10 @@ const EQUIPMENT_ATTACHMENT := preload("res://scripts/core/equipment_attachment.g
 const ABILITY_PROFILES_PATH := "res://resources/catalogs/ability_animation_profiles.json"
 const FLOOR_SCRIPT := preload("res://scripts/dungeon_floor.gd")
 const FLOOR_MANAGER := preload("res://scripts/core/floor_manager.gd")
+const Plan := preload("res://scripts/vault/layout.gd")
+const Bridge := preload("res://scripts/vault/bridge.gd")
+const DESCENT_STORIES_PATH := "res://resources/story/descent_stories.json"
+const SUPPORT_ABILITY_EFFECTS := {"A06":"veil","A08":"focus","A10":"storm","W03":"rage","W05":"guard","W07":"roar","W09":"wall","S03":"veil","S05":"clone","S06":"smoke","M06":"shell","M10":"time"}
 const COMBAT_SCRIPT := preload("res://scripts/core/combat_controller.gd")
 const TARGET_SELECTOR := preload("res://scripts/core/target_selector.gd")
 const WEAPON_PROFILE := preload("res://scripts/core/weapon_profile.gd")
@@ -87,6 +91,7 @@ var _menu_transition_locked := false
 var _transition_canvas: CanvasLayer
 var health_bar: ProgressBar
 var mana_bar: ProgressBar
+var experience_bar: ProgressBar
 var floor_label: Label
 var status_label: Label
 var hero_name_label: Label
@@ -112,6 +117,7 @@ var ability_cooldowns: Dictionary = {}
 var running := false
 var paused := false
 var game_over := false
+var completed_story_archive: Array = []
 var old_y := 0.0
 var ability_animation_profiles: Dictionary = {}
 var ability_animation_id := ""
@@ -484,12 +490,16 @@ func _build_hud() -> void:
     bars.custom_minimum_size.x = 164.0
     bars.size_flags_horizontal = Control.SIZE_FILL
     bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    hero_name_label = _small_label("%s  ·  SEV. 1" % str(GameState.run_data.get("character_name","YOLCU")).to_upper(),12,Color(0.81,0.86,0.85))
+    hero_name_label = _small_label("%s  ·  SEV. %d" % [str(GameState.run_data.get("character_name","YOLCU")).to_upper(),int(GameState.run_data.get("level",1))],12,Color(0.81,0.86,0.85))
     bars.add_child(hero_name_label)
     health_bar = _make_bar(Color(0.76,0.23,0.27))
     mana_bar = _make_bar(Color(0.22,0.72,0.81))
     bars.add_child(health_bar)
     bars.add_child(mana_bar)
+    experience_bar = _make_bar(Color(0.75,0.59,0.29))
+    experience_bar.custom_minimum_size.y = 6.0
+    experience_bar.max_value = 100.0
+    bars.add_child(experience_bar)
     row.add_child(bars)
     var top_spacer := Control.new()
     top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1131,9 +1141,128 @@ func _show_pause() -> void:
     var resume := _make_button("DEVAM ET", Vector2(260,52), 15)
     resume.pressed.connect(_toggle_pause)
     col.add_child(resume)
+    var skills := _make_button("YETENEKLER  ·  PUAN %d" % int(GameState.run_data.get("skill_points",0)), Vector2(260,44), 13)
+    skills.pressed.connect(_show_skill_tree)
+    col.add_child(skills)
+    var memories := _make_button("ANILAR", Vector2(260,46), 14)
+    memories.pressed.connect(_show_story_archive)
+    col.add_child(memories)
     var exit := _make_button("ANA MENÜ", Vector2(260,48), 14)
     exit.pressed.connect(_return_to_menu)
     col.add_child(exit)
+
+func _show_skill_tree() -> void:
+    _clear_modal()
+    menu_layer = _modal_base()
+    var box := _modal_box(Vector2(360,minf(room_size.y-40.0,560.0)),Vector2((room_size.x-360.0)*0.5,20.0))
+    menu_layer.add_child(box)
+    var col := VBoxContainer.new()
+    col.add_theme_constant_override("separation",8)
+    col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    box.add_child(col)
+    col.add_child(_small_label("YETENEK AĞACI",22,Color(0.68,0.86,0.86)))
+    col.add_child(_small_label("Kalan puan: %d" % int(GameState.run_data.get("skill_points",0)),13,Color(0.86,0.74,0.51)))
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    col.add_child(scroll)
+    var list := VBoxContainer.new()
+    list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    list.add_theme_constant_override("separation",5)
+    scroll.add_child(list)
+    var levels: Dictionary = GameState.run_data.get("ability_levels",{})
+    var ids: Array = levels.keys()
+    ids.sort()
+    for value: Variant in ids:
+        var id := str(value)
+        var passive := id.length()>3
+        var definition := EquipmentRules.get_ability(id,"passive" if passive else "active")
+        var row := HBoxContainer.new()
+        row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        row.add_theme_constant_override("separation",6)
+        list.add_child(row)
+        var label := _small_label("%s · %s  %d/%d" % [id,str(definition.get("name",{}).get("tr",id)),int(levels.get(id,1)),10 if floor_number>30 else 5],11,Color(0.82,0.83,0.77))
+        label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        row.add_child(label)
+        var upgrade := _make_button("+",Vector2(38,34),15)
+        upgrade.disabled = int(GameState.run_data.get("skill_points",0))<=0 or int(levels.get(id,1)) >= (10 if floor_number>30 else 5)
+        upgrade.pressed.connect(_upgrade_skill.bind(id))
+        row.add_child(upgrade)
+    var back := _make_button("GERİ",Vector2(260,42),13)
+    back.pressed.connect(_show_pause)
+    col.add_child(back)
+
+func _upgrade_skill(id: String) -> void:
+    var levels: Dictionary = GameState.run_data.get("ability_levels",{})
+    var current := int(levels.get(id,0))
+    var cap := 10 if floor_number>30 else 5
+    if current<=0 or current>=cap or int(GameState.run_data.get("skill_points",0))<=0: return
+    levels[id]=current+1
+    GameState.run_data["ability_levels"]=levels
+    GameState.run_data["skill_points"]=int(GameState.run_data.get("skill_points",0))-1
+    GameState.save_run()
+    _refresh_level_label()
+    _show_skill_tree()
+
+func _record_floor_story(depth: int) -> void:
+    if not GameState.run_data.has("story_archive"): GameState.run_data["story_archive"] = []
+    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DESCENT_STORIES_PATH))
+    if not (parsed is Dictionary): return
+    var story: Dictionary = parsed.get(str(depth), {})
+    if story.is_empty(): return
+    var archive: Array = GameState.run_data.get("story_archive", [])
+    for entry: Variant in archive:
+        if entry is Dictionary and int(entry.get("floor", 0)) == depth: return
+    archive.append({"floor":depth,"title":str(story.get("title", "")),"text":str(story.get("text", ""))})
+    GameState.run_data["story_archive"] = archive
+
+func _show_story_archive() -> void:
+    _clear_modal()
+    menu_layer = _modal_base()
+    var box := _modal_box(Vector2(360, minf(room_size.y - 48.0, 560.0)), Vector2((room_size.x-360)*0.5, 24.0))
+    menu_layer.add_child(box)
+    var col := VBoxContainer.new()
+    col.add_theme_constant_override("separation", 8)
+    box.add_child(col)
+    col.add_child(_small_label("DERİNLİK KAYITLARI", 22, Color(0.68,0.86,0.86)))
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    col.add_child(scroll)
+    var entries := VBoxContainer.new()
+    entries.add_theme_constant_override("separation", 10)
+    scroll.add_child(entries)
+    var archive: Array = GameState.run_data.get("story_archive", completed_story_archive)
+    if archive.is_empty(): entries.add_child(_small_label("Henüz bir kayıt bulunamadı.",14,Color(0.7,0.75,0.77)))
+    for i in range(archive.size()-1, -1, -1):
+        var entry: Dictionary = archive[i]
+        entries.add_child(_small_label("KAT %02d  ·  %s" % [int(entry.get("floor", 0)),str(entry.get("title", ""))],15,Color(0.86,0.74,0.51)))
+        var body := _small_label(str(entry.get("text", "")),13,Color(0.75,0.79,0.77))
+        body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        entries.add_child(body)
+    var back := _make_button("GERİ", Vector2(260,44), 13)
+    back.pressed.connect(func(): _show_victory() if game_over else _show_pause())
+    col.add_child(back)
+
+func _show_victory() -> void:
+    _clear_modal()
+    menu_layer = _modal_base()
+    var box := _modal_box(Vector2(350,320), Vector2((room_size.x-350)*0.5,(room_size.y-320)*0.5))
+    menu_layer.add_child(box)
+    var col := VBoxContainer.new()
+    col.alignment = BoxContainer.ALIGNMENT_CENTER
+    col.add_theme_constant_override("separation", 14)
+    box.add_child(col)
+    col.add_child(_small_label("DERİNLİK TAMAMLANDI",25,Color(0.82,0.75,0.52)))
+    col.add_child(_small_label("Otuz beş katın mührü çözüldü.",14,Color(0.75,0.8,0.78)))
+    var archive := _make_button("ANILAR",Vector2(260,48),14)
+    archive.pressed.connect(_show_story_archive)
+    col.add_child(archive)
+    var back := _make_button("ANA MENÜ",Vector2(260,46),13)
+    back.pressed.connect(_return_to_menu)
+    col.add_child(back)
 
 func _show_death() -> void:
     _clear_modal()
@@ -1577,6 +1706,9 @@ func _request_manual_step(direction: Vector2) -> void:
     combat_controller.clear_target()
     var cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
     var next_cell := cell + Vector2i(roundi(direction.x), roundi(direction.y))
+    if dungeon.vault_plan != null and dungeon.vault_plan.doors.has(next_cell):
+        _submit_vault_door_interaction(next_cell)
+        return
     var destination := dungeon.to_global(dungeon.cell_to_world_center(next_cell))
     if dungeon.can_step_between_cells(cell, next_cell) and not _enemy_occupies_position(destination):
         if not turn_manager.is_waiting():
@@ -1584,6 +1716,24 @@ func _request_manual_step(direction: Vector2) -> void:
             return
         navigation.request_move_to(destination)
         turn_manager.submit("move", Callable(self, "_perform_navigation_step"))
+
+func _submit_vault_door_interaction(door_cell: Vector2i) -> void:
+    var plan = dungeon.vault_plan
+    var player_cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
+    var state: String = plan.doors.get(door_cell, "")
+    if state == "locked" and not bool(floor_state.get("vault_key_taken", false)):
+        _show_status("KAPI KİLİTLİ  ·  ANAHTAR GEREKLİ", Color(0.9,0.57,0.4))
+        return
+    turn_manager.submit("interact", func():
+        var result: String = plan.interact(player_cell, door_cell, bool(floor_state.get("vault_key_taken", false)))
+        if result == "invalid" or result == "need_key": return false
+        Bridge.sync(dungeon, plan)
+        dungeon.queue_redraw()
+        floor_state["vault"] = plan.save_state()
+        GameState.store_floor_state(floor_state)
+        GameState.save_run()
+        return true
+    )
 
 func _perform_navigation_step() -> Variant:
     if not is_instance_valid(navigation) or not navigation.active: return false
@@ -1593,6 +1743,19 @@ func _perform_navigation_step() -> Variant:
     if not navigation.active or navigation.waypoint_index >= navigation.route.size(): return false
     var destination: Vector2 = navigation.route[navigation.waypoint_index]
     if player.global_position.distance_to(destination) > float(dungeon.TILE) * 1.5: return false
+    if dungeon.vault_plan != null:
+        var step_cell := dungeon.world_to_cell(dungeon.to_local(destination))
+        if dungeon.vault_plan.doors.has(step_cell) and dungeon.vault_plan.blocked(step_cell):
+            var from_cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
+            var result: String = dungeon.vault_plan.interact(from_cell,step_cell,bool(floor_state.get("vault_key_taken",false)))
+            if result == "invalid" or result == "need_key": return false
+            Bridge.sync(dungeon,dungeon.vault_plan)
+            dungeon.queue_redraw()
+            dungeon.update_vault_view(from_cell,bool(floor_state.get("vault_key_taken",false)),true)
+            floor_state["vault"] = dungeon.vault_plan.save_state()
+            GameState.store_floor_state(floor_state)
+            GameState.save_run()
+            return true
     if not _is_player_position_walkable(destination) or _enemy_occupies_position(destination):
         navigation.cancel_movement()
         hero_step_paused = false
@@ -1614,6 +1777,7 @@ func _perform_navigation_step() -> Variant:
         player_step_tween_active = false
         navigation.advance_waypoint()
         _emit_passive_event("moved")
+        _check_vault_key()
         move_dir = Vector2.ZERO
         if navigation.active:
             # Enemy turns happen at tile boundaries. Hold the last planted-foot
@@ -1833,9 +1997,47 @@ func _equipped_weapon_definition() -> Dictionary:
             return _item_definition(str(item.get("definition_id", "")))
     return {}
 
-func _roll_basic_damage(profile: Dictionary) -> Array:
+func _equipped_trait_power(trait_id: int) -> float:
+    var total := 0.0
+    for definition: Dictionary in GameState.equipped_definitions():
+        if int(definition.get("trait",-1)) == trait_id: total += float(definition.get("power",0.0))
+    return total
+
+func _ability_resource_cost(ability: Dictionary) -> float:
+    return maxf(1.0,float(ability.get("resource_cost",12.0))-_equipped_trait_power(2))
+
+func _skill_rank(skill_id: String) -> int:
+    return int(GameState.run_data.get("ability_levels",{}).get(skill_id,0)) if GameState.has_active_run() else 0
+
+func _player_max_health() -> float:
+    return float(GameState.stat_totals().get("max_health",100.0))+float(_skill_rank("WP05"))*10.0 if GameState.has_active_run() else 100.0
+
+func _weapon_skill_bonus(profile: Dictionary, target: DungeonEnemy = null) -> float:
+    var kind := str(profile.get("kind","unarmed"))
+    var group := "A" if kind=="bow" else ("M" if kind=="focus" else ("S" if kind=="dagger" else "W"))
+    var total := 0.0
+    var levels: Dictionary = GameState.run_data.get("ability_levels",{})
+    for skill_id: Variant in levels.keys():
+        var id := str(skill_id)
+        if id.length()<3: continue
+        var suffix := int(id.right(2))
+        if id.begins_with(group) or suffix in [3,5,8,12,14,19]:
+            total += float(levels[id])*(0.25+0.12*float(suffix%5))
+    if group=="A" and target!=null: total += float(_skill_rank("AP03"))*player.global_position.distance_to(target.global_position)/float(dungeon.TILE)
+    if group=="W": total += float(_skill_rank("WP04"))*(1.0-hp/maxf(1.0,_player_max_health()))*4.0
+    if group=="S" and target!=null and target.health>=float(target.record.get("maximum_health",target.health)): total += float(_skill_rank("SP13"))*3.0
+    if group=="M": total += float(_skill_rank("MP08")+_skill_rank("MP11"))
+    return total
+
+func _roll_basic_damage(profile: Dictionary, target: DungeonEnemy = null) -> Array:
     var base := float(profile.get("base_damage", 8.0)) * float(profile.get("damage_scale", 1.0))
-    var critical := randf() < float(profile.get("critical_chance", 0.0))
+    base += _weapon_skill_bonus(profile,target)
+    var buffs: Dictionary = turn_effects.effects.get("player",{})
+    if buffs.has("rage") or buffs.has("roar") or buffs.has("clone") or buffs.has("storm"): base *= 1.6
+    if buffs.has("focus") or buffs.has("veil"): base *= 1.75
+    base += float(_skill_rank("MP14"))*0.75
+    var critical := randf() < clampf(float(profile.get("critical_chance", 0.0)) + _equipped_trait_power(0)*0.01,0.0,0.85)
+    critical = critical or randf() < minf(0.45,float(_skill_rank("SP03")+_skill_rank("AP15"))*0.03)
     return [base * (float(profile.get("critical_multiplier", 1.75)) if critical else 1.0), critical]
 
 func _apply_basic_damage(enemy: DungeonEnemy, profile: Dictionary) -> void:
@@ -1844,10 +2046,12 @@ func _apply_basic_damage(enemy: DungeonEnemy, profile: Dictionary) -> void:
         if bool(get_tree().root.get_meta("stage_46_qa", false)):
             print("QA_DAMAGE_REJECT target=%s distance=%.2f range=%.2f los=%s" % [str(enemy.record.get("enemy_id", "")), player.global_position.distance_to(enemy.global_position), float(profile.get("range", 0.0)) + enemy.target_radius, str(dungeon.has_line_of_sight(dungeon.to_local(player.global_position), dungeon.to_local(enemy.global_position)))])
         return
-    var rolled := _roll_basic_damage(profile)
+    var rolled := _roll_basic_damage(profile,enemy)
     var amount := maxf(1.0, float(rolled[0]) - float(enemy.defense))
     var knockback := player.global_position.direction_to(enemy.global_position) * (9.0 if not bool(rolled[1]) else 15.0)
     enemy.take_damage(amount, knockback)
+    var leech := _equipped_trait_power(3)*0.3
+    if leech > 0.0: _on_health_changed(minf(_player_max_health(),hp+leech))
     if bool(get_tree().root.get_meta("stage_46_qa", false)):
         print("QA_DAMAGE enemy=%s amount=%.2f health=%.2f" % [str(enemy.record.get("enemy_id", "")), amount, enemy.health])
     _impact(enemy.global_position, str(profile.get("kind", "unarmed")) == "great_sword", bool(rolled[1]))
@@ -1859,7 +2063,7 @@ func _spawn_combat_projectile(enemy: DungeonEnemy, profile: Dictionary) -> bool:
     if not dungeon.has_line_of_sight(dungeon.to_local(player.global_position), dungeon.to_local(enemy.global_position)):
         _impact((player.global_position + enemy.global_position) * 0.5, false)
         return false
-    var rolled := _roll_basic_damage(profile)
+    var rolled := _roll_basic_damage(profile,enemy)
     var projectile := PROJECTILE_SCRIPT.new() as LAGCombatProjectile
     var anchors := HERO_VISUAL_PROFILE.attachments_for(hero_animation_controller.active_direction)
     var hand_name := "LeftHand" if facing.x < 0.0 else "RightHand"
@@ -1994,7 +2198,7 @@ func _refresh_ability_buttons() -> void:
         var name: String = ability.get("name", {}).get("tr", id)
         var locked := not EquipmentRules.requirement_met(ability, GameState._equipment_catalog, GameState.equipped_definition_ids())
         var remaining := int(ability_cooldowns.get(id, 0))
-        var cost := float(ability.get("resource_cost",12.0))
+        var cost := _ability_resource_cost(ability)
         var insufficient := mana < cost
         _set_action_icon(key, str(ability.get("icon_path", "")))
         action_label_nodes[key].text = str(remaining) if remaining > 0 else ("!" if locked or insufficient else "")
@@ -2039,7 +2243,7 @@ func _use_quick_potion() -> void:
     if count <= 0:
         _show_status("İKSİR YOK", Color(0.7,0.72,0.72)); return
     var healing := float(definition.get("magnitude",definition.get("heal",45.0)))
-    var maximum := float(GameState.stat_totals().get("max_health",100.0))
+    var maximum := _player_max_health()
     if hp >= maximum:
         _show_status("CAN ZATEN DOLU", Color(0.7,0.72,0.72)); return
     turn_manager.submit("consumable", func():
@@ -2063,13 +2267,16 @@ func _activate_assigned_slot(slot_index: int) -> void:
         var reason := "Bu yeteneği kullanmak için bir yay kuşanmalısın." if req.has("bow") else "Bu yeteneği kullanmak için uygun ekipman kuşanmalısın."
         _show_status(reason, Color(0.94,0.66,0.42)); return
     var ability: Dictionary = check.get("ability", {})
-    var cost := float(ability.get("resource_cost", 12))
+    var cost := _ability_resource_cost(ability)
     if int(ability_cooldowns.get(ability_id, 0)) > 0 or mana < cost: return
     turn_manager.submit("ability", Callable(self, "_perform_ability").bind(ability_id, cost))
 
 func _perform_ability(ability_id: String, cost: float) -> Variant:
     if not running or paused or game_over or mana < cost or int(ability_cooldowns.get(ability_id, 0)) > 0: return false
     var check := EquipmentRules.can_activate(ability_id, GameState._equipment_catalog, GameState.equipped_definition_ids())
+    if not SUPPORT_ABILITY_EFFECTS.has(ability_id) and not _has_visible_ability_target(ability_id):
+        _show_status("GÖRÜNÜR HEDEF YOK",Color(0.75,0.78,0.72))
+        return false
     if not check.get("ok", false) or not _start_active_ability_animation(ability_id): return false
     mana -= cost
     var ability: Dictionary = check.get("ability", {})
@@ -2078,6 +2285,16 @@ func _perform_ability(ability_id: String, cost: float) -> Variant:
     var display_name: String = ability.get("name", {}).get("tr", ability_id)
     _show_status("%s  ·  %d TUR" % [display_name, int(ability_cooldowns[ability_id])], Color(0.56,0.85,0.88))
     return player_action_animation_finished
+
+func _has_visible_ability_target(ability_id: String) -> bool:
+    var weapon_profile: Dictionary = WEAPON_PROFILE.from_equipment(_equipped_weapon_definition(),GameState.stat_totals())
+    var range_tiles := maxf(1.0,float(weapon_profile.get("range",32.0))/32.0)
+    if ability_id in ["S01","W04","S08"]: range_tiles=maxf(range_tiles,5.0)
+    elif ability_id in ["W01","W02","W08","S06"]: range_tiles=maxf(range_tiles,2.0)
+    for enemy in enemy_nodes:
+        if not is_instance_valid(enemy) or enemy.dead or not enemy.visible: continue
+        if player.global_position.distance_to(enemy.global_position)<=range_tiles*float(dungeon.TILE) and dungeon.has_line_of_sight(dungeon.to_local(player.global_position),dungeon.to_local(enemy.global_position)): return true
+    return false
 
 func _start_active_ability_animation(ability_id: String) -> bool:
     var profile := _profile_for_ability(ability_id)
@@ -2126,11 +2343,63 @@ func _resolve_active_ability(ability_id: String) -> void:
         ability_sfx_player.stream = cue
         ability_sfx_player.play()
     var affected := 0
-    for enemy in enemy_nodes.duplicate():
-        if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 145.0:
-            enemy.take_damage(30.0, (enemy.global_position-player.global_position).normalized()*22.0)
-            _impact(enemy.global_position, true)
-            affected += 1
+    var ability_level := clampi(int(GameState.run_data.get("ability_levels", {}).get(ability_id, 1)),1,5)
+    if SUPPORT_ABILITY_EFFECTS.has(ability_id):
+        var effect_id: String = SUPPORT_ABILITY_EFFECTS[ability_id]
+        apply_turn_effect("player",effect_id,2+ability_level,1.0,"turn")
+        if ability_id in ["A08","A10","M10"]: apply_turn_effect("player","mana_regen",2+ability_level,2.0,"turn")
+        if ability_id in ["S05","W07"]: apply_turn_effect("player","health_regen",2+ability_level,2.0,"turn")
+        affected = 1
+    else:
+        var weapon_profile: Dictionary = WEAPON_PROFILE.from_equipment(_equipped_weapon_definition(),GameState.stat_totals())
+        var range_tiles := maxf(1.0,float(weapon_profile.get("range",32.0))/32.0)
+        if ability_id in ["S01","W04","S08"]: range_tiles = maxf(range_tiles,5.0)
+        elif ability_id in ["W01","W02","W08","S06"]: range_tiles = maxf(range_tiles,2.0)
+        var targets: Array[DungeonEnemy] = []
+        for enemy in enemy_nodes:
+            if not is_instance_valid(enemy) or enemy.dead or not enemy.visible: continue
+            var distance_tiles := player.global_position.distance_to(enemy.global_position)/float(dungeon.TILE)
+            if distance_tiles <= range_tiles and dungeon.has_line_of_sight(dungeon.to_local(player.global_position),dungeon.to_local(enemy.global_position)):
+                targets.append(enemy)
+        targets.sort_custom(func(a: DungeonEnemy,b: DungeonEnemy): return player.global_position.distance_squared_to(a.global_position)<player.global_position.distance_squared_to(b.global_position))
+        if not targets.is_empty():
+            var target: DungeonEnemy = targets[0]
+            var area_ids := ["A01","A07","M04"]
+            var close_sweep_ids := ["W01","W02","W06","W08","M02","M05","S02","S08"]
+            var impact_ids := ["A02","A05","M01","M07","M08","M09","W04"]
+            var selected: Array[DungeonEnemy] = [target]
+            for enemy in targets:
+                if enemy == target: continue
+                var close_to_target := enemy.global_position.distance_to(target.global_position)/float(dungeon.TILE)
+                var close_to_player := enemy.global_position.distance_to(player.global_position)/float(dungeon.TILE)
+                var same_ray := absf(player.global_position.direction_to(target.global_position).cross(player.global_position.direction_to(enemy.global_position))) < 0.18
+                var include := ability_id in area_ids and close_to_target <= 4.0 and selected.size()<4
+                include = include or (ability_id in close_sweep_ids and close_to_player <= 2.0)
+                include = include or (ability_id in impact_ids and close_to_target <= 2.0)
+                include = include or (ability_id == "A03" and same_ray and close_to_player <= range_tiles)
+                if include: selected.append(enemy)
+            var damage_scale := 1.1 + float(ability_level)*0.28 + float(int(ability_id.right(2)))*0.04
+            if ability_id in ["A09","S09","W08"]: damage_scale *= 1.45
+            var base_damage := float(weapon_profile.get("base_damage",8.0))*damage_scale+_weapon_skill_bonus(weapon_profile,target)
+            var active_buffs: Dictionary = turn_effects.effects.get("player",{})
+            if active_buffs.has("rage") or active_buffs.has("roar") or active_buffs.has("clone") or active_buffs.has("storm"): base_damage *= 1.6
+            if active_buffs.has("focus") or active_buffs.has("veil"): base_damage *= 1.75
+            for enemy in selected:
+                if not is_instance_valid(enemy) or enemy.dead: continue
+                var damage := base_damage if enemy == target else base_damage*0.68
+                if not turn_effects.get_effect(str(enemy.record.get("enemy_id","")),"mark").is_empty(): damage *= 1.5
+                if ability_id in ["W10","S10"] and enemy.health/ maxf(1.0,float(enemy.record.get("maximum_health",1.0))) <= 0.45: damage *= 2.5
+                enemy.take_damage(damage,(enemy.global_position-player.global_position).normalized()*22.0)
+                if ability_id in ["A04","S04"]: apply_turn_effect(str(enemy.record.get("enemy_id","")),"mark",5,1.0,"turn")
+                if ability_id in ["S07","M07","M01","M02","M08","A05"]: apply_turn_effect(str(enemy.record.get("enemy_id","")),"poison",4+ability_level,2.0+float(ability_level),"turn")
+                if ability_id in ["M03","M09","W01","W04","A03"]: apply_turn_effect(str(enemy.record.get("enemy_id","")),"stun",2+ability_level,1.0,"turn")
+                _impact_ability(enemy.global_position,ability_id)
+                affected += 1
+            if ability_id in ["W04","S01","S08"] and is_instance_valid(target):
+                var approach := player.global_position.direction_to(target.global_position)*float(dungeon.TILE)
+                var step := player.global_position+approach
+                if dungeon.is_world_position_walkable(step) and not _enemy_occupies_position(step): player.global_position=step
+            if ability_id in ["A09","S09"]: _on_health_changed(minf(100.0,hp+float(ability_level*3)))
     var ability: Dictionary = check.get("ability", {})
     var display_name: String = ability.get("name", {}).get("tr", ability_id)
     _show_status("%s  ·  %s" % [display_name, "ETKİLENDİ: %d" % affected], Color(0.56,0.85,0.88))
@@ -2151,10 +2420,28 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
             if bounds.size() >= 4 and (int(bounds[2]) > 16 or int(bounds[3]) > 16):
                 legacy_room_layout = true
                 break
-    dungeon.generate(floor_seed, true, legacy_room_layout, floor_number)
+    var use_vault := int(GameState.run_data.get("vault_version", 0)) == Plan.VERSION
+    if use_vault:
+        var plan = Plan.new().build(floor_seed, floor_number)
+        var saved_vault: Dictionary = floor_state.get("vault", {})
+        if not saved_vault.is_empty():
+            if not plan.restore(saved_vault):
+                # Keep unknown-version save data intact; never rewrite it with a newer layout.
+                use_vault = false
+        if use_vault:
+            dungeon.vault_plan = plan
+            Bridge.apply(dungeon, plan)
+            dungeon.set_meta("vault_key_taken", bool(floor_state.get("vault_key_taken", false)))
+            dungeon._build_floor_tile_layer()
+            dungeon.queue_redraw()
+        else:
+            dungeon.generate(floor_seed, true, true, floor_number)
+    else:
+        dungeon.generate(floor_seed, true, legacy_room_layout, floor_number)
     _build_dungeon_lights()
     if floor_state.is_empty():
         floor_state = FLOOR_MANAGER.create_floor_state(floor_number, floor_seed, dungeon)
+        if use_vault: floor_state["vault"] = dungeon.vault_plan.save_state()
         GameState.store_floor_state(floor_state)
     else:
         var saved_stairs: Array = floor_state.get("stairs_position", [dungeon.stairs_position.x,dungeon.stairs_position.y])
@@ -2162,6 +2449,7 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
         floor_state["stairs_position"] = [dungeon.stairs_position.x, dungeon.stairs_position.y]
     GameState.run_data["floor"] = floor_number
     GameState.run_data["floor_seed"] = floor_seed
+    _record_floor_story(floor_number)
     var player_data: Dictionary = GameState.run_data.get("player", {})
     var saved_position: Variant = player_data.get("position", null)
     var spawn_local := Vector2(float(floor_state.start_position[0]), float(floor_state.start_position[1]))
@@ -2187,6 +2475,8 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
     _clear_floor_runtime()
     _spawn_floor_population()
     _spawn_floor_loot()
+    if use_vault: _record_discovered_area()
+    if use_vault and floor_state.get("vault", {}).is_empty(): floor_state["vault"] = dungeon.vault_plan.save_state()
     stairs_requested = false
     stairs_prompt_open = false
     floor_label.text = "KAT %02d" % floor_number
@@ -2209,7 +2499,7 @@ func _clear_floor_runtime() -> void:
 func _spawn_floor_population() -> void:
     var records: Array = floor_state.get("enemies", [])
     var boss_record: Dictionary = floor_state.get("boss", {})
-    if floor_number == 5 and bool(boss_record.get("is_alive", false)):
+    if FLOOR_MANAGER.is_boss_floor(floor_number) and bool(boss_record.get("is_alive", false)):
         records = records.duplicate()
         records.append(boss_record)
     for record: Dictionary in records:
@@ -2250,9 +2540,16 @@ func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
     kills += 1
     _emit_passive_event("enemy_killed")
     GameState.run_data["kills"] = kills
+    _gain_experience(28 if bool(enemy.record.get("is_boss",false)) else 6+int(floor_number/3))
+    var kill_heal := float(_skill_rank("WP13")+_skill_rank("SP06"))
+    if kill_heal>0.0: _on_health_changed(minf(_player_max_health(),hp+kill_heal))
+    var kill_mana := float((_skill_rank("MP06")+_skill_rank("SP12"))*3)
+    if kill_mana>0.0: mana=minf(100.0,mana+kill_mana)
     mana = minf(100.0, mana + 6.0)
     _emit_passive_event("resource_gained")
     _emit_passive_event("mana_restored")
+    var soul_bonus := floori(_equipped_trait_power(5))
+    if soul_bonus > 0: GameState.run_data["souls"] = int(GameState.run_data.get("souls",0))+soul_bonus
     enemy.record["is_alive"] = false
     enemy.record["current_health"] = 0.0
     enemy.record["current_position"] = [enemy.global_position.x,enemy.global_position.y]
@@ -2266,12 +2563,14 @@ func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
         boss_record["current_state"] = "DEAD"
         boss_record["current_position"] = [enemy.global_position.x,enemy.global_position.y]
         floor_state["boss"] = boss_record
-        _show_status("ZİL MUHAFIZI DÜŞTÜ  ·  ÇIKIŞ AÇILDI", Color(0.95,0.74,0.42))
+        _show_status("%s DÜŞTÜ  ·  ÇIKIŞ AÇILDI" % enemy.boss_name().to_upper(), Color(0.95,0.74,0.42))
     if not bool(enemy.record.get("loot_generated", false)):
         enemy.record["loot_generated"] = true
         var loot_seed := hash("%d:%s:loot" % [int(GameState.run_data.get("seed",1)),str(enemy.record.get("enemy_id", ""))])
         var rng := RandomNumberGenerator.new(); rng.seed = loot_seed
-        var loot := LootService.roll_equipment(rng, "normal", GameState._equipment_catalog)
+        var loot_source := "major_boss" if bool(enemy.record.get("is_boss", false)) else "normal"
+        var loot_bonus := 0.015+0.012*float(_skill_rank("AP19")+_skill_rank("SP15"))
+        var loot := LootService.roll_equipment(rng, loot_source, GameState._equipment_catalog,"dungeon",floor_number>30,loot_bonus)
         enemy.record["reward_claimed"] = not bool(loot.get("dropped", false))
         if bool(loot.get("dropped", false)):
             var definition: Dictionary = loot.definition
@@ -2284,6 +2583,56 @@ func _on_enemy_defeated(enemy: DungeonEnemy) -> void:
     enemy_nodes.erase(enemy)
     GameState.store_floor_state(floor_state)
     GameState.save_run()
+
+func _gain_experience(amount: int) -> void:
+    if amount <= 0 or not GameState.has_active_run(): return
+    var xp := int(GameState.run_data.get("experience",0))+amount
+    var level := int(GameState.run_data.get("level",1))
+    var points := int(GameState.run_data.get("skill_points",0))
+    var learned: Dictionary = GameState.run_data.get("ability_levels",{})
+    var level_ups := 0
+    while xp >= 32+12*level:
+        xp -= 32+12*level
+        level += 1
+        points += 1
+        level_ups += 1
+        hp = minf(_player_max_health(),hp+18.0)
+        mana = minf(100.0,mana+8.0)
+        if level % 2 != 0: continue
+        var choices: Array[Dictionary] = []
+        for candidate: Dictionary in GameState._passive_catalog:
+            choices.append(candidate)
+        if choices.is_empty(): continue
+        var picker := RandomNumberGenerator.new()
+        picker.seed = hash("LAG_LEVEL:%d:%d" % [int(GameState.run_data.get("seed",1)),level])
+        var selected: Dictionary = choices[picker.randi_range(0,choices.size()-1)]
+        var id := str(selected.get("id",""))
+        if id.is_empty(): continue
+        learned[id] = mini(10 if floor_number > 30 else 5,int(learned.get(id,0))+1)
+        var passive_ids: Array = GameState.run_data.get("passive_abilities",[])
+        if not passive_ids.has(id): passive_ids.append(id)
+        GameState.run_data["passive_abilities"] = passive_ids
+        var slots: Array = GameState.run_data.get("passive_slots",["","","","",""])
+        if slots.has(""):
+            var empty_index := slots.find("")
+            slots[empty_index] = id
+        GameState.run_data["passive_slots"] = slots
+    GameState.run_data["experience"] = xp
+    GameState.run_data["level"] = level
+    GameState.run_data["skill_points"] = points
+    GameState.run_data["ability_levels"] = learned
+    if is_instance_valid(hero_name_label): _refresh_level_label()
+    if level_ups > 0:
+        _show_status("SEVİYE %d  ·  YETENEK PUANI +%d" % [level,level_ups],Color(0.9,0.78,0.48))
+
+func _refresh_level_label() -> void:
+    if not is_instance_valid(hero_name_label): return
+    var character_name := str(GameState.run_data.get("character_name","YOLCU")).to_upper()
+    hero_name_label.text = "%s  ·  SEV. %d" % [character_name,int(GameState.run_data.get("level",1))]
+    hero_name_label.tooltip_text = "Tecrübe %d / %d  ·  Yetenek puanı %d" % [int(GameState.run_data.get("experience",0)),32+12*int(GameState.run_data.get("level",1)),int(GameState.run_data.get("skill_points",0))]
+    if is_instance_valid(experience_bar):
+        experience_bar.max_value = 32+12*int(GameState.run_data.get("level",1))
+        experience_bar.value = int(GameState.run_data.get("experience",0))
 
 func _on_loot_collected(definition: Dictionary, loot_id: String) -> void:
     for pickup: Node2D in loot_nodes.duplicate():
@@ -2326,6 +2675,17 @@ func _record_discovered_area() -> void:
     var center := Vector2i(floori(player.global_position.x / 32.0),floori(player.global_position.y / 32.0))
     if center == _last_discovery_cell: return
     _last_discovery_cell = center
+    if dungeon.vault_plan != null:
+        dungeon.vault_plan.observe(center)
+        for enemy in enemy_nodes:
+            if is_instance_valid(enemy):
+                var enemy_cell := dungeon.world_to_cell(dungeon.to_local(enemy.global_position))
+                enemy.visible = bool(dungeon.vault_plan.visible.get(enemy_cell, false))
+        dungeon.update_vault_view(center,bool(floor_state.get("vault_key_taken",false)))
+        dungeon.queue_redraw()
+        floor_state["vault"] = dungeon.vault_plan.save_state()
+        GameState.store_floor_state(floor_state)
+        return
     var discovered: Array = floor_state.get("discovered_cells", [])
     var known := {}
     for cell: Variant in discovered: known[str(cell)] = true
@@ -2344,8 +2704,22 @@ func _nearby_enemies(position: Vector2, radius: float) -> Array:
     var cells := ceili(radius / 128.0)
     for y in range(-cells,cells+1):
         for x in range(-cells,cells+1):
-            result.append_array(enemy_spatial_buckets.get(center + Vector2i(x,y), []))
+            for enemy in enemy_spatial_buckets.get(center + Vector2i(x,y), []):
+                if enemy.visible: result.append(enemy)
     return result
+
+func _check_vault_key() -> void:
+    if dungeon.vault_plan == null or bool(floor_state.get("vault_key_taken", false)): return
+    var cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
+    if cell != dungeon.vault_plan.key: return
+    floor_state["vault_key_taken"] = true
+    dungeon.set_meta("vault_key_taken", true)
+    floor_state["vault"] = dungeon.vault_plan.save_state()
+    GameState.store_floor_state(floor_state)
+    GameState.save_run()
+    dungeon.queue_redraw()
+    dungeon.update_vault_view(cell,true,true)
+    _show_status("ANAHTAR ALINDI", Color(0.96,0.79,0.39))
 
 func _check_stairs_arrival() -> void:
     if not stairs_requested or stairs_prompt_open or not running or paused: return
@@ -2367,7 +2741,15 @@ func _check_stairs_arrival() -> void:
 
 func _advance_floor() -> void:
     _clear_modal(); paused=false; stairs_prompt_open=false
-    if floor_number >= FLOOR_MANAGER.TOTAL_FLOORS: return
+    if floor_number >= FLOOR_MANAGER.TOTAL_FLOORS:
+        GameState.run_data["outcome"] = "Tamamlandı"
+        completed_story_archive = (GameState.run_data.get("story_archive", []) as Array).duplicate(true)
+        GameState.finish_run()
+        game_over = true
+        running = false
+        hud.hide()
+        _show_victory()
+        return
     GameState.store_floor_state(floor_state)
     floor_number += 1
     GameState.run_data["floor"] = floor_number
@@ -2462,7 +2844,7 @@ func _start_run_immediate(seed_value: int = -1, preserve_menu_ambience: bool = f
     GameState.begin_new_run(seed_value)
     GameState.run_data["character_name"] = new_character_name
     GameState.save_run()
-    if is_instance_valid(hero_name_label): hero_name_label.text="%s  ·  SEV. 1" % new_character_name.to_upper()
+    _refresh_level_label()
     turn_manager.configure(self)
     turn_effects.restore({})
     _sync_action_speed()
@@ -2518,6 +2900,7 @@ func _continue_run_immediate() -> void:
     hp = float(GameState.run_data.get("player", {}).get("health", 100.0))
     mana = float(GameState.run_data.get("player", {}).get("mana", 100.0))
     kills = int(GameState.run_data.get("kills", 0))
+    _refresh_level_label()
     ability_cooldowns = GameState.run_data.get("ability_cooldowns_turns", {}).duplicate(true)
     dash_cooldown = float(GameState.run_data.get("dash_cooldown_turns", 0))
     floor_number = clampi(int(GameState.run_data.get("floor", 1)),1,FLOOR_MANAGER.TOTAL_FLOORS)
@@ -2780,7 +3163,30 @@ func _notification(what: int) -> void:
 
 func _on_health_changed(value: float, source_direction: Vector2 = Vector2.ZERO) -> void:
     var previous_hp := hp
-    hp = clampf(value, 0.0, 100.0)
+    if value < previous_hp:
+        var actor_effects: Dictionary = turn_effects.effects.get("player",{})
+        if actor_effects.has("veil") or actor_effects.has("wall") or actor_effects.has("time"):
+            value = previous_hp
+        else:
+            var evade_rank := _skill_rank("SP09")+_skill_rank("SP10")+_skill_rank("AP17")+_skill_rank("SP01")+_skill_rank("AP09")
+            var evaded := randf()<minf(0.4,float(evade_rank)*0.035)
+            if evaded:
+                value=previous_hp
+            else:
+                var incoming := previous_hp-value
+                var defense_rank := _skill_rank("WP01")+_skill_rank("WP09")+_skill_rank("WP15")+_skill_rank("WP16")+_skill_rank("WP18")+_skill_rank("AP13")
+                if hp < _player_max_health()*0.33:
+                    defense_rank += _skill_rank("WP07")+_skill_rank("SP17")+_skill_rank("WP20")
+                var mana_absorb := minf(mana,float(_skill_rank("MP12")))
+                if mana_absorb>0.0: mana-=mana_absorb
+                incoming=maxf(1.0,incoming-float(GameState.stat_totals().get("defense",0.0))-float(defense_rank)-mana_absorb)
+                value=previous_hp-incoming
+                var gear_resistance := minf(0.65,_equipped_trait_power(4)*0.025)
+                var guard_factor := (0.35 if actor_effects.has("guard") or actor_effects.has("shell") else (0.55 if actor_effects.has("smoke") else 1.0))*(1.0-gear_resistance)
+                value = previous_hp-(previous_hp-value)*guard_factor
+    var max_health := _player_max_health() if GameState.has_active_run() else 100.0
+    hp = clampf(value, 0.0, max_health)
+    if is_instance_valid(health_bar): health_bar.max_value = max_health
     if hp < previous_hp and bool(GameState.settings.get("camera_shake",true)) and not bool(GameState.settings.get("reduced_motion",false)):
         _trigger_camera_shake(minf(5.0,(previous_hp-hp)*0.12))
     health_bar.value = hp
@@ -2788,6 +3194,11 @@ func _on_health_changed(value: float, source_direction: Vector2 = Vector2.ZERO) 
         hit_reaction_time = 0.58
         hero_visual_state = HeroVisualState.HIT_REACTION
         hero_animation_controller.set_hit(_direction_for_vector(source_direction) if source_direction.length_squared() > 0.01 else _hero_direction())
+    if hp<=0.0 and GameState.has_active_run() and _skill_rank("WP17")+_skill_rank("MP18")>0 and not bool(GameState.run_data.get("revive_used",false)):
+        hp=12.0
+        GameState.run_data["revive_used"]=true
+        if is_instance_valid(health_bar): health_bar.value=hp
+        _show_status("ÖLÜMÜN EŞİĞİNDEN DÖNDÜN",Color(0.86,0.68,0.5))
     if hp <= 30.0: _emit_passive_event("low_health")
 
 func _trigger_camera_shake(intensity: float) -> void:
@@ -2838,6 +3249,14 @@ func _impact(position: Vector2, heavy: bool, critical: bool = false) -> void:
     flash.set_script(preload("res://scripts/impact_fx.gd"))
     flash.heavy = heavy
     flash.critical = critical
+    add_child(flash)
+
+func _impact_ability(position: Vector2, ability_id: String) -> void:
+    var flash := Node2D.new()
+    flash.position = position
+    flash.set_script(preload("res://scripts/impact_fx.gd"))
+    flash.heavy = true
+    flash.ability_id = ability_id
     add_child(flash)
 
 func _spawn_afterimage() -> void:

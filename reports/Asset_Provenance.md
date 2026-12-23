@@ -32,3 +32,8 @@ Konseptler elle katmanlanmış animasyon dosyaları değildir; üretilen görsel
 | `art_source/references/stage_05/LAG_05/*.png` | Stage 05 için kullanıcı tarafından sağlanan altı kat/boss sanat referansı | Orijinal PNG’ler ayrı ayrı korunuyor; runtime arka planı olarak kullanılmıyor |
 | `art_source/produced/stage_05/*_atlas_master.png` | Stage 05 temalarına özel OpenAI image generation ile üretilen bağımsız atlas masterları | Tematik hücrelere bölünüp `game/assets/environments/dungeon/stage05/` altına çıkarıldı; `asset_manifest.json` ile referans ve çıktı izleniyor |
 | `game/assets/abilities/icons/*.svg`, `game/assets/ui/icons/*.svg` | Bu oturumda özgün SVG çizimleri | 40 aktif beceri kimliği, iksir/envanter/saldırı paneli ikonları |
+
+| `game/assets/enemies/lag_run_bosses.png` | `LAG_Run.zip` → `data/boss.png` | Six distinct boss portraits cropped at runtime into a 3×2 `AtlasTexture`; source dimensions and alpha retained |
+| `game/scripts/vault/slate.png`, `props.png` | `LAG_Run.zip` → `crypt/slate.png`, `crypt/props.png` | Package tile and prop sheets used by the procedural vault painter |
+| `game/scripts/vault/{layout,skin,contact,bridge}.gd` | `LAG_Run.zip` → `crypt/` | Deterministic layout and render source integrated into the existing floor/game state bridge |
+| `game/assets/items/lag_run/gear*.svg` | LAG equipment identity catalog + deterministic local SVG generation | 188 ID-specific silhouettes, heraldic notches, rune details and palettes; reviewed as a generated contact sheet; 12 previously approved item icons retained |

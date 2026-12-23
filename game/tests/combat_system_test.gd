@@ -21,6 +21,16 @@ func run() -> void:
     root.add_child(game)
     await process_frame
     game._start_run(314159)
+    await process_frame
+    # Combat range and line-of-sight checks use an isolated open test chamber.
+    # Production vault rooms intentionally vary in size and include closed doors.
+    game.dungeon.vault_plan = null
+    var combat_room := Rect2i(Vector2i(65,65),Vector2i(23,23))
+    game.dungeon.rooms.append(combat_room)
+    game.dungeon.room_centers.append(game.dungeon.cell_to_world_center(combat_room.get_center()))
+    for y in range(combat_room.position.y,combat_room.end.y):
+        for x in range(combat_room.position.x,combat_room.end.x): game.dungeon.floors[Vector2i(x,y)] = true
+    game.dungeon._build_navigation()
     if is_instance_valid(game.ambient_player): game.ambient_player.stop(); game.ambient_player.stream = null
     if is_instance_valid(game.ability_sfx_player): game.ability_sfx_player.stop(); game.ability_sfx_player.stream = null
     var profiles := {

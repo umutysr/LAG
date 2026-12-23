@@ -15,6 +15,7 @@ func run() -> void:
     root.add_child(game)
     await process_frame
     game._start_run(448822)
+    await process_frame
     var enemy: DungeonEnemy = game.enemy_nodes[0]
     enemy.global_position = game.player.global_position + Vector2(24, 0)
     enemy._sync_record()
@@ -43,6 +44,7 @@ func run() -> void:
     if not is_equal_approx(game.hp, health_before_attack - enemy.damage): failures.append("Hazırlanmış düşman saldırısı sonraki eylemde çözülmedi")
     # One tap selects and performs one attack; it never repeats on its own.
     enemy.global_position = game.player.global_position + Vector2(24, 0)
+    enemy.visible = true
     enemy._sync_record()
     enemy.health = 10000.0
     enemy.record["maximum_health"] = 10000.0

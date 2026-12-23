@@ -5,8 +5,8 @@ const DROP_CHANCES := {"normal": 0.03, "strong": 0.05, "elite": 0.18, "mini_boss
 const RARITY_NAMES := ["common", "uncommon", "rare", "epic", "legendary", "mythic"]
 const BASE_RARITY_WEIGHTS := [0.60, 0.25, 0.10, 0.04, 0.009, 0.001]
 
-static func roll_equipment(rng: RandomNumberGenerator, source: String, definitions: Array, biome: String = "dungeon", late_game: bool = false) -> Dictionary:
-    var chance := float(DROP_CHANCES.get(source, 0.0))
+static func roll_equipment(rng: RandomNumberGenerator, source: String, definitions: Array, biome: String = "dungeon", late_game: bool = false, bonus_chance: float = 0.0) -> Dictionary:
+    var chance := clampf(float(DROP_CHANCES.get(source, 0.0)) + bonus_chance,0.0,1.0)
     if rng.randf() >= chance: return {"dropped": false}
     var weights := BASE_RARITY_WEIGHTS.duplicate()
     if late_game:

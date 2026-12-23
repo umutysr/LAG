@@ -10,6 +10,7 @@ godot --headless --path "$ROOT/game" --script res://tests/stage_04_6_2_grid_test
 godot --headless --path "$ROOT/game" --script res://tests/animation_coverage_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/hero_visual_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/dungeon_generation_test.gd
+godot --headless --path "$ROOT/game" --script res://tests/vault_generation_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/persistent_population_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/combat_system_test.gd
 
@@ -17,3 +18,6 @@ godot --headless --path "$ROOT/game" --script res://tests/turn_system_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/hero_idle_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/stage_04_8_camera_scale_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/stage_05_content_contract_test.gd
+godot --headless --path "$ROOT/game" --script res://tests/lag_run_content_test.gd
+godot --headless --path "$ROOT/game" --script res://tests/active_ability_mechanics_test.gd
+godot --headless --path "$ROOT/game" --script res://tests/boss_encounters_test.gd

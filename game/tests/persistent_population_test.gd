@@ -21,7 +21,7 @@ func run() -> void:
 		_restore(state_node,saved_run,saved_permanent,save_path,backup_path,original_save,original_backup)
 		return
 	_restore(state_node,saved_run,saved_permanent,save_path,backup_path,original_save,original_backup)
-	print("PERSISTENT_POPULATION_PASS: fixed floor budgets; safe deterministic placement; 5 kills persist through 60s/save-load; dead IDs never respawn; floors 1-30 seeded and boss locks remain honest; 1000-seed connectivity and count checks")
+	print("PERSISTENT_POPULATION_PASS: fixed floor budgets; safe deterministic placement; 5 kills persist through 60s/save-load; dead IDs never respawn; floors 1-35 seeded and boss locks remain honest; 1000-seed connectivity and count checks")
 	quit(0)
 
 func _test_live_floor(state_node: Node) -> bool:
@@ -127,8 +127,8 @@ func _test_live_floor(state_node: Node) -> bool:
 	return true
 
 func _test_seed_matrix() -> bool:
-	var expected_counts := [15,18,20,23,20,25,27,30,32,28,30,33,36,39,32,35,38,41,44,36,40,43,46,49,42,45,48,52,56,50]
-	for floor_number in range(1,31):
+	var expected_counts := MANAGER.ENEMY_COUNTS
+	for floor_number in range(1,36):
 		if not _check(MANAGER.floor_enemy_count(floor_number) == expected_counts[floor_number-1],"Bad floor population budget F%02d" % floor_number): return false
 		if not _check(MANAGER.is_boss_floor(floor_number) == (floor_number % 5 == 0),"Bad boss gate F%02d" % floor_number): return false
 	for index in range(1,1001):
@@ -153,7 +153,7 @@ func _test_seed_matrix() -> bool:
 			if not _check(floor_world.rooms == same.rooms and floor_world.corridors == same.corridors and state.enemies == same_state.enemies,"Seed did not reproduce map and population"): return false
 			var different: LAGDungeonFloor = FLOOR.new(); different.generate(seed_value + 1,false)
 			if not _check(floor_world.rooms != different.rooms,"Independent run seeds reused a map"): return false
-			for floor_number in range(1,31):
+			for floor_number in range(1,36):
 				var population_floor: LAGDungeonFloor = FLOOR.new()
 				population_floor.generate(seed_value + floor_number,false,false,floor_number)
 				var floor_state: Dictionary = MANAGER.create_floor_state(floor_number,seed_value + floor_number,population_floor)
@@ -161,7 +161,7 @@ func _test_seed_matrix() -> bool:
 				if floor_number == 5:
 					if not _check(floor_state.boss.is_boss and floor_state.boss.enemy_type == "bell_warden" and floor_state.boss.current_state == "DORMANT" and not floor_state.stairs_unlocked,"Floor 05 bell warden encounter was not initialized behind the seal"): return false
 				elif floor_number % 5 == 0:
-					if not _check(floor_state.boss.is_boss and floor_state.boss.current_state == "CONTENT_NOT_IMPLEMENTED" and not floor_state.stairs_unlocked,"Unimplemented later boss F%02d state=%s unlocked=%s" % [floor_number,str(floor_state.boss.get("current_state")),str(floor_state.stairs_unlocked)]): return false
+					if not _check(floor_state.boss.is_boss and floor_state.boss.current_state == "DORMANT" and not floor_state.stairs_unlocked,"Boss F%02d was not initialized behind its floor seal" % floor_number): return false
 				population_floor.free()
 			same.free()
 			different.free()

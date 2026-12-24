@@ -1572,6 +1572,7 @@ func _handle_world_tap(world_position: Vector2) -> void:
     _resolve_world_tap(world_position)
 
 func _queue_player_command(world_position: Vector2) -> void:
+    pending_door_interaction = Vector2i(-1, -1)
     var selected := TARGET_SELECTOR.select_at(world_position, player, enemy_nodes, dungeon)
     if is_instance_valid(selected):
         pending_player_command = {"kind": "attack", "enemy_id": str(selected.record.get("enemy_id", ""))}
@@ -1642,8 +1643,7 @@ func _request_tapped_door(door_cell: Vector2i) -> void:
     var approach_position := dungeon.to_global(dungeon.cell_to_world_center(approach_cell))
     pending_door_interaction = door_cell
     auto_walk = navigation.request_move_to(approach_position)
-    if not navigation.active and player_cell == approach_cell:
-        _continue_auto_walk()
+    _continue_auto_walk()
 
 func _resolve_move_command(world_position: Vector2) -> void:
     pending_door_interaction = Vector2i(-1, -1)
@@ -1787,6 +1787,7 @@ func _submit_vault_door_interaction(door_cell: Vector2i) -> void:
     turn_manager.submit("interact", func():
         var result: String = plan.interact(player_cell, door_cell, bool(floor_state.get("vault_key_taken", false)))
         if result == "invalid" or result == "need_key": return false
+        plan.observe(player_cell)
         Bridge.sync(dungeon, plan)
         dungeon.queue_redraw()
         dungeon.update_vault_view(player_cell,bool(floor_state.get("vault_key_taken",false)),true)
@@ -1813,6 +1814,7 @@ func _perform_navigation_step() -> Variant:
                 _show_status("Bu kapı için anahtar gerekiyor", Color(0.9,0.57,0.4))
                 return false
             if result == "invalid": return false
+            dungeon.vault_plan.observe(from_cell)
             Bridge.sync(dungeon,dungeon.vault_plan)
             dungeon.queue_redraw()
             dungeon.update_vault_view(from_cell,bool(floor_state.get("vault_key_taken",false)),true)
@@ -1875,6 +1877,7 @@ func _continue_auto_walk() -> void:
     var deliberate_attack_approach := attack_after_approach and combat_controller.target_is_valid()
     if threat_nearby and not manual_escape_step and not deliberate_attack_approach:
         auto_walk = false
+        pending_door_interaction = Vector2i(-1, -1)
         navigation.cancel_movement()
         move_dir = Vector2.ZERO
         hero_step_paused = false

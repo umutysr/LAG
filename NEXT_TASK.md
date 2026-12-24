@@ -1,3 +1,3 @@
 # Sonraki görev
 
-Kapalı, kilitli ve gizli kapı etkileşimi düzeltildi; Godot dokunma senaryoları geçti. Android emülatöründe dört kapı senaryosunun gerçek dokunuşlarla elle doğrulanması sonraki QA işi. Kullanıcı yeni görev vermeden 06. aşamasına geçme.
+Uzaktan kapı dokunuşu ve senaryo testleri tamamlandı; Android emülatöründe gerçek dokunma ile uzaktan açılma doğrulandı. 06. aşamasına kullanıcı isteği olmadan geçme.

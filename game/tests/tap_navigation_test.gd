@@ -3,6 +3,7 @@ extends SceneTree
 const STATE_GUARD := preload("res://tests/state_guard.gd")
 const PLAN := preload("res://scripts/vault/layout.gd")
 const BRIDGE := preload("res://scripts/vault/bridge.gd")
+const ENEMY := preload("res://scripts/enemy.gd")
 
 func _initialize() -> void:
     call_deferred("run")
@@ -15,7 +16,6 @@ func run() -> void:
     await process_frame
     game._start_run(55331)
     await process_frame
-    if not await _test_vault_door_touches(game): return
     game.floor_state["vault_key_taken"] = true
     game.dungeon.set_meta("vault_key_taken", true)
     if not _check(not ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch", true), "Touch emulation can duplicate clicks"): return
@@ -83,8 +83,9 @@ func run() -> void:
     if not _check(game.paused, "Pause menu did not open at a player decision"): return
     game._toggle_pause()
     if not _check(not game.paused, "Pause menu failed to resume"): return
+    if not await _test_vault_door_touches(game): return
     game._return_to_menu()
-    print("TAP_NAVIGATION_PASS: no joystick, tap route, one action per tile, idle arrival, free inventory and pause regression")
+    print("TAP_NAVIGATION_PASS: tap routes; door touch at 1/3/5/10 tiles; diagonal approach; locked key/no-key; cancel on retarget; nearby enemy; secret discovery; wall rejection")
     guard.restore()
     if is_instance_valid(game.ambient_player): game.ambient_player.stop(); game.ambient_player.stream = null
     if is_instance_valid(game.combat_sfx_player): game.combat_sfx_player.stop(); game.combat_sfx_player.stream = null
@@ -120,10 +121,95 @@ func _test_vault_door_touches(game: Node2D) -> bool:
     for enemy in game.enemy_nodes: enemy.queue_free()
     game.enemy_nodes.clear()
     game.floor_state["vault_key_taken"] = false
+    var before: int = game.turn_manager.action_number
+    for distance: int in [1, 3, 5, 10]:
+        var remote_case: Dictionary = _find_door_start(game, distance, false)
+        if not _check(not remote_case.is_empty(), "No safe %d-tile remote door route exists" % distance): return false
+        door = remote_case.door
+        approach = remote_case.approach
+        opposite = remote_case.opposite
+        plan.doors[door] = "closed"
+        BRIDGE.sync(game.dungeon, plan)
+        _place_player_at_cell(game, remote_case.start)
+        before = game.turn_manager.action_number
+        _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
+        if not _check(game.navigation.active, "Remote door touch at %d tiles did not start walking" % distance): return false
+        if not _check(game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == remote_case.start, "Remote door touch at %d tiles teleported the player" % distance): return false
+        for _frame in range(1200):
+            if plan.doors[door] == "open" and game.turn_manager.is_waiting(): break
+            await process_frame
+        if not _check(plan.doors[door] == "open", "Remote door touch at %d tiles did not open" % distance): return false
+        if not _check(game.turn_manager.action_number - before == distance + 1, "Remote door touch at %d tiles used an unexpected turn count" % distance): return false
+        if not _check(game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == approach, "Remote door touch at %d tiles missed the approach cell" % distance): return false
+
+    var diagonal_case: Dictionary = _find_door_start(game, 5, true)
+    if not _check(not diagonal_case.is_empty(), "No diagonal five-tile door approach exists"): return false
+    door = diagonal_case.door
+    approach = diagonal_case.approach
+    opposite = diagonal_case.opposite
+    plan.doors[door] = "closed"
+    BRIDGE.sync(game.dungeon, plan)
+    _place_player_at_cell(game, diagonal_case.start)
+    before = game.turn_manager.action_number
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
+    if not _check(game.navigation.active, "Diagonal door touch did not start walking"): return false
+    for _frame in range(900):
+        if plan.doors[door] == "open" and game.turn_manager.is_waiting(): break
+        await process_frame
+    if not _check(plan.doors[door] == "open" and game.turn_manager.action_number - before == 6, "Diagonal door approach should cost five move turns and one open turn"): return false
+
+    var cancel_case: Dictionary = _find_door_start(game, 10, false)
+    if not _check(not cancel_case.is_empty(), "No ten-tile route exists for cancellation test"): return false
+    door = cancel_case.door
+    plan.doors[door] = "closed"
+    BRIDGE.sync(game.dungeon, plan)
+    var alternate := Vector2i(-1, -1)
+    for candidate: Vector2i in plan.floors:
+        if candidate == cancel_case.start or plan.doors.has(candidate): continue
+        var alternate_path: Array[Vector2i] = game.dungeon._navigation_path_allowing_interactions(cancel_case.start, candidate)
+        if alternate_path.size() > 1 and alternate_path.size() <= 4:
+            alternate = candidate
+            break
+    if not _check(alternate.x >= 0, "No nearby alternate movement target exists"): return false
+    _place_player_at_cell(game, cancel_case.start)
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
+    if not _check(game.navigation.active, "Cancellation test did not start walking"): return false
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(alternate)))
+    for _frame in range(1200):
+        if game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == alternate and not game.navigation.active and game.turn_manager.is_waiting(): break
+        await process_frame
+    if not _check(plan.doors[door] == "closed" and game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == alternate, "Selecting another target did not cancel the door intent"): return false
+
+    var enemy_case: Dictionary = _find_door_start(game, 5, false)
+    if not _check(not enemy_case.is_empty(), "No five-tile route exists for nearby-enemy test"): return false
+    door = enemy_case.door
+    approach = enemy_case.approach
+    opposite = enemy_case.opposite
+    plan.doors[door] = "closed"
+    BRIDGE.sync(game.dungeon, plan)
+    _place_player_at_cell(game, enemy_case.start)
+    var enemy_position: Vector2 = game.dungeon.to_global(game.dungeon.cell_to_world_center(approach))
+    var enemy_record := {"enemy_id":"door-touch-enemy","enemy_type":"rat","is_alive":true,"initial_position":[enemy_position.x,enemy_position.y],"current_position":[enemy_position.x,enemy_position.y]}
+    var enemy := ENEMY.new() as DungeonEnemy
+    enemy.configure(enemy_record, game.dungeon, game.player, Callable(game, "_nearby_enemies"))
+    game.add_child(enemy)
+    game.enemy_nodes.append(enemy)
+    game.turn_manager.register_enemies(game.enemy_nodes)
+    await process_frame
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
+    if not _check(game.navigation.active, "Door approach near an enemy did not start"): return false
+    for _frame in range(600):
+        if not game.navigation.active and game.turn_manager.is_waiting(): break
+        await process_frame
+    if not _check(plan.doors[door] == "closed" and not game.navigation.active and game.pending_door_interaction.x < 0, "Nearby enemy left the door route or its interaction pending"): return false
+    enemy.queue_free()
+    game.enemy_nodes.erase(enemy)
+    game.turn_manager.register_enemies(game.enemy_nodes)
+
     game.dungeon.vault_plan.doors[door] = "closed"
     BRIDGE.sync(game.dungeon, plan)
     _place_player_at_cell(game, approach)
-    var before: int = game.turn_manager.action_number
+    before = game.turn_manager.action_number
     _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
     for _frame in range(240):
         if plan.doors[door] == "open" and game.turn_manager.is_waiting(): break
@@ -136,24 +222,22 @@ func _test_vault_door_touches(game: Node2D) -> bool:
     if not await _wait_for_arrival(game, 240): return false
     if not _check(game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == opposite, "Player could not pass through an opened door"): return false
 
+    var locked_case: Dictionary = _find_door_start(game, 3, false)
+    if not _check(not locked_case.is_empty(), "No remote three-tile locked-door route exists"): return false
+    door = locked_case.door
+    approach = locked_case.approach
     game.dungeon.vault_plan.doors[door] = "locked"
     BRIDGE.sync(game.dungeon, plan)
-    _place_player_at_cell(game, approach)
+    _place_player_at_cell(game, locked_case.start)
     before = game.turn_manager.action_number
     game.status_label.text = ""
-    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(opposite)))
-    for _frame in range(240):
-        if game.status_label.text == "Bu kapı için anahtar gerekiyor": break
-        await process_frame
-    if not _check(game.status_label.text == "Bu kapı için anahtar gerekiyor", "Automatic route did not apply the missing-key door rule"): return false
-    if not _check(game.turn_manager.action_number == before and game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == approach, "Automatic route crossed a locked door without a key"): return false
-    game.status_label.text = ""
     _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
-    for _frame in range(240):
+    if not _check(game.navigation.active, "Remote locked-door approach did not start"): return false
+    for _frame in range(900):
         if game.status_label.text == "Bu kapı için anahtar gerekiyor": break
         await process_frame
     if not _check(game.status_label.text == "Bu kapı için anahtar gerekiyor", "Locked door without a key did not show the required message"): return false
-    if not _check(game.turn_manager.action_number == before, "Missing-key response consumed a turn"): return false
+    if not _check(game.turn_manager.action_number - before == 3 and game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == approach, "Unkeyed remote approach did not walk three tiles then stop"): return false
     game.floor_state["vault_key_taken"] = true
     before = game.turn_manager.action_number
     _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
@@ -176,6 +260,29 @@ func _test_vault_door_touches(game: Node2D) -> bool:
     var wall_cell := Vector2i(-1, -1)
     if not _check(game.dungeon.resolve_walkable_destination(game.dungeon.cell_to_world_center(approach), game.dungeon.cell_to_world_center(wall_cell)).x < 0.0, "Real wall became a walkable tap destination"): return false
     return true
+
+func _find_door_start(game: Node2D, distance: int, diagonal_end: bool) -> Dictionary:
+    var plan: Variant = game.dungeon.vault_plan
+    for door_cell: Vector2i in plan.doors:
+        for direction: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+            var approach_cell := door_cell + direction
+            if not plan.floors.has(approach_cell) or plan.doors.has(approach_cell): continue
+            for start_cell: Vector2i in plan.floors:
+                if plan.doors.has(start_cell) or start_cell == approach_cell: continue
+                var route: Array[Vector2i] = game.dungeon._navigation_path_allowing_interactions(start_cell, approach_cell)
+                if route.size() != distance + 1: continue
+                var crosses_door := false
+                for route_cell: Vector2i in route:
+                    if plan.doors.has(route_cell): crosses_door = true
+                if crosses_door: continue
+                var last_step: Vector2i = route[route.size() - 1] - route[route.size() - 2]
+                var is_diagonal := last_step.x != 0 and last_step.y != 0
+                if is_diagonal != diagonal_end: continue
+                if game.dungeon._resolve_door_approach_cell(start_cell, door_cell) != approach_cell: continue
+                var opposite_cell := door_cell + (door_cell - approach_cell)
+                if not plan.floors.has(opposite_cell) or plan.doors.has(opposite_cell): continue
+                return {"door":door_cell,"approach":approach_cell,"start":start_cell,"opposite":opposite_cell}
+    return {}
 
 func _place_player_at_cell(game: Node2D, cell: Vector2i) -> void:
     game.navigation.cancel_movement()

@@ -106,5 +106,11 @@
 - Kapalı kapı hedefi navigasyon reddinden önce çözülerek erişilebilir ön kareye yönlendiriliyor. Karakter kapının önüne geldikten sonra normal kapı otomatik açılıyor; kilitli kapı anahtarsız mesaj veriyor, anahtarla açılıyor. Kapı açma bir tur; açılma durumu vault kaydında tutuluyor.
 - Otomatik rota ve dokunma kapı etkileşimi ortak durum kurallarını kullanıyor. Gerçek duvarlar kapalı kaldı; gizli kapının `hidden → locked` keşif geçişi korundu ve keşif kaydediliyor.
 - `tap_navigation_test.gd` gerçek dokunma olayı girişleriyle normal/anahtarlı/anahtarsız/gizli kapı, kilit üzerinden otomatik rota, açılan kapıdan geçiş ve duvar reddini denetliyor. `vault_generation_test.gd` kapı etkileşimi ve kayıt geri yüklemesini ek olarak kapsıyor.
-- İlgili Godot testleri geçti. Debug APK `builds/android/LAG_Debug.apk` üretildi ve Android emülatörüne kuruldu. Emülatörde uygulama menü ve mevcut kayıt akışına gerçek ADB dokunuşları yapıldı; dört kapı senaryosu emülatörde elle doğrulanmadı, Godot dokunma olayı testinde doğrulandı.
+- İlgili Godot testleri geçti. Debug APK `builds/android/LAG_Debug.apk` üretildi ve Android emülatörüne kuruldu. İlk emülatör turunda kapı senaryoları Godot dokunma testinde doğrulanmış, fiziksel kapı dokunuşu ayrıca yapılmamıştı.
+- 06. aşaması başlatılmadı.
+
+## 2026-12-24 — Uzaktan kapı dokunuşu (2a5970b düzeltmesi)
+- `_request_tapped_door()` artık rota kurulduktan sonra `_continue_auto_walk()` çağrısını koşulsuz yapıyor; uzaktaki kapı dokunuşu ilk yürüyüş eylemini başlatıyor. Başka hedef seçilince kapı niyeti temizleniyor; düşman tehdidi rotayı keserse bekleyen etkileşim temizleniyor.
+- Dokunma testi uzaktan kapıya 1, 3, 5 ve 10 adım; çapraz yaklaşım; uzaktan kilitli kapı/anahtar yok; anahtarla açma; rota iptali; kapı yakınında düşman senaryolarını kapsıyor. Başlangıç hücresi ile gerçek varış ve tur sayısı denetleniyor; kapı önüne ışınlama yok.
+- Android emülatöründe gerçek ADB dokunuşuyla yaklaşık 3 karo uzaktaki kapıya yürüyüş ve açılma doğrulandı. Kayıt dosyasında `18,38` kapısı `open`, oyuncu son konumu komşu karoda. Kapıya yakın düşman görünür durumdaydı. Görsel kanıt `REVIEW/door_remote_emulator.png`.
 - 06. aşaması başlatılmadı.

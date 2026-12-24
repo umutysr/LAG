@@ -335,8 +335,12 @@ func _build_player() -> void:
 func _build_dungeon_lights() -> void:
     for child in dungeon.get_children():
         if child.has_meta("stage05_light_source"):
+            child.hide()
             child.queue_free()
     torch_lights.clear()
+    # VaultSkin already paints its own wall torches and illumination.
+    if dungeon.vault_plan != null and floor_number != 1:
+        return
     var gradient := Image.create(128,128,false,Image.FORMAT_RGBA8)
     for y in range(128):
         for x in range(128):
@@ -372,7 +376,8 @@ func _build_dungeon_lights() -> void:
         atlas.region = Rect2(5,6*cell+5,cell-10,cell-10)
         torch.texture = atlas
         torch.position = dungeon.room_centers[room_index] + Vector2(62,-62)
-        torch.scale = Vector2(0.72,0.72)
+        torch.scale = Vector2.ONE * (float(LAGDungeonFloor.TILE) / float(atlas.get_width()))
+        torch.set_meta("stage05_light_source", true)
         torch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
         torch.z_index = -1
         dungeon.add_child(torch)
@@ -381,7 +386,7 @@ func _build_dungeon_lights() -> void:
         light.texture_scale = 2.5
         light.color = Color(1.0,0.61,0.31,1.0)
         light.energy = 0.42
-        light.position = torch.position + Vector2(0,-18)
+        light.position = torch.position + Vector2(0,-0.28 * LAGDungeonFloor.TILE)
         light.shadow_enabled = room_index == 0
         light.set_meta("flicker_phase", float(room_index)*1.17)
         light.set_meta("base_energy",0.42)

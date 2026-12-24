@@ -1,6 +1,8 @@
 extends SceneTree
 
 const STATE_GUARD := preload("res://tests/state_guard.gd")
+const PLAN := preload("res://scripts/vault/layout.gd")
+const BRIDGE := preload("res://scripts/vault/bridge.gd")
 
 func _initialize() -> void:
     call_deferred("run")
@@ -13,6 +15,7 @@ func run() -> void:
     await process_frame
     game._start_run(55331)
     await process_frame
+    if not await _test_vault_door_touches(game): return
     game.floor_state["vault_key_taken"] = true
     game.dungeon.set_meta("vault_key_taken", true)
     if not _check(not ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch", true), "Touch emulation can duplicate clicks"): return
@@ -95,6 +98,89 @@ func _wait_for_arrival(game: Node2D, max_frames: int) -> bool:
         if not game.navigation.active and game.turn_manager.is_waiting(): return true
         await process_frame
     return _check(false, "Tap route did not finish within %d frames" % max_frames)
+
+func _test_vault_door_touches(game: Node2D) -> bool:
+    var plan: Variant = game.dungeon.vault_plan
+    if game.dungeon.vault_plan == null:
+        plan = PLAN.new().build(55331, 2)
+        game.dungeon.vault_plan = plan
+        BRIDGE.apply(game.dungeon, plan)
+    var door := Vector2i(-1, -1)
+    var approach := Vector2i(-1, -1)
+    var opposite := Vector2i(-1, -1)
+    for candidate: Vector2i in plan.doors:
+        for direction: Vector2i in [Vector2i.UP, Vector2i.RIGHT]:
+            if plan.floors.has(candidate - direction) and plan.floors.has(candidate + direction) and not plan.doors.has(candidate - direction) and not plan.doors.has(candidate + direction):
+                door = candidate
+                approach = candidate - direction
+                opposite = candidate + direction
+                break
+        if door.x >= 0: break
+    if not _check(door.x >= 0, "Could not find a door with walkable tiles on both sides"): return false
+    for enemy in game.enemy_nodes: enemy.queue_free()
+    game.enemy_nodes.clear()
+    game.floor_state["vault_key_taken"] = false
+    game.dungeon.vault_plan.doors[door] = "closed"
+    BRIDGE.sync(game.dungeon, plan)
+    _place_player_at_cell(game, approach)
+    var before: int = game.turn_manager.action_number
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
+    for _frame in range(240):
+        if plan.doors[door] == "open" and game.turn_manager.is_waiting(): break
+        await process_frame
+    if plan.doors[door] != "open": print("DOOR_TOUCH_DEBUG door=%s approach=%s player=%s active=%s pending=%s turn=%s actions=%d" % [str(door), str(approach), str(game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position))), str(game.navigation.active), str(game.pending_door_interaction), str(game.turn_manager.state), game.turn_manager.action_number - before])
+    if not _check(plan.doors[door] == "open", "Touching a normal closed door did not open it"): return false
+    if not _check(game.turn_manager.action_number - before == 1, "Opening a normal door did not cost exactly one turn"): return false
+    if not _check(game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == approach, "Opening a door moved the player through it"): return false
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(opposite)))
+    if not await _wait_for_arrival(game, 240): return false
+    if not _check(game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == opposite, "Player could not pass through an opened door"): return false
+
+    game.dungeon.vault_plan.doors[door] = "locked"
+    BRIDGE.sync(game.dungeon, plan)
+    _place_player_at_cell(game, approach)
+    before = game.turn_manager.action_number
+    game.status_label.text = ""
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(opposite)))
+    for _frame in range(240):
+        if game.status_label.text == "Bu kapı için anahtar gerekiyor": break
+        await process_frame
+    if not _check(game.status_label.text == "Bu kapı için anahtar gerekiyor", "Automatic route did not apply the missing-key door rule"): return false
+    if not _check(game.turn_manager.action_number == before and game.dungeon.world_to_cell(game.dungeon.to_local(game.player.global_position)) == approach, "Automatic route crossed a locked door without a key"): return false
+    game.status_label.text = ""
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
+    for _frame in range(240):
+        if game.status_label.text == "Bu kapı için anahtar gerekiyor": break
+        await process_frame
+    if not _check(game.status_label.text == "Bu kapı için anahtar gerekiyor", "Locked door without a key did not show the required message"): return false
+    if not _check(game.turn_manager.action_number == before, "Missing-key response consumed a turn"): return false
+    game.floor_state["vault_key_taken"] = true
+    before = game.turn_manager.action_number
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
+    for _frame in range(240):
+        if plan.doors[door] == "open" and game.turn_manager.is_waiting(): break
+        await process_frame
+    if not _check(plan.doors[door] == "open" and game.turn_manager.action_number - before == 1, "A key did not open the locked door in one turn"): return false
+
+    game.dungeon.vault_plan.doors[door] = "hidden"
+    plan.seen.erase(door)
+    BRIDGE.sync(game.dungeon, plan)
+    _place_player_at_cell(game, approach)
+    before = game.turn_manager.action_number
+    _send_touch(game, game.dungeon.to_global(game.dungeon.cell_to_world_center(door)))
+    for _frame in range(240):
+        if plan.doors[door] == "locked" and game.turn_manager.is_waiting(): break
+        await process_frame
+    if not _check(plan.doors[door] == "locked" and game.turn_manager.action_number - before == 1, "Hidden door discovery transition failed"): return false
+    if not _check(plan.seen.has(door), "Discovered hidden door was not recorded"): return false
+    var wall_cell := Vector2i(-1, -1)
+    if not _check(game.dungeon.resolve_walkable_destination(game.dungeon.cell_to_world_center(approach), game.dungeon.cell_to_world_center(wall_cell)).x < 0.0, "Real wall became a walkable tap destination"): return false
+    return true
+
+func _place_player_at_cell(game: Node2D, cell: Vector2i) -> void:
+    game.navigation.cancel_movement()
+    game.player.global_position = game.dungeon.to_global(game.dungeon.cell_to_world_center(cell))
+    game.game_camera.global_position = game.player.global_position
 
 func _send_touch(game: Node2D, world_position: Vector2) -> void:
     var event := InputEventScreenTouch.new()

@@ -32,6 +32,26 @@ func _initialize() -> void:
 			assert(dungeon._is_open(plan.start), "start is walkable")
 			for door: Vector2i in plan.doors:
 				assert(dungeon._is_open(door) == (plan.doors[door] == "open"), "movement uses door blocking")
+				if plan.doors[door] in ["closed", "locked", "hidden"]:
+					var approach := Vector2i(-1, -1)
+					for direction: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+						var candidate := door + direction
+						if plan.floors.has(candidate) and not plan.doors.has(candidate): approach = candidate; break
+					assert(approach.x >= 0, "closed door has a floor approach tile")
+					assert(dungeon._resolve_door_approach_cell(approach, door) == approach, "door interaction keeps the player on a reachable approach tile")
+					var tap_target := dungeon.resolve_walkable_destination(dungeon.cell_to_world_center(approach), dungeon.cell_to_world_center(door))
+					assert(tap_target == dungeon.cell_to_world_center(approach), "door tap is resolved before walkability rejection")
+					assert(dungeon.world_to_cell(tap_target) != door, "door tap does not make the closed cell a walking destination")
+					if plan.doors[door] == "locked":
+						assert(plan.interact(approach, door, false) == "need_key", "locked door rejects a missing key")
+						assert(plan.interact(approach, door, true) == "open", "locked door opens with a key")
+						var saved_door_state: Dictionary = plan.save_state()
+						var restored_doors = PLAN.new()
+						assert(restored_doors.restore(saved_door_state) and restored_doors.doors[door] == "open", "opened door stays open after restore")
+					elif plan.doors[door] == "hidden":
+						assert(plan.interact(approach, door, false) == "locked", "hidden door keeps its discovery transition")
+					else:
+						assert(plan.interact(approach, door, false) == "open", "normal door opens without a key")
 			dungeon.free()
 	print("VAULT_GENERATION_PASS: 1750 deterministic floors; persistence, reachability, bridge, boss rooms")
 	quit()

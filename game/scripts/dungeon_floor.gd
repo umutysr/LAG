@@ -382,10 +382,29 @@ func resolve_walkable_destination(start: Vector2, destination: Vector2) -> Vecto
 	var start_cell := world_to_cell(start)
 	if not _is_open(start_cell): return Vector2(-1.0, -1.0)
 	var target_cell := world_to_cell(destination)
+	# A door is an interaction target before it is a navigation target. Resolve
+	# taps on closed doors to a reachable tile on the player's side first.
+	if vault_plan != null and vault_plan.doors.has(target_cell) and vault_plan.blocked(target_cell):
+		var approach := _resolve_door_approach_cell(start_cell, target_cell)
+		if approach.x < 0: return Vector2(-1.0, -1.0)
+		return cell_to_world_center(approach)
 	if not _is_open(target_cell): return Vector2(-1.0, -1.0)
 	if not is_world_position_walkable(cell_to_world_center(target_cell)): return Vector2(-1.0, -1.0)
 	if start_cell != target_cell and _navigation_path_allowing_interactions(start_cell,target_cell).is_empty(): return Vector2(-1.0, -1.0)
 	return cell_to_world_center(target_cell)
+
+func _resolve_door_approach_cell(start_cell: Vector2i, door_cell: Vector2i) -> Vector2i:
+	var best_cell := Vector2i(-1, -1)
+	var best_length := 2147483647
+	for direction: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		var candidate := door_cell + direction
+		if not _is_open(candidate): continue
+		var path := _navigation_path_allowing_interactions(start_cell, candidate)
+		if path.is_empty() and start_cell != candidate: continue
+		if path.size() < best_length:
+			best_length = path.size()
+			best_cell = candidate
+	return best_cell
 
 func _extract_tile(source: Image, atlas_cell: Vector2i, cell_size: float, output_size: int = TILE) -> Image:
 	var origin := Vector2i(roundi(atlas_cell.x * cell_size) + 5, roundi(atlas_cell.y * cell_size) + 5)

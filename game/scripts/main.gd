@@ -81,6 +81,7 @@ var floor_number := 1
 var floor_state: Dictionary = {}
 var stairs_requested := false
 var stairs_prompt_open := false
+var pending_door_interaction := Vector2i(-1, -1)
 var save_timer := 0.0
 var spatial_timer := 0.0
 var enemy_spatial_buckets: Dictionary = {}
@@ -1597,6 +1598,7 @@ func _resolve_world_tap(world_position: Vector2) -> void:
     _resolve_world_interaction(world_position)
 
 func _resolve_world_interaction(world_position: Vector2) -> void:
+    pending_door_interaction = Vector2i(-1, -1)
     combat_controller.clear_target()
     hero_step_paused = false
     var tapped_pickup: Node2D
@@ -1623,10 +1625,28 @@ func _resolve_world_interaction(world_position: Vector2) -> void:
         stairs_requested = false
         attack_after_approach = false
         manual_escape_step = _visible_threat_nearby()
+        var tapped_cell := dungeon.world_to_cell(dungeon.to_local(world_position))
+        if dungeon.vault_plan != null and dungeon.vault_plan.doors.has(tapped_cell) and dungeon.vault_plan.blocked(tapped_cell):
+            _request_tapped_door(tapped_cell)
+            return
         auto_walk = navigation.request_move_to(world_position)
         _continue_auto_walk()
 
+func _request_tapped_door(door_cell: Vector2i) -> void:
+    var player_cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
+    var approach_cell: Vector2i = dungeon._resolve_door_approach_cell(player_cell, door_cell)
+    if approach_cell.x < 0:
+        pending_door_interaction = Vector2i(-1, -1)
+        navigation.cancel_movement()
+        return
+    var approach_position := dungeon.to_global(dungeon.cell_to_world_center(approach_cell))
+    pending_door_interaction = door_cell
+    auto_walk = navigation.request_move_to(approach_position)
+    if not navigation.active and player_cell == approach_cell:
+        _continue_auto_walk()
+
 func _resolve_move_command(world_position: Vector2) -> void:
+    pending_door_interaction = Vector2i(-1, -1)
     combat_controller.clear_target()
     hero_step_paused = false
     stairs_requested = false
@@ -1762,13 +1782,14 @@ func _submit_vault_door_interaction(door_cell: Vector2i) -> void:
     var player_cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
     var state: String = plan.doors.get(door_cell, "")
     if state == "locked" and not bool(floor_state.get("vault_key_taken", false)):
-        _show_status("KAPI KİLİTLİ  ·  ANAHTAR GEREKLİ", Color(0.9,0.57,0.4))
+        _show_status("Bu kapı için anahtar gerekiyor", Color(0.9,0.57,0.4))
         return
     turn_manager.submit("interact", func():
         var result: String = plan.interact(player_cell, door_cell, bool(floor_state.get("vault_key_taken", false)))
         if result == "invalid" or result == "need_key": return false
         Bridge.sync(dungeon, plan)
         dungeon.queue_redraw()
+        dungeon.update_vault_view(player_cell,bool(floor_state.get("vault_key_taken",false)),true)
         floor_state["vault"] = plan.save_state()
         GameState.store_floor_state(floor_state)
         GameState.save_run()
@@ -1788,7 +1809,10 @@ func _perform_navigation_step() -> Variant:
         if dungeon.vault_plan.doors.has(step_cell) and dungeon.vault_plan.blocked(step_cell):
             var from_cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
             var result: String = dungeon.vault_plan.interact(from_cell,step_cell,bool(floor_state.get("vault_key_taken",false)))
-            if result == "invalid" or result == "need_key": return false
+            if result == "need_key":
+                _show_status("Bu kapı için anahtar gerekiyor", Color(0.9,0.57,0.4))
+                return false
+            if result == "invalid": return false
             Bridge.sync(dungeon,dungeon.vault_plan)
             dungeon.queue_redraw()
             dungeon.update_vault_view(from_cell,bool(floor_state.get("vault_key_taken",false)),true)
@@ -1875,6 +1899,11 @@ func _continue_auto_walk() -> void:
         hero_step_paused = false
         hero_visual_state = HeroVisualState.IDLE
         _update_hero_animation()
+        if pending_door_interaction.x >= 0:
+            var door_cell := pending_door_interaction
+            pending_door_interaction = Vector2i(-1, -1)
+            _submit_vault_door_interaction(door_cell)
+            return
         if attack_after_approach and combat_controller.target_is_valid():
             var pos := combat_controller.best_approach_position()
             if pos != Vector2.ZERO and navigation.request_move_to(pos): auto_walk = true; _continue_auto_walk()

@@ -101,3 +101,10 @@
 - Android beceri ağacındaki harf harf dikey akan metin bulundu ve ScrollContainer/HBox genişliklerini genişletip devre dışı yatay kaydırmayla düzeltildi. Yenilenen APK’da beceri listesi yatay olarak okunaklı ve düğmeler satır sonunda kaldı.
 - Final APK, kayıtlı eski koşu açıkken 0–600 saniye arası 11 örnekle ölçüldü. PSS 60. saniyede 198.0 MB, 120–600 saniye arasında 195.56–195.59 MB; PID ve AVD bağlantısı korundu. İlk 0 saniye örneği 112.3 MB (startup). CSV `REVIEW/stage_05_2/lagrun_android_stability.csv` altında. Android’de 35 katı sıralı boss bitiriş koşusu yapılmadı; kat/boss kapsaması headless testlerle doğrulandı.
 - 06. aşaması başlatılmadı. Android’in orijinal kullanıcı kaydı `/tmp/lagrun_android_preserve/app-data-before.tar` yedeğinden geri yüklendi; geri yüklenen kayıt `vault_version=2`, kat 1, şema 3 olarak doğrulandı. Kişisel save snapshot’ları commit edilmedi.
+
+## 2026-12-24 — Kapı etkileşimi düzeltmesi (e3d25fe)
+- Kapalı kapı hedefi navigasyon reddinden önce çözülerek erişilebilir ön kareye yönlendiriliyor. Karakter kapının önüne geldikten sonra normal kapı otomatik açılıyor; kilitli kapı anahtarsız mesaj veriyor, anahtarla açılıyor. Kapı açma bir tur; açılma durumu vault kaydında tutuluyor.
+- Otomatik rota ve dokunma kapı etkileşimi ortak durum kurallarını kullanıyor. Gerçek duvarlar kapalı kaldı; gizli kapının `hidden → locked` keşif geçişi korundu ve keşif kaydediliyor.
+- `tap_navigation_test.gd` gerçek dokunma olayı girişleriyle normal/anahtarlı/anahtarsız/gizli kapı, kilit üzerinden otomatik rota, açılan kapıdan geçiş ve duvar reddini denetliyor. `vault_generation_test.gd` kapı etkileşimi ve kayıt geri yüklemesini ek olarak kapsıyor.
+- İlgili Godot testleri geçti. Debug APK `builds/android/LAG_Debug.apk` üretildi ve Android emülatörüne kuruldu. Emülatörde uygulama menü ve mevcut kayıt akışına gerçek ADB dokunuşları yapıldı; dört kapı senaryosu emülatörde elle doğrulanmadı, Godot dokunma olayı testinde doğrulandı.
+- 06. aşaması başlatılmadı.

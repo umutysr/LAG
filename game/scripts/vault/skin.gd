@@ -168,6 +168,18 @@ func render(a,origin:Vector2i,span:Vector2i,reveal:bool,taken:bool,show_boss:=fa
 						t.fill_rect(Rect2i(7+j*3,10+j*10,66-j*6,10),Color("101114"))
 						t.fill_rect(Rect2i(7+j*3,10+j*10,66-j*6,3),Color("827a6b").darkened(.10*j))
 				elif p==a.key and not taken:
+					for yy in range(-11,12):
+						for xx in range(-20,21):
+							var d := Vector2(xx/1.5,yy/1.2).length()
+							if d < 12.0:
+								var glow := (1.0-d/12.0)*0.11
+								var prior := t.get_pixel(40+xx,43+yy)
+								t.set_pixel(40+xx,43+yy,prior.lerp(Color(0.92,0.62,0.20),glow))
+					for xx in range(23,58):
+						var dx := float(xx-40)/17.5
+						var shadow_y := 49.0 + 3.0*sqrt(maxf(0.0,1.0-dx*dx))
+						for yy in range(46,54):
+							if absf(yy-shadow_y) < 2.0: t.set_pixel(xx,yy,t.get_pixel(xx,yy).darkened(0.42))
 					for yy in range(-15,16):
 						for xx in range(-24,25):
 							var v:=Vector2(xx,yy).rotated(.41)
@@ -210,7 +222,6 @@ func render(a,origin:Vector2i,span:Vector2i,reveal:bool,taken:bool,show_boss:=fa
 				if a.floors.has(p+D):
 					t.fill_rect(Rect2i(0,74,T,6),Color("101216"))
 					t.fill_rect(Rect2i(0,72,T,2),Color("484441"))
-			if not reveal and not a.visible.has(p): t.adjust_bcs(.35,1,.4)
 			out.blit_rect(t,Rect2i(0,0,T,T),dest)
 	for a1 in decals: stamp(out,a1[0],a1[1],a1[2])
 	for p:Vector2i in lights:

@@ -94,6 +94,7 @@ var health_bar: ProgressBar
 var mana_bar: ProgressBar
 var experience_bar: ProgressBar
 var floor_label: Label
+var vault_key_indicator: TextureRect
 var status_label: Label
 var hero_name_label: Label
 var ability_buttons: Array[Button] = []
@@ -244,7 +245,7 @@ func _build_world() -> void:
     fog_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
     fog_overlay.color = Color.WHITE
     var fog_shader := Shader.new()
-    fog_shader.code = "shader_type canvas_item; void fragment(){ vec2 p=UV*vec2(3.2,5.4); float n=sin(p.x*2.1+TIME*0.18)*sin(p.y*1.7-TIME*0.12)+sin(p.x*0.8-TIME*0.08)*0.3; float bands=smoothstep(-0.6,0.65,n); float near_hero=smoothstep(0.08,0.30,distance(UV,vec2(0.5,0.46))); float a=(0.11+bands*0.07)*mix(0.52,1.0,near_hero); COLOR=vec4(0.24,0.37,0.46,a); }"
+    fog_shader.code = "shader_type canvas_item; uniform vec4 fog_tint : source_color = vec4(0.42,0.44,0.46,1.0); void fragment(){ vec2 p=UV*vec2(3.2,5.4); float n=sin(p.x*2.1+TIME*0.18)*sin(p.y*1.7-TIME*0.12)+sin(p.x*0.8-TIME*0.08)*0.3; float bands=smoothstep(-0.6,0.65,n); float a=(0.035+bands*0.025); COLOR=vec4(fog_tint.rgb,a); }"
     var fog_material := ShaderMaterial.new()
     fog_material.shader = fog_shader
     fog_overlay.material = fog_material
@@ -515,6 +516,20 @@ func _build_hud() -> void:
     floor_label.size = Vector2(100.0,22.0)
     floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     hud.add_child(floor_label)
+    vault_key_indicator = TextureRect.new()
+    var vault_atlas := load("res://assets/environments/dungeon/vault/theme0.png") as Texture2D
+    if vault_atlas != null:
+        var key_atlas := AtlasTexture.new()
+        key_atlas.atlas = vault_atlas
+        key_atlas.region = Rect2(Vector2(12,0)*32.0,Vector2.ONE*32.0)
+        vault_key_indicator.texture = key_atlas
+    vault_key_indicator.position = Vector2((room_size.x+61.0)*0.5,16.0)
+    vault_key_indicator.size = Vector2(29.0,29.0)
+    vault_key_indicator.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    vault_key_indicator.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    vault_key_indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    vault_key_indicator.visible = false
+    hud.add_child(vault_key_indicator)
     var pause := _make_button("Ⅱ", Vector2(38,44), 19)
     pause.pressed.connect(_toggle_pause)
     row.add_child(pause)
@@ -1788,6 +1803,7 @@ func _submit_vault_door_interaction(door_cell: Vector2i) -> void:
         var result: String = plan.interact(player_cell, door_cell, bool(floor_state.get("vault_key_taken", false)))
         if result == "invalid" or result == "need_key": return false
         plan.observe(player_cell)
+        _refresh_vault_enemy_visibility()
         Bridge.sync(dungeon, plan)
         dungeon.queue_redraw()
         dungeon.update_vault_view(player_cell,bool(floor_state.get("vault_key_taken",false)),true)
@@ -1815,6 +1831,7 @@ func _perform_navigation_step() -> Variant:
                 return false
             if result == "invalid": return false
             dungeon.vault_plan.observe(from_cell)
+            _refresh_vault_enemy_visibility()
             Bridge.sync(dungeon,dungeon.vault_plan)
             dungeon.queue_redraw()
             dungeon.update_vault_view(from_cell,bool(floor_state.get("vault_key_taken",false)),true)
@@ -2479,6 +2496,10 @@ func _resolve_active_ability(ability_id: String) -> void:
 func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> void:
     floor_number = clampi(target_floor, 1, FLOOR_MANAGER.TOTAL_FLOORS)
     if is_instance_valid(fog_overlay): fog_overlay.visible = floor_number > 1
+    if is_instance_valid(fog_overlay) and fog_overlay.material is ShaderMaterial:
+        var biome_fog: Array[Color] = [Color("55595b"),Color("78866c"),Color("4c2934"),Color("71808a"),Color("68615b"),Color("45364f")]
+        (fog_overlay.material as ShaderMaterial).set_shader_parameter("fog_tint",biome_fog[mini(5,floori((floor_number-1)/5.0))])
+    if is_instance_valid(vault_key_indicator): vault_key_indicator.visible = floor_number > 1 and bool(GameState.run_data.get("floor_states",{}).get(str(floor_number),{}).get("vault_key_taken",false))
     _last_discovery_cell = Vector2i(-1, -1)
     _last_shadow_position = Vector2(INF, INF)
     var floor_seed := FLOOR_MANAGER.floor_seed_for_run(int(GameState.run_data.get("seed", 1)), floor_number)
@@ -2493,6 +2514,7 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
                 legacy_room_layout = true
                 break
     var use_vault := int(GameState.run_data.get("vault_version", 0)) == Plan.VERSION
+    if is_instance_valid(fog_overlay): fog_overlay.visible = use_vault
     if use_vault:
         var plan = Plan.new().build(floor_seed, floor_number)
         var saved_vault: Dictionary = floor_state.get("vault", {})
@@ -2552,6 +2574,7 @@ func _create_or_load_floor(target_floor: int, restore_player_position: bool) -> 
     stairs_requested = false
     stairs_prompt_open = false
     floor_label.text = "KAT %02d" % floor_number
+    if is_instance_valid(vault_key_indicator): vault_key_indicator.visible = use_vault and bool(floor_state.get("vault_key_taken",false))
     GameState.store_floor_state(floor_state)
     GameState.save_run()
 
@@ -2749,10 +2772,7 @@ func _record_discovered_area() -> void:
     _last_discovery_cell = center
     if dungeon.vault_plan != null:
         dungeon.vault_plan.observe(center)
-        for enemy in enemy_nodes:
-            if is_instance_valid(enemy):
-                var enemy_cell := dungeon.world_to_cell(dungeon.to_local(enemy.global_position))
-                enemy.visible = bool(dungeon.vault_plan.visible.get(enemy_cell, false))
+        _refresh_vault_enemy_visibility()
         dungeon.update_vault_view(center,bool(floor_state.get("vault_key_taken",false)))
         dungeon.queue_redraw()
         floor_state["vault"] = dungeon.vault_plan.save_state()
@@ -2770,6 +2790,13 @@ func _record_discovered_area() -> void:
                 if not known.has(key): discovered.append(key); known[key] = true
     floor_state["discovered_cells"] = discovered
 
+func _refresh_vault_enemy_visibility() -> void:
+    if dungeon.vault_plan == null: return
+    for enemy in enemy_nodes:
+        if not is_instance_valid(enemy): continue
+        var enemy_cell := dungeon.world_to_cell(dungeon.to_local(enemy.global_position))
+        enemy.visible = bool(dungeon.vault_plan.visible.get(enemy_cell, false))
+
 func _nearby_enemies(position: Vector2, radius: float) -> Array:
     var result: Array = []
     var center := Vector2i(floori(position.x / 128.0),floori(position.y / 128.0))
@@ -2785,6 +2812,7 @@ func _check_vault_key() -> void:
     var cell := dungeon.world_to_cell(dungeon.to_local(player.global_position))
     if cell != dungeon.vault_plan.key: return
     floor_state["vault_key_taken"] = true
+    if is_instance_valid(vault_key_indicator): vault_key_indicator.visible = true
     dungeon.set_meta("vault_key_taken", true)
     floor_state["vault"] = dungeon.vault_plan.save_state()
     GameState.store_floor_state(floor_state)

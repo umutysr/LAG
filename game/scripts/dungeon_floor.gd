@@ -33,6 +33,20 @@ var vault_skin: RefCounted
 var vault_skin_sprite: Sprite2D
 var vault_skin_origin := Vector2i(-9999, -9999)
 var vault_skin_texture: ImageTexture
+var vault_fog_sprite: Sprite2D
+var vault_fog_texture: ImageTexture
+var vault_fog_alpha: Dictionary = {}
+var vault_fog_saturation: Dictionary = {}
+var vault_fog_target: Dictionary = {}
+var vault_rendered_seen: Dictionary = {}
+var vault_fog_elapsed := 0.0
+var vault_fog_frame_elapsed := 0.0
+var vault_fog_animating := false
+var vault_lock_open_anim: Dictionary = {}
+var vault_last_door_states: Dictionary = {}
+var vault_lock_icons: Dictionary = {}
+var vault_lock_texture: Texture2D
+var vault_pulse_elapsed := 0.0
 
 func _init():
 	name = "GeneratedDungeonFloor"
@@ -206,6 +220,24 @@ func _build_floor_tile_layer() -> void:
 		vault_skin_sprite.z_index = -2
 		vault_skin_sprite.scale = Vector2.ONE * float(TILE) / float(vault_skin.T)
 		add_child(vault_skin_sprite)
+		vault_fog_sprite = Sprite2D.new()
+		vault_fog_sprite.name = "VaultFogOfWar"
+		vault_fog_sprite.centered = false
+		vault_fog_sprite.z_index = -1
+		vault_fog_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		vault_fog_sprite.scale = Vector2.ONE * float(TILE) / 8.0
+		add_child(vault_fog_sprite)
+		vault_fog_texture = null
+		vault_fog_alpha.clear()
+		vault_fog_saturation.clear()
+		vault_fog_target.clear()
+		vault_rendered_seen.clear()
+		vault_fog_animating = false
+		vault_last_door_states.clear()
+		for door: Vector2i in vault_plan.doors: vault_last_door_states[door] = vault_plan.doors[door]
+		for icon: Sprite2D in vault_lock_icons.values():
+			if is_instance_valid(icon): icon.queue_free()
+		vault_lock_icons.clear()
 		update_vault_view(vault_plan.start, false, true)
 		_build_navigation()
 		return
@@ -452,6 +484,47 @@ func _process(delta: float) -> void:
 		flame.scale = Vector2(0.040 * (0.92 + 0.08 * sin(phase)),0.055 * (0.96 + 0.12 * sin(phase * 1.37)))
 		flame.rotation = 0.035 * sin(phase * 0.73)
 		flame.modulate = Color(1.0,0.79 + 0.15 * sin(phase * 1.9),0.59 + 0.13 * sin(phase * 1.31),0.93)
+	if vault_plan == null:
+		vault_fog_animating = false
+	elif vault_fog_animating:
+		vault_fog_frame_elapsed += delta
+		vault_fog_elapsed = minf(0.28, vault_fog_elapsed + delta)
+		var amount := minf(1.0, vault_fog_elapsed / 0.28)
+		if vault_fog_frame_elapsed >= 0.035 or amount >= 1.0:
+			vault_fog_frame_elapsed = 0.0
+			var next: Dictionary = {}
+			var next_saturation: Dictionary = {}
+			for cell: Vector2i in vault_fog_target:
+				var start := float(vault_fog_alpha.get(cell, float(vault_fog_target[cell])))
+				next[cell] = lerpf(start, float(vault_fog_target[cell]), amount)
+				var sat_goal := _vault_fog_saturation(cell)
+				var sat_start := float(vault_fog_saturation.get(cell,sat_goal))
+				next_saturation[cell] = lerpf(sat_start,sat_goal,amount)
+			vault_fog_alpha = next
+			vault_fog_saturation = next_saturation
+			_update_vault_fog_texture()
+			if amount >= 1.0: vault_fog_animating = false
+	for cell: Vector2i in vault_lock_open_anim.keys():
+		vault_lock_open_anim[cell] = maxf(0.0,float(vault_lock_open_anim[cell])-delta)
+		if float(vault_lock_open_anim[cell]) <= 0.0:
+			if vault_lock_icons.has(cell) and is_instance_valid(vault_lock_icons[cell]): vault_lock_icons[cell].queue_free()
+			vault_lock_icons.erase(cell)
+			vault_lock_open_anim.erase(cell)
+		elif vault_lock_icons.has(cell) and is_instance_valid(vault_lock_icons[cell]):
+			var icon: Sprite2D = vault_lock_icons[cell]
+			var open_amount := clampf(float(vault_lock_open_anim[cell]) / 0.28,0.0,1.0)
+			icon.scale = Vector2(1.2,1.2*lerpf(0.45,1.0,open_amount))
+			icon.modulate.a = open_amount
+	vault_pulse_elapsed += delta
+	if vault_pulse_elapsed >= 0.08:
+		vault_pulse_elapsed = 0.0
+		if vault_plan != null and bool(get_meta("vault_key_taken",false)):
+			for door: Vector2i in vault_plan.doors:
+				if vault_plan.doors[door] == "locked" and vault_plan.visible.has(door):
+					if vault_lock_icons.has(door):
+						var phase := 0.5 + 0.5*sin(Time.get_ticks_msec()*0.004)
+						vault_lock_icons[door].modulate = Color(1.0,0.82+phase*0.13,0.58+phase*0.14,1.0)
+					break
 	# Static floor and wall geometry is drawn once. Torch animation lives on
 	# child sprites, so gameplay updates do not invalidate the entire dungeon.
 
@@ -471,9 +544,8 @@ func map_size_pixels() -> Vector2:
 	return Vector2(MAP_TILES * TILE)
 
 func _draw() -> void:
-	if vault_plan != null: return
-	_draw_connected_walls()
-	if vault_plan != null: _draw_vault_markers()
+	if vault_plan == null: _draw_connected_walls()
+	else: _draw_vault_markers()
 	var visible_bounds := _visible_local_bounds().grow(TILE * 2)
 	for prop: Dictionary in decorative_props:
 		var texture := prop.get("texture") as Texture2D
@@ -502,7 +574,9 @@ func _draw_vault_markers() -> void:
 		var state: String = vault_plan.doors[door_cell]
 		if state == "hidden": continue
 		var rect := Rect2(Vector2(door_cell*TILE),Vector2(TILE,TILE))
-		if visible_bounds.intersects(rect): draw_texture_rect_region(atlas,rect,Rect2(Vector2(10 if state == "locked" else 9,0)*TILE,Vector2(TILE,TILE)))
+		if visible_bounds.intersects(rect):
+			var remembered := not bool(vault_plan.visible.get(door_cell, false))
+			draw_texture_rect_region(atlas,rect,Rect2(Vector2(10 if state == "locked" else 9,0)*TILE,Vector2(TILE,TILE)),Color(0.38,0.39,0.40,1.0) if remembered else Color.WHITE)
 	var stair_rect := Rect2(Vector2(vault_plan.stairs*TILE),Vector2(TILE,TILE))
 	if visible_bounds.intersects(stair_rect): draw_texture_rect_region(atlas,stair_rect,Rect2(Vector2(11,0)*TILE,Vector2(TILE,TILE)))
 	if vault_plan.key != Vector2i.ZERO and bool(vault_plan.visible.get(vault_plan.key,false)) and not bool(get_meta("vault_key_taken",false)):
@@ -513,7 +587,30 @@ func update_vault_view(center: Vector2i, key_taken: bool, force: bool = false) -
 	if vault_plan == null or vault_skin == null or not is_instance_valid(vault_skin_sprite): return
 	var span := Vector2i(13,25)
 	var origin := center - span / 2
-	if not force and origin == vault_skin_origin: return
+	var same_origin := origin == vault_skin_origin
+	for door: Vector2i in vault_plan.doors:
+		if vault_last_door_states.get(door,"locked") == "locked" and vault_plan.doors[door] == "open": vault_lock_open_anim[door] = 0.28
+		vault_last_door_states[door] = vault_plan.doors[door]
+	if not force and origin == vault_skin_origin and vault_fog_target.size() > 0:
+		var changed := false
+		var newly_seen := false
+		for cell: Vector2i in vault_fog_target:
+			var goal := _vault_fog_value(cell)
+			if not is_equal_approx(float(vault_fog_target[cell]), goal): changed = true
+			if vault_plan.seen.has(cell) and not vault_rendered_seen.has(cell): newly_seen = true
+			vault_fog_target[cell] = goal
+		if changed:
+			vault_fog_elapsed = 0.0
+			vault_fog_frame_elapsed = 0.0
+			vault_fog_animating = true
+			if newly_seen:
+				var refreshed: Image = vault_skin.render(vault_plan,origin,span,false,key_taken,FLOOR_IS_BOSS())
+				if vault_skin_texture != null: vault_skin_texture.update(refreshed)
+				for cell: Vector2i in vault_fog_target:
+					if vault_plan.seen.has(cell): vault_rendered_seen[cell] = true
+			_refresh_vault_lock_icons()
+			queue_redraw()
+		return
 	vault_skin_origin = origin
 	var image: Image = vault_skin.render(vault_plan, origin, span, false, key_taken, FLOOR_IS_BOSS())
 	if vault_skin_texture == null:
@@ -522,6 +619,89 @@ func update_vault_view(center: Vector2i, key_taken: bool, force: bool = false) -
 	else:
 		vault_skin_texture.update(image)
 	vault_skin_sprite.position = Vector2(origin * TILE)
+	vault_fog_sprite.position = vault_skin_sprite.position
+	vault_rendered_seen.clear()
+	for y in span.y:
+		for x in span.x:
+			var seen_cell := origin + Vector2i(x,y)
+			if vault_plan.seen.has(seen_cell): vault_rendered_seen[seen_cell] = true
+	vault_fog_target.clear()
+	for y in span.y:
+		for x in span.x:
+			var cell := origin + Vector2i(x,y)
+			vault_fog_target[cell] = _vault_fog_value(cell)
+	vault_fog_elapsed = 0.0
+	vault_fog_frame_elapsed = 0.0
+	vault_fog_animating = true
+	_update_vault_fog_texture(vault_fog_alpha.is_empty())
+	_refresh_vault_lock_icons()
+
+func _vault_fog_value(cell: Vector2i) -> float:
+	if vault_plan == null: return 1.0
+	if not vault_plan.seen.has(cell): return 1.0
+	return 0.0 if vault_plan.visible.has(cell) else 0.65
+
+func _vault_fog_saturation(cell: Vector2i) -> float:
+	if vault_plan == null: return 0.0
+	return 0.55 if vault_plan.seen.has(cell) and not vault_plan.visible.has(cell) else 0.0
+
+func _update_vault_fog_texture(immediate := false) -> void:
+	if not is_instance_valid(vault_fog_sprite): return
+	var span := Vector2i(13,25)
+	var origin := vault_skin_origin
+	if origin.x < -1000: return
+	var image := Image.create(span.x * 8,span.y * 8,false,Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
+	for y in span.y:
+		for x in span.x:
+			var cell := origin + Vector2i(x,y)
+			var goal := float(vault_fog_target.get(cell,1.0))
+			var start := float(vault_fog_alpha.get(cell,goal))
+			var amount := 1.0 if immediate else minf(1.0,vault_fog_elapsed/0.28)
+			var alpha := goal if immediate else lerpf(start,goal,amount)
+			vault_fog_alpha[cell] = alpha
+			var sat_goal := _vault_fog_saturation(cell)
+			var sat_start := float(vault_fog_saturation.get(cell,sat_goal))
+			var saturation := sat_goal if immediate else lerpf(sat_start,sat_goal,amount)
+			vault_fog_saturation[cell] = saturation
+			var gray := 0.12 * saturation
+			image.fill_rect(Rect2i(x*8,y*8,8,8),Color(gray,gray,gray,alpha))
+	if vault_fog_texture == null:
+		vault_fog_texture = ImageTexture.create_from_image(image)
+		vault_fog_sprite.texture = vault_fog_texture
+	else: vault_fog_texture.update(image)
+
+func _refresh_vault_lock_icons() -> void:
+	if vault_plan == null: return
+	if vault_lock_texture == null:
+		var pattern := ["..####..",".##hh##.","##....##","##....##","##....##","########","#gggggg#","#gg#h##g","#gg#h##g","########"]
+		var image := Image.create(8,10,false,Image.FORMAT_RGBA8)
+		image.fill(Color.TRANSPARENT)
+		for y in pattern.size():
+			for x in 8:
+				var px: String = pattern[y].substr(x,1)
+				if px == "#": image.set_pixel(x,y,Color("171317"))
+				elif px == "g": image.set_pixel(x,y,Color("b18b4c"))
+				elif px == "h": image.set_pixel(x,y,Color("d9b66d"))
+		vault_lock_texture = ImageTexture.create_from_image(image)
+	for door: Vector2i in vault_plan.doors:
+		if vault_plan.doors[door] != "locked" or not vault_plan.seen.has(door): continue
+		var icon: Sprite2D = vault_lock_icons.get(door)
+		if not is_instance_valid(icon):
+			icon = Sprite2D.new()
+			icon.name = "LockedDoorPadlock"
+			icon.texture = vault_lock_texture
+			icon.centered = true
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			icon.z_index = 2
+			icon.scale = Vector2.ONE*2.4
+			icon.position = Vector2(door*TILE)+Vector2(TILE*0.5,TILE*0.25)
+			add_child(icon)
+			vault_lock_icons[door] = icon
+		if vault_lock_open_anim.has(door): continue
+		if vault_plan.visible.has(door):
+			icon.modulate = Color(1.0,0.88,0.7,1.0) if bool(get_meta("vault_key_taken",false)) else Color.WHITE
+		else: icon.modulate = Color(0.43,0.44,0.45,1.0)
 
 func FLOOR_IS_BOSS() -> bool:
 	return floor_number % 5 == 0

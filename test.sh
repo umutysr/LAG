@@ -11,6 +11,7 @@ godot --headless --path "$ROOT/game" --script res://tests/animation_coverage_tes
 godot --headless --path "$ROOT/game" --script res://tests/hero_visual_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/dungeon_generation_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/vault_generation_test.gd
+godot --headless --path "$ROOT/game" --script res://tests/vault_visibility_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/persistent_population_test.gd
 godot --headless --path "$ROOT/game" --script res://tests/combat_system_test.gd
 

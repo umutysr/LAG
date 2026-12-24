@@ -1,0 +1,10 @@
+metric,value,notes
+AVD,Pixel_10_Pro emulator-5554,Android emulator with Google ANGLE on SwiftShader Vulkan; virtual device not physical hardware
+Capture duration seconds,11.921,screenrecord capture during real ADB gameplay touches
+Encoded average fps,14.26,ffprobe avg_frame_rate 612000/42917
+Gfxinfo rendered frames,10,dumpsys gfxinfo sample during screenrecord
+Gfxinfo janky frames,8,Observed during software-rendered 720x1280 video capture
+Gfxinfo median frame ms,69,Observed during software-rendered capture
+Gfxinfo p90 p95 p99 frame ms,150,Observed during software-rendered capture
+App PSS KB,202734,Point sample during capture
+Native heap KB,114816,Point sample during capture
